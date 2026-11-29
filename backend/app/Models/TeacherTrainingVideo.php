@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TeacherTrainingVideo extends Model
@@ -33,5 +34,10 @@ class TeacherTrainingVideo extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(TeacherTrainingCourse::class, 'teacher_training_course_id');
+    }
+
+    public function materials(): HasMany
+    {
+        return $this->hasMany(TeacherTrainingMaterial::class, 'teacher_training_video_id')->orderBy('order_index');
     }
 }
