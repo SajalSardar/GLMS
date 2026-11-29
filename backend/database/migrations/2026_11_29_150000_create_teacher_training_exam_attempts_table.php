@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['teacher_training_exam_id', 'teacher_user_id', 'attempt_number']);
+            $table->unique(['teacher_training_exam_id', 'teacher_user_id', 'attempt_number'], 'tt_exam_attempt_unique');
         });
     }
 
