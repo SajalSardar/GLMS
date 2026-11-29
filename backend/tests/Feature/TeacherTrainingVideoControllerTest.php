@@ -8,6 +8,7 @@ use App\Models\TeacherTrainingVideo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\Concerns\CreatesAuthorizedActors;
 use Tests\TestCase;
 
@@ -111,5 +112,54 @@ class TeacherTrainingVideoControllerTest extends TestCase
 
         $trainer = $this->actorWithPermissions(['teacher_training_videos.delete']);
         $this->actingAs($trainer, 'sanctum')->deleteJson("/api/v1/teacher-training-videos/{$video->id}")->assertNoContent();
+    }
+
+    public function test_stream_returns_the_file_for_a_validly_signed_request_against_an_uploaded_video(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('teacher-training-videos/1/lesson.mp4', 'fake-video-bytes');
+        $video = TeacherTrainingVideo::create([
+            'teacher_training_course_id' => $this->course->id, 'source_type' => 'upload',
+            'stored_path' => 'teacher-training-videos/1/lesson.mp4', 'disk' => 'local', 'mime_type' => 'video/mp4',
+            'size_bytes' => 10, 'title' => 'Uploaded',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'teacher-training-videos.stream',
+            now()->addMinutes(5),
+            ['teacher_training_video' => $video->id]
+        );
+
+        $this->get($url)->assertOk();
+    }
+
+    public function test_stream_is_not_found_for_a_youtube_video_even_with_a_valid_signature(): void
+    {
+        $video = TeacherTrainingVideo::create([
+            'teacher_training_course_id' => $this->course->id, 'source_type' => 'youtube',
+            'youtube_video_id' => 'dQw4w9WgXcQ', 'title' => 'Intro',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'teacher-training-videos.stream',
+            now()->addMinutes(5),
+            ['teacher_training_video' => $video->id]
+        );
+
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_stream_rejects_an_invalid_signature(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('teacher-training-videos/1/lesson.mp4', 'fake-video-bytes');
+        $video = TeacherTrainingVideo::create([
+            'teacher_training_course_id' => $this->course->id, 'source_type' => 'upload',
+            'stored_path' => 'teacher-training-videos/1/lesson.mp4', 'disk' => 'local', 'mime_type' => 'video/mp4',
+            'size_bytes' => 10, 'title' => 'Uploaded',
+        ]);
+
+        $this->get("/api/v1/teacher-training-videos/{$video->id}/stream?signature=invalid&expires=9999999999")
+            ->assertForbidden();
     }
 }
