@@ -1443,5 +1443,9 @@
   "teacher.training.passed": "উত্তীর্ণ",
   "teacher.training.failed": "অকৃতকার্য",
   "teacher.training.backToCourse": "কোর্সে ফিরে যান",
-  "teacher.training.timeUp": "সময় শেষ হয়ে গেছে। এই পরীক্ষাটি আর জমা দেওয়া যাবে না।"
+  "teacher.training.timeUp": "সময় শেষ হয়ে গেছে। এই পরীক্ষাটি আর জমা দেওয়া যাবে না।",
+  "teacher.training.noCertificates": "আপনি এখনও কোনো সার্টিফিকেট অর্জন করেননি।",
+  "teacher.training.certificateOfCompletion": "সমাপনী সনদ",
+  "teacher.training.score": "স্কোর",
+  "teacher.training.print": "প্রিন্ট করুন"
 }

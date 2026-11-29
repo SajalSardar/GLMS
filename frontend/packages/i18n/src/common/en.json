@@ -1443,5 +1443,9 @@
   "teacher.training.passed": "Passed",
   "teacher.training.failed": "Failed",
   "teacher.training.backToCourse": "Back to Course",
-  "teacher.training.timeUp": "Time's up. This exam can no longer be submitted."
+  "teacher.training.timeUp": "Time's up. This exam can no longer be submitted.",
+  "teacher.training.noCertificates": "You have not earned any certificates yet.",
+  "teacher.training.certificateOfCompletion": "Certificate of Completion",
+  "teacher.training.score": "Score",
+  "teacher.training.print": "Print"
 }
