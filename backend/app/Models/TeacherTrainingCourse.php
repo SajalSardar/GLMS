@@ -42,4 +42,21 @@ class TeacherTrainingCourse extends Model
     {
         return $this->hasMany(TeacherTrainingAssignment::class, 'teacher_training_course_id');
     }
+
+    public function isContentCompleteFor(TeacherUser $teacher): bool
+    {
+        $enabledVideoIds = $this->videos()->where('is_enabled', true)->pluck('id');
+
+        if ($enabledVideoIds->isEmpty()) {
+            return true;
+        }
+
+        $completedCount = TeacherTrainingVideoProgress::query()
+            ->where('teacher_user_id', $teacher->id)
+            ->whereIn('teacher_training_video_id', $enabledVideoIds)
+            ->where('status', 'completed')
+            ->count();
+
+        return $completedCount === $enabledVideoIds->count();
+    }
 }
