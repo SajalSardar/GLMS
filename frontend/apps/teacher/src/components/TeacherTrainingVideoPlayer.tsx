@@ -15,6 +15,13 @@ declare global {
   }
 }
 
+// How often playback position is reported to the backend. The YouTube
+// branch below polls getCurrentTime() on exactly this interval; the
+// <video> element's timeupdate event fires ~4x/second instead, so the
+// upload branch throttles itself to the same cadence rather than POSTing
+// once per second of playback.
+const PROGRESS_REPORT_INTERVAL_MS = 5000
+
 let youtubeApiPromise: Promise<void> | null = null
 
 function loadYouTubeApi(): Promise<void> {
@@ -46,7 +53,22 @@ export default function TeacherTrainingVideoPlayer({
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<{ getCurrentTime: () => number; destroy: () => void } | null>(null)
   const maxReportedRef = useRef(video.max_position_seconds)
+  const lastReportedAtRef = useRef(0)
   const [, setStatus] = useState(video.progress_status)
+
+  /**
+   * Wall-clock throttle for the <video> element's timeupdate event, which
+   * fires far more often than we want to hit the API. Kept separate from
+   * reportProgress()'s monotonic-position guard, which exists for
+   * correctness (never report backwards) rather than for rate limiting.
+   */
+  function reportProgressThrottled(positionSeconds: number) {
+    const now = Date.now()
+    if (now - lastReportedAtRef.current < PROGRESS_REPORT_INTERVAL_MS) return
+    lastReportedAtRef.current = now
+
+    reportProgress(positionSeconds)
+  }
 
   function reportProgress(positionSeconds: number) {
     if (!token) return
@@ -62,6 +84,7 @@ export default function TeacherTrainingVideoPlayer({
 
   useEffect(() => {
     maxReportedRef.current = video.max_position_seconds
+    lastReportedAtRef.current = 0
     setStatus(video.progress_status)
 
     if (video.source_type !== 'youtube' || !containerRef.current) return
@@ -81,7 +104,7 @@ export default function TeacherTrainingVideoPlayer({
                 if (playerRef.current) {
                   reportProgress(playerRef.current.getCurrentTime())
                 }
-              }, 5000)
+              }, PROGRESS_REPORT_INTERVAL_MS)
             } else if (interval) {
               clearInterval(interval)
             }
@@ -111,7 +134,7 @@ export default function TeacherTrainingVideoPlayer({
       className="aspect-video w-full rounded-lg bg-black"
       controls
       src={video.stream_url ?? undefined}
-      onTimeUpdate={(event) => reportProgress(event.currentTarget.currentTime)}
+      onTimeUpdate={(event) => reportProgressThrottled(event.currentTarget.currentTime)}
     />
   )
 }
