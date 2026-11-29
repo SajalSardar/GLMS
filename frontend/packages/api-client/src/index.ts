@@ -3673,3 +3673,301 @@ export function updateMyPassword(
     body: JSON.stringify(payload),
   })
 }
+
+// --- Teacher Training & Development module ---
+
+export interface TeacherTrainingCourseLevel {
+  id: number
+  code: string
+  name: string
+  bn_name: string | null
+  sort_order: number
+}
+
+export interface TeacherTrainingMaterial {
+  id: number
+  teacher_training_video_id: number
+  type: 'pdf' | 'note'
+  title: string | null
+  original_filename: string
+  mime_type: string
+  size_bytes: number
+  order_index: number
+}
+
+export interface TeacherTrainingVideo {
+  id: number
+  teacher_training_course_id: number
+  source_type: 'youtube' | 'upload'
+  youtube_video_id: string | null
+  mime_type: string | null
+  size_bytes: number | null
+  title: string
+  bn_title: string | null
+  description: string | null
+  duration_seconds: number | null
+  completion_threshold_percent: number
+  order_index: number
+  is_enabled: boolean
+  materials?: TeacherTrainingMaterial[]
+}
+
+export interface TeacherTrainingExamOption {
+  id: number
+  option_text: string
+  bn_option_text: string | null
+  is_correct: boolean
+  order_index: number
+}
+
+export interface TeacherTrainingExamQuestion {
+  id: number
+  teacher_training_exam_id: number
+  question_text: string
+  bn_question_text: string | null
+  marks: number
+  order_index: number
+  options?: TeacherTrainingExamOption[]
+}
+
+export interface TeacherTrainingExam {
+  id: number
+  teacher_training_course_id: number
+  pass_mark_percent: number
+  time_limit_minutes: number | null
+  max_attempts: number | null
+  status: 'draft' | 'published'
+  questions?: TeacherTrainingExamQuestion[]
+}
+
+export interface TeacherTrainingCourse {
+  id: number
+  teacher_training_course_level_id: number
+  level?: TeacherTrainingCourseLevel
+  title: string
+  bn_title: string | null
+  description: string | null
+  bn_description: string | null
+  status: 'draft' | 'published' | 'archived'
+  published_at: string | null
+}
+
+export interface TeacherTrainingCourseProgressRow {
+  teacher_user_id: number
+  teacher_name: string | null
+  video_progress_percent: number
+  attempt_count: number
+  passed: boolean
+}
+
+export interface TeacherTrainingMyCourse {
+  id: number
+  title: string
+  bn_title: string | null
+  level: TeacherTrainingCourseLevel
+  video_progress_percent: number
+  completed: boolean
+}
+
+export interface TeacherTrainingMyCourseVideo {
+  id: number
+  source_type: 'youtube' | 'upload'
+  youtube_video_id: string | null
+  title: string
+  bn_title: string | null
+  duration_seconds: number | null
+  completion_threshold_percent: number
+  materials: TeacherTrainingMaterial[]
+  progress_status: 'not_started' | 'in_progress' | 'completed'
+  max_position_seconds: number
+}
+
+export interface TeacherTrainingMyCourseExam {
+  id: number
+  pass_mark_percent: number
+  time_limit_minutes: number | null
+  max_attempts: number | null
+  is_takeable: boolean
+  content_complete: boolean
+  attempts_used: number
+}
+
+export interface TeacherTrainingMyCourseDetail {
+  id: number
+  title: string
+  bn_title: string | null
+  videos: TeacherTrainingMyCourseVideo[]
+  exam: TeacherTrainingMyCourseExam | null
+}
+
+export interface TeacherTrainingStartedAttemptQuestion {
+  id: number
+  question_text: string
+  bn_question_text: string | null
+  marks: number
+  options: { id: number; option_text: string; bn_option_text: string | null }[]
+}
+
+export interface TeacherTrainingStartedAttempt {
+  id: number
+  status: string
+  started_at: string
+  time_limit_minutes: number | null
+  questions: TeacherTrainingStartedAttemptQuestion[]
+}
+
+export interface TeacherTrainingExamAttemptResult {
+  id: number
+  teacher_training_exam_id: number
+  status: string
+  score: number | null
+  total_possible_marks: number | null
+  passed: boolean | null
+  started_at: string
+  submitted_at: string | null
+}
+
+export interface TeacherTrainingCertificate {
+  id: number
+  certificate_number: string
+  score_percent: number
+  issued_at: string
+  course_title?: string
+  teacher_name?: string
+}
+
+export function listTeacherTrainingCourseLevels(token: string): Promise<{ data: TeacherTrainingCourseLevel[] }> {
+  return apiFetch('/teacher-training/course-levels', { headers: authHeaders(token) })
+}
+
+export function listTeacherTrainingCourses(token: string): Promise<{ data: TeacherTrainingCourse[] }> {
+  return apiFetch('/teacher-training-courses', { headers: authHeaders(token) })
+}
+
+export interface TeacherTrainingCoursePayload {
+  teacher_training_course_level_id: number
+  title: string
+  bn_title?: string
+  description?: string
+  bn_description?: string
+}
+
+export function createTeacherTrainingCourse(payload: TeacherTrainingCoursePayload, token: string): Promise<{ data: TeacherTrainingCourse }> {
+  return createGeo('teacher-training-courses', payload, token)
+}
+
+export function updateTeacherTrainingCourse(id: number, payload: Partial<TeacherTrainingCoursePayload>, token: string): Promise<{ data: TeacherTrainingCourse }> {
+  return apiFetch(`/teacher-training-courses/${id}`, { method: 'PUT', headers: authHeaders(token), body: JSON.stringify(payload) })
+}
+
+export function deleteTeacherTrainingCourse(id: number, token: string): Promise<void> {
+  return deleteGeo('teacher-training-courses', id, token)
+}
+
+export function publishTeacherTrainingCourse(id: number, token: string): Promise<{ data: TeacherTrainingCourse }> {
+  return apiFetch(`/teacher-training-courses/${id}/publish`, { method: 'POST', headers: authHeaders(token) })
+}
+
+export function getTeacherTrainingCourseProgress(id: number, token: string): Promise<{ data: TeacherTrainingCourseProgressRow[] }> {
+  return apiFetch(`/teacher-training-courses/${id}/progress`, { headers: authHeaders(token) })
+}
+
+export function createTeacherTrainingVideo(formData: FormData, token: string): Promise<{ data: TeacherTrainingVideo }> {
+  return apiFetch('/teacher-training-videos', { method: 'POST', headers: multipartHeaders(token), body: formData })
+}
+
+export function updateTeacherTrainingVideo(id: number, formData: FormData, token: string): Promise<{ data: TeacherTrainingVideo }> {
+  formData.append('_method', 'PATCH')
+  return apiFetch(`/teacher-training-videos/${id}`, { method: 'POST', headers: multipartHeaders(token), body: formData })
+}
+
+export function deleteTeacherTrainingVideo(id: number, token: string): Promise<void> {
+  return deleteGeo('teacher-training-videos', id, token)
+}
+
+export function createTeacherTrainingMaterial(formData: FormData, token: string): Promise<{ data: TeacherTrainingMaterial }> {
+  return apiFetch('/teacher-training-materials', { method: 'POST', headers: multipartHeaders(token), body: formData })
+}
+
+export function deleteTeacherTrainingMaterial(id: number, token: string): Promise<void> {
+  return deleteGeo('teacher-training-materials', id, token)
+}
+
+export function getTeacherTrainingExam(courseId: number, token: string): Promise<{ data: TeacherTrainingExam | null }> {
+  return apiFetch(`/teacher-training-courses/${courseId}/exam`, { headers: authHeaders(token) })
+}
+
+export interface TeacherTrainingExamPayload {
+  pass_mark_percent?: number
+  time_limit_minutes?: number | null
+  max_attempts?: number | null
+}
+
+export function updateTeacherTrainingExam(courseId: number, payload: TeacherTrainingExamPayload, token: string): Promise<{ data: TeacherTrainingExam }> {
+  return apiFetch(`/teacher-training-courses/${courseId}/exam`, { method: 'PUT', headers: authHeaders(token), body: JSON.stringify(payload) })
+}
+
+export function publishTeacherTrainingExam(courseId: number, token: string): Promise<{ data: TeacherTrainingExam }> {
+  return apiFetch(`/teacher-training-courses/${courseId}/exam/publish`, { method: 'POST', headers: authHeaders(token) })
+}
+
+export interface TeacherTrainingExamQuestionPayload {
+  teacher_training_exam_id?: number
+  question_text: string
+  bn_question_text?: string
+  marks?: number
+  order_index?: number
+  options: { option_text: string; bn_option_text?: string; is_correct: boolean; order_index?: number }[]
+}
+
+export function createTeacherTrainingExamQuestion(payload: TeacherTrainingExamQuestionPayload, token: string): Promise<{ data: TeacherTrainingExamQuestion }> {
+  return createGeo('teacher-training-exam-questions', payload, token)
+}
+
+export function updateTeacherTrainingExamQuestion(id: number, payload: Partial<TeacherTrainingExamQuestionPayload>, token: string): Promise<{ data: TeacherTrainingExamQuestion }> {
+  return apiFetch(`/teacher-training-exam-questions/${id}`, { method: 'PUT', headers: authHeaders(token), body: JSON.stringify(payload) })
+}
+
+export function deleteTeacherTrainingExamQuestion(id: number, token: string): Promise<void> {
+  return deleteGeo('teacher-training-exam-questions', id, token)
+}
+
+export function listMyTeacherTrainingCourses(token: string): Promise<{ data: TeacherTrainingMyCourse[] }> {
+  return apiFetch('/teacher-training/my-courses', { headers: authHeaders(token) })
+}
+
+export function getMyTeacherTrainingCourse(courseId: number, token: string): Promise<{ data: TeacherTrainingMyCourseDetail }> {
+  return apiFetch(`/teacher-training-courses/${courseId}/mine`, { headers: authHeaders(token) })
+}
+
+export function saveTeacherTrainingVideoProgress(videoId: number, maxPositionSeconds: number, token: string): Promise<{ data: { status: string; max_position_seconds: number } }> {
+  return apiFetch(`/teacher-training-videos/${videoId}/progress`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ max_position_seconds: maxPositionSeconds }),
+  })
+}
+
+export function startTeacherTrainingExamAttempt(examId: number, token: string): Promise<{ data: TeacherTrainingStartedAttempt }> {
+  return apiFetch(`/teacher-training-exams/${examId}/attempts`, { method: 'POST', headers: authHeaders(token) })
+}
+
+export function saveTeacherTrainingExamAttemptAnswer(attemptId: number, questionId: number, selectedOptionIds: number[], token: string): Promise<{ data: { saved: boolean } }> {
+  return apiFetch(`/teacher-training-exam-attempts/${attemptId}/answers/${questionId}`, {
+    method: 'PUT',
+    headers: authHeaders(token),
+    body: JSON.stringify({ selected_option_ids: selectedOptionIds }),
+  })
+}
+
+export function submitTeacherTrainingExamAttempt(attemptId: number, token: string): Promise<{ data: TeacherTrainingExamAttemptResult }> {
+  return apiFetch(`/teacher-training-exam-attempts/${attemptId}/submit`, { method: 'POST', headers: authHeaders(token) })
+}
+
+export function listMyTeacherTrainingCertificates(token: string): Promise<{ data: TeacherTrainingCertificate[] }> {
+  return apiFetch('/teacher-training/certificates/mine', { headers: authHeaders(token) })
+}
+
+export function getTeacherTrainingCertificate(id: number, token: string): Promise<{ data: TeacherTrainingCertificate }> {
+  return apiFetch(`/teacher-training-certificates/${id}`, { headers: authHeaders(token) })
+}
