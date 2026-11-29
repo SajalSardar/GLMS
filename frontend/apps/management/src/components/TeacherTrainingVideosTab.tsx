@@ -1,0 +1,146 @@
+import { type FormEvent, useEffect, useState } from 'react'
+import {
+  createTeacherTrainingMaterial,
+  createTeacherTrainingVideo,
+  deleteTeacherTrainingMaterial,
+  deleteTeacherTrainingVideo,
+  getTeacherTrainingCourse,
+  type TeacherTrainingVideo,
+} from '@ttla/api-client'
+import { useAuth } from '@ttla/auth'
+import { getCommonStrings } from '@ttla/i18n'
+
+const t = getCommonStrings('en')
+
+export default function TeacherTrainingVideosTab({ courseId }: { courseId: number }) {
+  const { token } = useAuth()
+  const [videos, setVideos] = useState<TeacherTrainingVideo[]>([])
+  const [sourceType, setSourceType] = useState<'youtube' | 'upload'>('youtube')
+  const [title, setTitle] = useState('')
+  const [youtubeVideoId, setYoutubeVideoId] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  function reload() {
+    if (!token) return
+    getTeacherTrainingCourse(courseId, token).then((result) => setVideos(result.data.videos ?? []))
+  }
+
+  useEffect(reload, [token, courseId])
+
+  function handleAddVideo(event: FormEvent) {
+    event.preventDefault()
+    if (!token) return
+
+    const formData = new FormData()
+    formData.append('teacher_training_course_id', String(courseId))
+    formData.append('source_type', sourceType)
+    formData.append('title', title)
+    if (sourceType === 'youtube') {
+      formData.append('youtube_video_id', youtubeVideoId)
+    } else if (file) {
+      formData.append('file', file)
+    }
+
+    setSubmitting(true)
+    createTeacherTrainingVideo(formData, token)
+      .then(() => {
+        setTitle('')
+        setYoutubeVideoId('')
+        setFile(null)
+        reload()
+      })
+      .finally(() => setSubmitting(false))
+  }
+
+  function handleDeleteVideo(id: number) {
+    if (!token) return
+    deleteTeacherTrainingVideo(id, token).then(reload)
+  }
+
+  function handleUploadMaterial(videoId: number, materialFile: File) {
+    if (!token) return
+    const formData = new FormData()
+    formData.append('teacher_training_video_id', String(videoId))
+    formData.append('type', 'pdf')
+    formData.append('file', materialFile)
+    createTeacherTrainingMaterial(formData, token).then(reload)
+  }
+
+  function handleDeleteMaterial(id: number) {
+    if (!token) return
+    deleteTeacherTrainingMaterial(id, token).then(reload)
+  }
+
+  return (
+    <div className="space-y-6">
+      <form onSubmit={handleAddVideo} className="space-y-3 rounded-md bg-white p-4 shadow-sm">
+        <div className="flex gap-4">
+          <label className="flex items-center gap-1 text-sm">
+            <input type="radio" checked={sourceType === 'youtube'} onChange={() => setSourceType('youtube')} /> YouTube
+          </label>
+          <label className="flex items-center gap-1 text-sm">
+            <input type="radio" checked={sourceType === 'upload'} onChange={() => setSourceType('upload')} />{' '}
+            {t['management.teacherTraining.uploadFile']}
+          </label>
+        </div>
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder={t['management.teacherTraining.videoTitle']}
+          required
+        />
+        {sourceType === 'youtube' ? (
+          <input
+            value={youtubeVideoId}
+            onChange={(event) => setYoutubeVideoId(event.target.value)}
+            placeholder="YouTube video ID"
+            required
+          />
+        ) : (
+          <input
+            type="file"
+            accept="video/mp4,video/quicktime,video/webm"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            required
+          />
+        )}
+        <button type="submit" disabled={submitting} className="rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white">
+          {t['management.teacherTraining.addVideo']}
+        </button>
+      </form>
+
+      <ul className="space-y-4">
+        {videos.map((video) => (
+          <li key={video.id} className="rounded-md bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-primary-800">{video.title}</span>
+              <button type="button" onClick={() => handleDeleteVideo(video.id)} className="text-sm text-danger-600">
+                {t['management.table.delete']}
+              </button>
+            </div>
+            <ul className="mt-2 space-y-1">
+              {(video.materials ?? []).map((material) => (
+                <li key={material.id} className="flex items-center justify-between text-sm text-primary-600">
+                  <span>{material.title ?? material.original_filename}</span>
+                  <button type="button" onClick={() => handleDeleteMaterial(material.id)} className="text-danger-600">
+                    {t['management.table.delete']}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <input
+              type="file"
+              accept="application/pdf"
+              className="mt-2 text-sm"
+              onChange={(event) => {
+                const selected = event.target.files?.[0]
+                if (selected) handleUploadMaterial(video.id, selected)
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

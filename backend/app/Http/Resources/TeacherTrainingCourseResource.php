@@ -13,6 +13,7 @@ class TeacherTrainingCourseResource extends JsonResource
             'id' => $this->id,
             'teacher_training_course_level_id' => $this->teacher_training_course_level_id,
             'level' => $this->whenLoaded('level'),
+            'videos' => TeacherTrainingVideoResource::collection($this->whenLoaded('videos')),
             'title' => $this->title,
             'bn_title' => $this->bn_title,
             'description' => $this->description,

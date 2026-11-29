@@ -1407,5 +1407,8 @@
   "management.teacherTraining.publishCourse": "কোর্স প্রকাশ করুন",
   "management.teacherTraining.tab.videos": "ভিডিও",
   "management.teacherTraining.tab.exam": "পরীক্ষা",
-  "management.teacherTraining.tab.progress": "অগ্রগতি"
+  "management.teacherTraining.tab.progress": "অগ্রগতি",
+  "management.teacherTraining.uploadFile": "ফাইল আপলোড করুন",
+  "management.teacherTraining.videoTitle": "ভিডিওর শিরোনাম",
+  "management.teacherTraining.addVideo": "ভিডিও যুক্ত করুন"
 }

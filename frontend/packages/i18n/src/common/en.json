@@ -1407,5 +1407,8 @@
   "management.teacherTraining.publishCourse": "Publish Course",
   "management.teacherTraining.tab.videos": "Videos",
   "management.teacherTraining.tab.exam": "Exam",
-  "management.teacherTraining.tab.progress": "Progress"
+  "management.teacherTraining.tab.progress": "Progress",
+  "management.teacherTraining.uploadFile": "Upload File",
+  "management.teacherTraining.videoTitle": "Video title",
+  "management.teacherTraining.addVideo": "Add Video"
 }

@@ -3744,6 +3744,7 @@ export interface TeacherTrainingCourse {
   id: number
   teacher_training_course_level_id: number
   level?: TeacherTrainingCourseLevel
+  videos?: TeacherTrainingVideo[]
   title: string
   bn_title: string | null
   description: string | null

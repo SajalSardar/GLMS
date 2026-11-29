@@ -9,6 +9,7 @@ use App\Models\School;
 use App\Models\TeacherTrainingAssignment;
 use App\Models\TeacherTrainingCourse;
 use App\Models\TeacherTrainingCourseLevel;
+use App\Models\TeacherTrainingVideo;
 use App\Models\TeacherUser;
 use App\Models\Upazila;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -104,5 +105,18 @@ class TeacherTrainingCourseControllerTest extends TestCase
             ->getJson("/api/v1/teacher-training-courses/{$course->id}")
             ->assertOk()
             ->assertJsonPath('data.id', $course->id);
+    }
+
+    public function test_show_includes_the_courses_videos(): void
+    {
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course']);
+        TeacherTrainingVideo::create(['teacher_training_course_id' => $course->id, 'source_type' => 'youtube', 'youtube_video_id' => 'a', 'title' => 'Intro']);
+        $viewer = $this->actorWithPermissions(['teacher_training_courses.view']);
+
+        $this->actingAs($viewer, 'sanctum')
+            ->getJson("/api/v1/teacher-training-courses/{$course->id}")
+            ->assertOk()
+            ->assertJsonCount(1, 'data.videos')
+            ->assertJsonPath('data.videos.0.title', 'Intro');
     }
 }

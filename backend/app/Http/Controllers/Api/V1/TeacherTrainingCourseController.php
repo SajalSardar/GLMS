@@ -37,7 +37,7 @@ class TeacherTrainingCourseController extends Controller
     {
         $this->authorize('view', $teacher_training_course);
 
-        return response()->json(['data' => new TeacherTrainingCourseResource($teacher_training_course->load('level'))]);
+        return response()->json(['data' => new TeacherTrainingCourseResource($teacher_training_course->load(['level', 'videos.materials']))]);
     }
 
     public function update(UpdateTeacherTrainingCourseRequest $request, TeacherTrainingCourse $teacher_training_course): JsonResponse
