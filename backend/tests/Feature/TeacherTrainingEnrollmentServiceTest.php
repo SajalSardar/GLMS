@@ -6,6 +6,7 @@ use App\Models\District;
 use App\Models\Division;
 use App\Models\Role;
 use App\Models\School;
+use App\Models\Scopes\TenantScope;
 use App\Models\TeacherTrainingAssignment;
 use App\Models\TeacherTrainingCourse;
 use App\Models\TeacherTrainingCourseLevel;
@@ -13,10 +14,12 @@ use App\Models\TeacherUser;
 use App\Models\Upazila;
 use App\Services\TeacherTrainingEnrollmentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesAuthorizedActors;
 use Tests\TestCase;
 
 class TeacherTrainingEnrollmentServiceTest extends TestCase
 {
+    use CreatesAuthorizedActors;
     use RefreshDatabase;
 
     private function makeSchool(string $level): School
@@ -59,6 +62,60 @@ class TeacherTrainingEnrollmentServiceTest extends TestCase
         $this->assertDatabaseMissing('teacher_training_assignments', [
             'teacher_training_course_id' => $course->id,
             'teacher_user_id' => $primaryTeacher->id,
+        ]);
+    }
+
+    public function test_sync_for_course_ignores_the_acting_users_tenant_scope(): void
+    {
+        $level = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $level->id, 'title' => 'Course', 'status' => 'published']);
+
+        $actorSchool = $this->makeSchool('secondary');
+        $otherSchool = $this->makeSchool('secondary');
+        $otherSchoolTeacher = $this->makeTeacher($otherSchool);
+        // Creating the teacher already auto-enrolled them (via the observer,
+        // with nobody authenticated). Clear that so this assertion can only
+        // be satisfied by the syncForCourse() call below.
+        TeacherTrainingAssignment::query()->delete();
+
+        // Both TeacherUser and School are TenantScoped, so a school-scoped
+        // actor would otherwise narrow eligibility to their own school.
+        $this->actingAs($this->actorWithNoPermissions($actorSchool->id), 'sanctum');
+
+        app(TeacherTrainingEnrollmentService::class)->syncForCourse($course);
+
+        $this->assertDatabaseHas('teacher_training_assignments', [
+            'teacher_training_course_id' => $course->id,
+            'teacher_user_id' => $otherSchoolTeacher->id,
+        ]);
+    }
+
+    public function test_sync_for_teacher_ignores_the_acting_users_tenant_scope(): void
+    {
+        $level = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $level->id, 'title' => 'Course', 'status' => 'published']);
+
+        $actorSchool = $this->makeSchool('secondary');
+        $otherSchool = $this->makeSchool('secondary');
+        $otherSchoolTeacherId = $this->makeTeacher($otherSchool)->id;
+        // Creating the teacher already auto-enrolled them (via the observer,
+        // with nobody authenticated). Clear that so this assertion can only
+        // be satisfied by the syncForTeacher() call below.
+        TeacherTrainingAssignment::query()->delete();
+
+        $this->actingAs($this->actorWithNoPermissions($actorSchool->id), 'sanctum');
+
+        // Deliberately a freshly-resolved model with no cached relations: the
+        // teacher's own school row is outside the acting user's tenant, so
+        // resolving it through the relation comes back null and the service
+        // would silently enroll nobody.
+        $otherSchoolTeacher = TeacherUser::withoutGlobalScope(TenantScope::class)->findOrFail($otherSchoolTeacherId);
+
+        app(TeacherTrainingEnrollmentService::class)->syncForTeacher($otherSchoolTeacher);
+
+        $this->assertDatabaseHas('teacher_training_assignments', [
+            'teacher_training_course_id' => $course->id,
+            'teacher_user_id' => $otherSchoolTeacherId,
         ]);
     }
 
@@ -131,7 +188,6 @@ class TeacherTrainingEnrollmentServiceTest extends TestCase
         $primaryLevel = TeacherTrainingCourseLevel::create(['code' => 'primary', 'name' => 'Primary']);
         $secondaryLevel = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
         $secondaryCourse = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $secondaryLevel->id, 'title' => 'Secondary course', 'status' => 'published']);
-        TeacherTrainingCourseLevel::class;
 
         $school = $this->makeSchool('primary');
         $teacher = $this->makeTeacher($school);

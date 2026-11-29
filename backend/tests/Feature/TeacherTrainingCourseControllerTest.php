@@ -73,6 +73,33 @@ class TeacherTrainingCourseControllerTest extends TestCase
         ]);
     }
 
+    public function test_publish_enrolls_teachers_from_other_schools_even_when_the_publisher_is_school_scoped(): void
+    {
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course']);
+        $division = Division::create(['name' => 'Division', 'bn_name' => 'বিভাগ']);
+        $district = District::create(['division_id' => $division->id, 'name' => 'District', 'bn_name' => 'জেলা']);
+        $upazila = Upazila::create(['district_id' => $district->id, 'name' => 'Upazila', 'bn_name' => 'উপজেলা']);
+        $publisherSchool = School::create(['division_id' => $division->id, 'district_id' => $district->id, 'upazila_id' => $upazila->id, 'name' => 'Publisher School', 'level' => 'secondary']);
+        $otherSchool = School::create(['division_id' => $division->id, 'district_id' => $district->id, 'upazila_id' => $upazila->id, 'name' => 'Other School', 'level' => 'secondary']);
+
+        $role = Role::firstOrCreate(['name' => 'teacher'], ['label' => 'Teacher']);
+        $otherSchoolTeacher = TeacherUser::factory()->create(['role_id' => $role->id, 'school_id' => $otherSchool->id]);
+
+        // A trainer that happens to be school-scoped. Eligibility for a
+        // national training course must not narrow to the publisher's own
+        // school, so TeacherTrainingEnrollmentService runs outside TenantScope.
+        $trainer = $this->actorWithPermissions(['teacher_training_courses.publish'], $publisherSchool->id);
+
+        $this->actingAs($trainer, 'sanctum')
+            ->postJson("/api/v1/teacher-training-courses/{$course->id}/publish")
+            ->assertOk();
+
+        $this->assertDatabaseHas('teacher_training_assignments', [
+            'teacher_training_course_id' => $course->id,
+            'teacher_user_id' => $otherSchoolTeacher->id,
+        ]);
+    }
+
     public function test_progress_roster_lists_every_assigned_teacher(): void
     {
         $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course', 'status' => 'published']);
