@@ -50,6 +50,7 @@ use App\Http\Controllers\Api\V1\TeacherLeaveApplicationController;
 use App\Http\Controllers\Api\V1\TeacherProfileController;
 use App\Http\Controllers\Api\V1\TeacherTrainingCourseController;
 use App\Http\Controllers\Api\V1\TeacherTrainingCourseLevelController;
+use App\Http\Controllers\Api\V1\TeacherTrainingExamController;
 use App\Http\Controllers\Api\V1\TeacherTrainingMaterialController;
 use App\Http\Controllers\Api\V1\TeacherTrainingVideoController;
 use App\Http\Controllers\Api\V1\TeacherUserController;
@@ -211,6 +212,10 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('teacher-training-courses', TeacherTrainingCourseController::class);
         Route::post('/teacher-training-courses/{teacher_training_course}/publish', [TeacherTrainingCourseController::class, 'publish']);
         Route::get('/teacher-training-courses/{teacher_training_course}/progress', [TeacherTrainingCourseController::class, 'progress']);
+
+        Route::get('/teacher-training-courses/{teacher_training_course}/exam', [TeacherTrainingExamController::class, 'show']);
+        Route::put('/teacher-training-courses/{teacher_training_course}/exam', [TeacherTrainingExamController::class, 'update']);
+        Route::post('/teacher-training-courses/{teacher_training_course}/exam/publish', [TeacherTrainingExamController::class, 'publish']);
 
         Route::apiResource('teacher-training-videos', TeacherTrainingVideoController::class)->only(['store', 'update', 'destroy']);
 
