@@ -55,6 +55,7 @@ use App\Http\Controllers\Api\V1\TeacherTrainingExamQuestionController;
 use App\Http\Controllers\Api\V1\TeacherTrainingMaterialController;
 use App\Http\Controllers\Api\V1\TeacherTrainingMyCourseController;
 use App\Http\Controllers\Api\V1\TeacherTrainingVideoController;
+use App\Http\Controllers\Api\V1\TeacherTrainingVideoProgressController;
 use App\Http\Controllers\Api\V1\TeacherUserController;
 use App\Http\Controllers\Api\V1\TimetableEntryController;
 use App\Http\Controllers\Api\V1\UpazilaController;
@@ -222,6 +223,7 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('teacher-training-exam-questions', TeacherTrainingExamQuestionController::class)->only(['store', 'update', 'destroy']);
 
         Route::apiResource('teacher-training-videos', TeacherTrainingVideoController::class)->only(['store', 'update', 'destroy']);
+        Route::post('/teacher-training-videos/{teacher_training_video}/progress', [TeacherTrainingVideoProgressController::class, 'store']);
 
         Route::post('/teacher-training-materials', [TeacherTrainingMaterialController::class, 'store']);
         Route::delete('/teacher-training-materials/{teacher_training_material}', [TeacherTrainingMaterialController::class, 'destroy']);
