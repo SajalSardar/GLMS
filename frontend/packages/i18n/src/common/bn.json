@@ -1395,5 +1395,13 @@
   "teacher.classExams.drawNow": "এখনই নির্বাচন করুন",
   "teacher.classExams.drawSuccess": "প্রশ্ন নির্বাচিত হয়েছে।",
   "teacher.classExams.drawError": "প্রশ্ন নির্বাচন করা যায়নি। আবার চেষ্টা করুন।",
-  "teacher.classExams.close": "বন্ধ করুন"
+  "teacher.classExams.close": "বন্ধ করুন",
+
+  "management.nav.teacherTrainingCourses": "শিক্ষক প্রশিক্ষণ কোর্স",
+  "management.teacherTraining.titleColumn": "শিরোনাম",
+  "management.teacherTraining.levelColumn": "স্তর",
+  "management.teacherTraining.statusColumn": "অবস্থা",
+  "management.teacherTraining.bnTitle": "শিরোনাম (বাংলা)",
+  "management.teacherTraining.description": "বিবরণ",
+  "management.teacherTraining.manage": "পরিচালনা করুন"
 }

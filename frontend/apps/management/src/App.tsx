@@ -43,6 +43,7 @@ import TeacherAttendanceReportPage from './pages/TeacherAttendanceReportPage'
 import TeacherDetailPage from './pages/TeacherDetailPage'
 import TeacherLeaveApplicationsPage from './pages/TeacherLeaveApplicationsPage'
 import TeacherRoutinePage from './pages/TeacherRoutinePage'
+import TeacherTrainingCoursesPage from './pages/TeacherTrainingCoursesPage'
 import TeachersOnLeavePage from './pages/TeachersOnLeavePage'
 import TeachersPage from './pages/TeachersPage'
 import UpazilasPage from './pages/UpazilasPage'
@@ -231,6 +232,19 @@ const teachersOnLeaveNavItem: SidebarItem = {
   to: '/dashboard/teachers-on-leave',
   label: t['management.nav.teachersOnLeave'],
   icon: 'person_off',
+}
+
+// trainer/national_admin only — the Teacher Training & Development
+// module's course authoring list (RolePermissionSeeder grants
+// teacher_training_courses.view/create/update/publish to trainer and
+// every permission, via its wildcard, to national_admin; every other role
+// holds none of it). Gated via its own dedicated RequireRole below rather
+// than one of the broader role-set constants above, since exactly these
+// two roles hold it among the six.
+const teacherTrainingNavItem: SidebarItem = {
+  to: '/dashboard/teacher-training/courses',
+  label: t['management.nav.teacherTrainingCourses'],
+  icon: 'school',
 }
 
 // Class versions, shifts, sections, and subject-teacher assignments are
@@ -454,6 +468,7 @@ function DashboardLayout() {
     ...(canViewTeachers ? [routineNavItem] : []),
     ...(isSchoolAdmin ? [teacherLeaveApplicationsNavItem, questionPapersNavItem] : []),
     ...(isNationalAdmin ? [teachersOnLeaveNavItem, questionBankNavItem] : []),
+    ...(role === 'trainer' || role === 'national_admin' ? [teacherTrainingNavItem] : []),
     holidaysNavItem,
     ...(canViewAssessments ? [assessmentsNavItem] : []),
     // Three mutually exclusive "School Setup" variants, one per shape of
@@ -573,6 +588,16 @@ function App() {
                 <Route path="districts" element={<DistrictsPage />} />
                 <Route path="upazilas" element={<UpazilasPage />} />
                 <Route path="subjects" element={<SubjectsPage />} />
+              </Route>
+              {/*
+                Teacher Training & Development module's course authoring —
+                restricted to exactly trainer/national_admin among the six
+                management-portal roles, so it gets its own RequireRole
+                rather than reusing one of the broader role-set constants
+                above.
+              */}
+              <Route element={<RequireRole roles={['trainer', 'national_admin']} />}>
+                <Route path="teacher-training/courses" element={<TeacherTrainingCoursesPage />} />
               </Route>
             </Route>
           </Route>

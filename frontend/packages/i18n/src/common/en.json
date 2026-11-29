@@ -1395,5 +1395,13 @@
   "teacher.classExams.drawNow": "Draw now",
   "teacher.classExams.drawSuccess": "Questions drawn.",
   "teacher.classExams.drawError": "Could not draw questions. Please try again.",
-  "teacher.classExams.close": "Close"
+  "teacher.classExams.close": "Close",
+
+  "management.nav.teacherTrainingCourses": "Teacher Training Courses",
+  "management.teacherTraining.titleColumn": "Title",
+  "management.teacherTraining.levelColumn": "Level",
+  "management.teacherTraining.statusColumn": "Status",
+  "management.teacherTraining.bnTitle": "Title (Bangla)",
+  "management.teacherTraining.description": "Description",
+  "management.teacherTraining.manage": "Manage"
 }

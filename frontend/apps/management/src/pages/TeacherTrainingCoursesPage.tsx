@@ -1,0 +1,145 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  createTeacherTrainingCourse,
+  deleteTeacherTrainingCourse,
+  listTeacherTrainingCourseLevels,
+  listTeacherTrainingCourses,
+  updateTeacherTrainingCourse,
+  type TeacherTrainingCourse,
+  type TeacherTrainingCourseLevel,
+  type TeacherTrainingCoursePayload,
+} from '@ttla/api-client'
+import { useAuth } from '@ttla/auth'
+import { getCommonStrings } from '@ttla/i18n'
+import GeoCrudTable, { GeoField, toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
+import { inputClass } from '../components/styles'
+
+const t = getCommonStrings('en')
+
+const initialValues = { teacher_training_course_level_id: '', title: '', bn_title: '', description: '' }
+const requiredFields = ['teacher_training_course_level_id', 'title']
+
+function toPayload(values: Record<string, string>): TeacherTrainingCoursePayload {
+  return {
+    teacher_training_course_level_id: Number(values.teacher_training_course_level_id),
+    title: values.title,
+    bn_title: values.bn_title || undefined,
+    description: values.description || undefined,
+  }
+}
+
+export default function TeacherTrainingCoursesPage() {
+  const { token } = useAuth()
+  const navigate = useNavigate()
+  const [levels, setLevels] = useState<TeacherTrainingCourseLevel[]>([])
+
+  useEffect(() => {
+    if (!token) return
+    listTeacherTrainingCourseLevels(token)
+      .then((result) => setLevels(result.data))
+      .catch(() => setLevels([]))
+  }, [token])
+
+  const columns: GeoColumn<TeacherTrainingCourse>[] = [
+    { key: 'title', label: t['management.teacherTraining.titleColumn'], render: (row) => row.title },
+    { key: 'level', label: t['management.teacherTraining.levelColumn'], render: (row) => row.level?.name ?? '—' },
+    { key: 'status', label: t['management.teacherTraining.statusColumn'], render: (row) => row.status },
+  ]
+
+  return (
+    <GeoCrudTable<TeacherTrainingCourse>
+      title={t['management.nav.teacherTrainingCourses']}
+      columns={columns}
+      initialValues={initialValues}
+      requiredFields={requiredFields}
+      valuesFromRow={(row) => ({
+        teacher_training_course_level_id: String(row.teacher_training_course_level_id),
+        title: row.title,
+        bn_title: row.bn_title ?? '',
+        description: row.description ?? '',
+      })}
+      renderFields={(values, onChange, fieldErrors) => (
+        <>
+          <GeoField
+            label={t['management.teacherTraining.levelColumn']}
+            required
+            error={fieldErrors.teacher_training_course_level_id}
+          >
+            <select
+              className={inputClass}
+              value={values.teacher_training_course_level_id}
+              onChange={(event) => onChange('teacher_training_course_level_id', event.target.value)}
+            >
+              <option value="">—</option>
+              {levels.map((level) => (
+                <option key={level.id} value={level.id}>
+                  {level.name}
+                </option>
+              ))}
+            </select>
+          </GeoField>
+
+          <GeoField label={t['management.teacherTraining.titleColumn']} required error={fieldErrors.title}>
+            <input
+              className={inputClass}
+              value={values.title}
+              onChange={(event) => onChange('title', event.target.value)}
+            />
+          </GeoField>
+
+          <GeoField label={t['management.teacherTraining.bnTitle']} error={fieldErrors.bn_title}>
+            <input
+              className={inputClass}
+              value={values.bn_title}
+              onChange={(event) => onChange('bn_title', event.target.value)}
+            />
+          </GeoField>
+
+          <GeoField label={t['management.teacherTraining.description']} error={fieldErrors.description}>
+            <textarea
+              className={`${inputClass} h-auto py-2`}
+              rows={3}
+              value={values.description}
+              onChange={(event) => onChange('description', event.target.value)}
+            />
+          </GeoField>
+        </>
+      )}
+      fetchPage={(_page, filters) => {
+        if (!token) return Promise.reject(new Error('Not authenticated'))
+
+        const search = filters.search.trim().toLowerCase()
+
+        return listTeacherTrainingCourses(token).then((result) => {
+          const filtered = search
+            ? result.data.filter(
+                (course) =>
+                  course.title.toLowerCase().includes(search) ||
+                  (course.bn_title ?? '').toLowerCase().includes(search),
+              )
+            : result.data
+
+          return toSinglePage(filtered)
+        })
+      }}
+      createRow={(values, authToken) => createTeacherTrainingCourse(toPayload(values), authToken)}
+      updateRow={(id, values, authToken) => updateTeacherTrainingCourse(id, toPayload(values), authToken)}
+      deleteRow={(id, authToken) => deleteTeacherTrainingCourse(id, authToken)}
+      createPermission="teacher_training_courses.create"
+      updatePermission="teacher_training_courses.update"
+      deletePermission="teacher_training_courses.delete"
+      rowActions={(row) => (
+        <button
+          type="button"
+          className="cursor-pointer leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
+          onClick={() => navigate(`/dashboard/teacher-training/courses/${row.id}`)}
+          aria-label={t['management.teacherTraining.manage']}
+          title={t['management.teacherTraining.manage']}
+        >
+          <span className="material-symbols-outlined !text-md">settings</span>
+        </button>
+      )}
+    />
+  )
+}
