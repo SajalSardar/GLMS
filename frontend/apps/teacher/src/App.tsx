@@ -17,6 +17,7 @@ import ClassExamsPage from './pages/ClassExamsPage'
 import MyAttendancePage from './pages/MyAttendancePage'
 import MyProfilePage from './pages/MyProfilePage'
 import MyTrainingCoursesPage from './pages/MyTrainingCoursesPage'
+import TrainingCourseDetailPage from './pages/TrainingCourseDetailPage'
 
 function LoginRoute() {
   const { token } = useAuth()
@@ -58,6 +59,7 @@ function App() {
               <Route path="marksheets" element={<MarksheetsPage />} />
               <Route path="class-materials" element={<ClassMaterialsPage />} />
               <Route path="training" element={<MyTrainingCoursesPage />} />
+              <Route path="training/:courseId" element={<TrainingCourseDetailPage />} />
               <Route path="my-attendance" element={<MyAttendancePage />} />
               <Route path="profile" element={<MyProfilePage />} />
             </Route>

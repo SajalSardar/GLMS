@@ -1429,5 +1429,10 @@
   "teacher.training.myCertificates": "আমার সার্টিফিকেট",
   "teacher.training.loading": "কোর্স লোড হচ্ছে...",
   "teacher.training.empty": "আপনার জন্য এখনও কোনো প্রশিক্ষণ কোর্স নির্ধারিত নেই।",
-  "teacher.training.completed": "সম্পন্ন"
+  "teacher.training.completed": "সম্পন্ন",
+  "teacher.training.videos": "ভিডিওসমূহ",
+  "teacher.training.noExam": "এই কোর্সে কোনো পরীক্ষা নেই।",
+  "teacher.training.startExam": "পরীক্ষা শুরু করুন",
+  "teacher.training.examLockedContent": "পরীক্ষা আনলক করতে সকল ভিডিও দেখা সম্পন্ন করুন।",
+  "teacher.training.examLockedAttempts": "আপনার সকল পরীক্ষার চেষ্টা ব্যবহৃত হয়ে গেছে।"
 }

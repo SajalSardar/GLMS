@@ -1429,5 +1429,10 @@
   "teacher.training.myCertificates": "My Certificates",
   "teacher.training.loading": "Loading courses...",
   "teacher.training.empty": "You have no assigned training courses yet.",
-  "teacher.training.completed": "Completed"
+  "teacher.training.completed": "Completed",
+  "teacher.training.videos": "Videos",
+  "teacher.training.noExam": "This course has no exam.",
+  "teacher.training.startExam": "Start Exam",
+  "teacher.training.examLockedContent": "Finish watching all the videos to unlock the exam.",
+  "teacher.training.examLockedAttempts": "You have used all of your exam attempts."
 }
