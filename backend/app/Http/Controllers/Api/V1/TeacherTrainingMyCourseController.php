@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\TeacherTrainingMaterialResource;
+use App\Models\TeacherTrainingCourse;
+use App\Models\TeacherTrainingCourseCompletion;
+use App\Models\TeacherTrainingVideoProgress;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class TeacherTrainingMyCourseController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $teacher = $request->user('sanctum');
+
+        $courses = TeacherTrainingCourse::query()
+            ->whereHas('assignments', fn ($query) => $query->where('teacher_user_id', $teacher->id))
+            ->with('level')
+            ->get()
+            ->map(function (TeacherTrainingCourse $course) use ($teacher) {
+                $enabledVideoIds = $course->videos()->where('is_enabled', true)->pluck('id');
+                $completedCount = TeacherTrainingVideoProgress::where('teacher_user_id', $teacher->id)
+                    ->whereIn('teacher_training_video_id', $enabledVideoIds)
+                    ->where('status', 'completed')
+                    ->count();
+
+                return [
+                    'id' => $course->id,
+                    'title' => $course->title,
+                    'bn_title' => $course->bn_title,
+                    'level' => $course->level,
+                    'video_progress_percent' => $enabledVideoIds->isEmpty() ? 100 : (int) round($completedCount / $enabledVideoIds->count() * 100),
+                    'completed' => TeacherTrainingCourseCompletion::where('teacher_training_course_id', $course->id)
+                        ->where('teacher_user_id', $teacher->id)
+                        ->exists(),
+                ];
+            });
+
+        return response()->json(['data' => $courses]);
+    }
+
+    public function show(Request $request, TeacherTrainingCourse $teacher_training_course): JsonResponse
+    {
+        $this->authorize('viewMine', $teacher_training_course);
+
+        $teacher = $request->user('sanctum');
+
+        $videos = $teacher_training_course->videos()->where('is_enabled', true)->with('materials')->get()
+            ->map(function ($video) use ($teacher) {
+                $progress = TeacherTrainingVideoProgress::where('teacher_training_video_id', $video->id)
+                    ->where('teacher_user_id', $teacher->id)
+                    ->first();
+
+                return [
+                    'id' => $video->id,
+                    'source_type' => $video->source_type,
+                    'youtube_video_id' => $video->youtube_video_id,
+                    'title' => $video->title,
+                    'bn_title' => $video->bn_title,
+                    'duration_seconds' => $video->duration_seconds,
+                    'completion_threshold_percent' => $video->completion_threshold_percent,
+                    'materials' => TeacherTrainingMaterialResource::collection($video->materials),
+                    'progress_status' => $progress->status ?? 'not_started',
+                    'max_position_seconds' => $progress->max_position_seconds ?? 0,
+                ];
+            });
+
+        $exam = $teacher_training_course->exam;
+
+        return response()->json(['data' => [
+            'id' => $teacher_training_course->id,
+            'title' => $teacher_training_course->title,
+            'bn_title' => $teacher_training_course->bn_title,
+            'videos' => $videos,
+            'exam' => $exam ? [
+                'id' => $exam->id,
+                'pass_mark_percent' => $exam->pass_mark_percent,
+                'time_limit_minutes' => $exam->time_limit_minutes,
+                'max_attempts' => $exam->max_attempts,
+                'is_takeable' => $exam->isTakeableBy($teacher),
+                'content_complete' => $teacher_training_course->isContentCompleteFor($teacher),
+                'attempts_used' => $exam->attempts()->where('teacher_user_id', $teacher->id)->count(),
+            ] : null,
+        ]]);
+    }
+}
