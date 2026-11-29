@@ -10,6 +10,7 @@ use App\Models\TeacherTrainingVideoProgress;
 use App\Models\TeacherUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 class TeacherTrainingMyCourseController extends Controller
 {
@@ -60,6 +61,13 @@ class TeacherTrainingMyCourseController extends Controller
                     'id' => $video->id,
                     'source_type' => $video->source_type,
                     'youtube_video_id' => $video->youtube_video_id,
+                    'stream_url' => $video->source_type === 'upload'
+                        ? URL::temporarySignedRoute(
+                            'teacher-training-videos.stream',
+                            now()->addMinutes(config('content.signed_download_expiry_minutes')),
+                            ['teacher_training_video' => $video->id]
+                        )
+                        : null,
                     'title' => $video->title,
                     'bn_title' => $video->bn_title,
                     'duration_seconds' => $video->duration_seconds,

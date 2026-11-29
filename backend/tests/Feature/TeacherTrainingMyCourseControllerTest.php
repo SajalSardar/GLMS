@@ -80,4 +80,25 @@ class TeacherTrainingMyCourseControllerTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.exam.is_takeable', true);
     }
+
+    public function test_show_includes_a_signed_stream_url_for_an_uploaded_video(): void
+    {
+        $level = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $level->id, 'title' => 'Course', 'status' => 'published']);
+        $video = TeacherTrainingVideo::create([
+            'teacher_training_course_id' => $course->id, 'source_type' => 'upload',
+            'stored_path' => 'teacher-training-videos/1/x.mp4', 'disk' => 'local', 'mime_type' => 'video/mp4',
+            'size_bytes' => 10, 'title' => 'Uploaded',
+        ]);
+        $role = Role::firstOrCreate(['name' => 'teacher'], ['label' => 'Teacher']);
+        $teacher = TeacherUser::factory()->create(['role_id' => $role->id]);
+        TeacherTrainingAssignment::create(['teacher_training_course_id' => $course->id, 'teacher_user_id' => $teacher->id, 'assigned_at' => now()]);
+
+        $response = $this->actingAs($teacher, 'sanctum')
+            ->getJson("/api/v1/teacher-training-courses/{$course->id}/mine")
+            ->assertOk();
+
+        $this->assertStringContainsString('/teacher-training-videos/'.$video->id.'/stream', $response->json('data.videos.0.stream_url'));
+        $this->assertStringContainsString('signature=', $response->json('data.videos.0.stream_url'));
+    }
 }

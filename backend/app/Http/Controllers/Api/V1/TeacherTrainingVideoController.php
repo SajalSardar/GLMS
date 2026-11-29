@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TeacherTrainingVideoController extends Controller
 {
@@ -85,5 +86,12 @@ class TeacherTrainingVideoController extends Controller
         $teacher_training_video->delete();
 
         return response()->noContent();
+    }
+
+    public function stream(TeacherTrainingVideo $teacher_training_video): StreamedResponse
+    {
+        abort_if($teacher_training_video->source_type !== 'upload' || ! $teacher_training_video->stored_path, 404);
+
+        return Storage::disk($teacher_training_video->disk)->response($teacher_training_video->stored_path);
     }
 }

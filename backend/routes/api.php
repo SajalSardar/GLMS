@@ -337,5 +337,6 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/books/{book}/pdf/preview', [BookController::class, 'previewPdf'])->name('books.pdf.preview');
         Route::get('/chapter-materials/{chapter_material}/download', [ChapterMaterialController::class, 'download'])->name('chapter-materials.download');
         Route::get('/chapter-materials/{chapter_material}/preview', [ChapterMaterialController::class, 'preview'])->name('chapter-materials.preview');
+        Route::get('/teacher-training-videos/{teacher_training_video}/stream', [TeacherTrainingVideoController::class, 'stream'])->name('teacher-training-videos.stream');
     });
 });
