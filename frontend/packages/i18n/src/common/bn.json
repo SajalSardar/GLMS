@@ -1423,5 +1423,11 @@
   "management.teacherTraining.teacher": "শিক্ষক",
   "management.teacherTraining.videoProgress": "ভিডিও অগ্রগতি",
   "management.teacherTraining.attempts": "চেষ্টা",
-  "management.teacherTraining.passed": "উত্তীর্ণ"
+  "management.teacherTraining.passed": "উত্তীর্ণ",
+  "teacher.nav.training": "প্রশিক্ষণ",
+  "teacher.training.title": "আমার কোর্স",
+  "teacher.training.myCertificates": "আমার সার্টিফিকেট",
+  "teacher.training.loading": "কোর্স লোড হচ্ছে...",
+  "teacher.training.empty": "আপনার জন্য এখনও কোনো প্রশিক্ষণ কোর্স নির্ধারিত নেই।",
+  "teacher.training.completed": "সম্পন্ন"
 }

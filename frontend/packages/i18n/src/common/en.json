@@ -1423,5 +1423,11 @@
   "management.teacherTraining.teacher": "Teacher",
   "management.teacherTraining.videoProgress": "Video Progress",
   "management.teacherTraining.attempts": "Attempts",
-  "management.teacherTraining.passed": "Passed"
+  "management.teacherTraining.passed": "Passed",
+  "teacher.nav.training": "Training",
+  "teacher.training.title": "My Courses",
+  "teacher.training.myCertificates": "My Certificates",
+  "teacher.training.loading": "Loading courses...",
+  "teacher.training.empty": "You have no assigned training courses yet.",
+  "teacher.training.completed": "Completed"
 }
