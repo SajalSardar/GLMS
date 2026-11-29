@@ -1,0 +1,41 @@
+import { useEffect, useState } from 'react'
+import { getTeacherTrainingCourseProgress, type TeacherTrainingCourseProgressRow } from '@ttla/api-client'
+import { useAuth } from '@ttla/auth'
+import { getCommonStrings } from '@ttla/i18n'
+
+const t = getCommonStrings('en')
+
+export default function TeacherTrainingProgressTab({ courseId }: { courseId: number }) {
+  const { token } = useAuth()
+  const [rows, setRows] = useState<TeacherTrainingCourseProgressRow[]>([])
+
+  useEffect(() => {
+    if (!token) return
+    getTeacherTrainingCourseProgress(courseId, token).then((result) => setRows(result.data))
+  }, [token, courseId])
+
+  return (
+    <div className="overflow-x-auto rounded-md bg-white p-4 shadow-sm">
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr className="border-b border-primary-100 text-primary-600">
+            <th className="py-2">{t['management.teacherTraining.teacher']}</th>
+            <th className="py-2">{t['management.teacherTraining.videoProgress']}</th>
+            <th className="py-2">{t['management.teacherTraining.attempts']}</th>
+            <th className="py-2">{t['management.teacherTraining.passed']}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.teacher_user_id} className="border-b border-primary-50">
+              <td className="py-2">{row.teacher_name}</td>
+              <td className="py-2">{row.video_progress_percent}%</td>
+              <td className="py-2">{row.attempt_count}</td>
+              <td className="py-2">{row.passed ? t['management.table.yes'] : t['management.table.no']}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
