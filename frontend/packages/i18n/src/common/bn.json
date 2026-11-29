@@ -1442,5 +1442,6 @@
   "teacher.training.submitExam": "পরীক্ষা জমা দিন",
   "teacher.training.passed": "উত্তীর্ণ",
   "teacher.training.failed": "অকৃতকার্য",
-  "teacher.training.backToCourse": "কোর্সে ফিরে যান"
+  "teacher.training.backToCourse": "কোর্সে ফিরে যান",
+  "teacher.training.timeUp": "সময় শেষ হয়ে গেছে। এই পরীক্ষাটি আর জমা দেওয়া যাবে না।"
 }

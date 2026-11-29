@@ -39,6 +39,7 @@ export default function TrainingExamRunnerPage() {
   // show the loading message forever instead of a clear "no exam" state).
   const [examLoaded, setExamLoaded] = useState(false)
   const [exam, setExam] = useState<TeacherTrainingMyCourseExam | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   const [status, setStatus] = useState<RunnerStatus>('setup')
   const [attempt, setAttempt] = useState<TeacherTrainingStartedAttempt | null>(null)
@@ -59,12 +60,25 @@ export default function TrainingExamRunnerPage() {
   // Promise.allSettled) before submitting.
   const pendingSaves = useRef<Map<number, Promise<unknown>>>(new Map())
 
+  // Once the countdown reaches zero, further interaction is blocked (see
+  // the `in_progress` render below and the guards in handleOptionChange/
+  // handleSubmit) — the backend's finalizeIfExpired()/saveAnswer() already
+  // enforce the time limit server-side regardless of what the frontend
+  // does, but without this the UI would let a teacher keep clicking
+  // options past the deadline while their saves silently 422 and get
+  // swallowed, with no feedback that nothing is actually being saved.
+  const timeExpired = remainingSeconds !== null && remainingSeconds <= 0
+
   useEffect(() => {
     if (!token || !id) return
-    getMyTeacherTrainingCourse(id, token).then((response) => {
-      setExam(response.data.exam)
-      setExamLoaded(true)
-    })
+    getMyTeacherTrainingCourse(id, token)
+      .then((response) => {
+        setExam(response.data.exam)
+      })
+      .catch((error) => {
+        setLoadError(messageFromApiError(error))
+      })
+      .finally(() => setExamLoaded(true))
   }, [token, id])
 
   useEffect(() => {
@@ -98,6 +112,11 @@ export default function TrainingExamRunnerPage() {
   }
 
   function handleOptionChange(questionId: number, optionId: number) {
+    // Belt-and-suspenders alongside the disabled radio inputs below (see
+    // the in_progress render) — once time is up, no further answer
+    // changes are accepted, tracked, or saved.
+    if (timeExpired) return
+
     setAnswers((previous) => ({ ...previous, [questionId]: [optionId] }))
     if (!token || !attempt) return
 
@@ -113,7 +132,7 @@ export default function TrainingExamRunnerPage() {
   }
 
   function handleSubmit() {
-    if (!token || !attempt || submitting) return
+    if (!token || !attempt || submitting || timeExpired) return
     setSubmitting(true)
     setSubmitError(null)
     // Let every answer save still in flight land before submitting —
@@ -132,6 +151,14 @@ export default function TrainingExamRunnerPage() {
 
   if (!examLoaded) {
     return <p className="px-4 py-6">{t['teacher.training.loading']}</p>
+  }
+
+  if (loadError) {
+    return (
+      <section className="px-4 py-6">
+        <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{loadError}</p>
+      </section>
+    )
   }
 
   if (!exam) {
@@ -182,6 +209,11 @@ export default function TrainingExamRunnerPage() {
             {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')}
           </p>
         )}
+        {timeExpired && (
+          <p className="mb-4 rounded-md bg-danger-50 px-4 py-3 text-sm font-medium text-danger-600">
+            {t['teacher.training.timeUp']}
+          </p>
+        )}
         <div className="space-y-6">
           {attempt.questions.map((question) => (
             <div key={question.id} className="rounded-md bg-white p-4 shadow-sm">
@@ -193,6 +225,7 @@ export default function TrainingExamRunnerPage() {
                       type="radio"
                       name={`question-${question.id}`}
                       checked={(answers[question.id] ?? [])[0] === option.id}
+                      disabled={timeExpired}
                       onChange={() => handleOptionChange(question.id, option.id)}
                     />
                     {option.bn_option_text ?? option.option_text}
@@ -206,7 +239,7 @@ export default function TrainingExamRunnerPage() {
         <button
           type="button"
           onClick={handleSubmit}
-          disabled={submitting}
+          disabled={submitting || timeExpired}
           className="mt-6 rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           {t['teacher.training.submitExam']}

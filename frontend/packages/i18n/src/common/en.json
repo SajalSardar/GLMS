@@ -1442,5 +1442,6 @@
   "teacher.training.submitExam": "Submit Exam",
   "teacher.training.passed": "Passed",
   "teacher.training.failed": "Failed",
-  "teacher.training.backToCourse": "Back to Course"
+  "teacher.training.backToCourse": "Back to Course",
+  "teacher.training.timeUp": "Time's up. This exam can no longer be submitted."
 }
