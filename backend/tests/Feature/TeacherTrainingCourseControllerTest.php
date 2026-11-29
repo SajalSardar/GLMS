@@ -1,0 +1,101 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\District;
+use App\Models\Division;
+use App\Models\Role;
+use App\Models\School;
+use App\Models\TeacherTrainingAssignment;
+use App\Models\TeacherTrainingCourse;
+use App\Models\TeacherTrainingCourseLevel;
+use App\Models\TeacherUser;
+use App\Models\Upazila;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesAuthorizedActors;
+use Tests\TestCase;
+
+class TeacherTrainingCourseControllerTest extends TestCase
+{
+    use CreatesAuthorizedActors;
+    use RefreshDatabase;
+
+    private TeacherTrainingCourseLevel $level;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->level = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
+    }
+
+    public function test_store_requires_the_create_permission(): void
+    {
+        $denied = $this->actorWithNoPermissions();
+        $this->actingAs($denied, 'sanctum')
+            ->postJson('/api/v1/teacher-training-courses', ['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course'])
+            ->assertForbidden();
+    }
+
+    public function test_store_creates_a_draft_course(): void
+    {
+        $trainer = $this->actorWithPermissions(['teacher_training_courses.create']);
+
+        $this->actingAs($trainer, 'sanctum')
+            ->postJson('/api/v1/teacher-training-courses', ['teacher_training_course_level_id' => $this->level->id, 'title' => 'Classroom Management'])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.title', 'Classroom Management');
+    }
+
+    public function test_publish_requires_the_publish_permission_and_enrolls_matching_teachers(): void
+    {
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course']);
+        $division = Division::create(['name' => 'Division', 'bn_name' => 'বিভাগ']);
+        $district = District::create(['division_id' => $division->id, 'name' => 'District', 'bn_name' => 'জেলা']);
+        $upazila = Upazila::create(['district_id' => $district->id, 'name' => 'Upazila', 'bn_name' => 'উপজেলা']);
+        $school = School::create(['division_id' => $division->id, 'district_id' => $district->id, 'upazila_id' => $upazila->id, 'name' => 'Secondary School', 'level' => 'secondary']);
+        $role = Role::firstOrCreate(['name' => 'teacher'], ['label' => 'Teacher']);
+        $teacher = TeacherUser::factory()->create(['role_id' => $role->id, 'school_id' => $school->id]);
+
+        $denied = $this->actorWithNoPermissions();
+        $this->actingAs($denied, 'sanctum')->postJson("/api/v1/teacher-training-courses/{$course->id}/publish")->assertForbidden();
+
+        $trainer = $this->actorWithPermissions(['teacher_training_courses.publish']);
+        $this->actingAs($trainer, 'sanctum')
+            ->postJson("/api/v1/teacher-training-courses/{$course->id}/publish")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'published');
+
+        $this->assertDatabaseHas('teacher_training_assignments', [
+            'teacher_training_course_id' => $course->id,
+            'teacher_user_id' => $teacher->id,
+        ]);
+    }
+
+    public function test_progress_roster_lists_every_assigned_teacher(): void
+    {
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course', 'status' => 'published']);
+        $role = Role::firstOrCreate(['name' => 'teacher'], ['label' => 'Teacher']);
+        $teacher = TeacherUser::factory()->create(['role_id' => $role->id]);
+        TeacherTrainingAssignment::create(['teacher_training_course_id' => $course->id, 'teacher_user_id' => $teacher->id, 'assigned_at' => now()]);
+
+        $viewer = $this->actorWithPermissions(['teacher_training_courses.view']);
+
+        $this->actingAs($viewer, 'sanctum')
+            ->getJson("/api/v1/teacher-training-courses/{$course->id}/progress")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.teacher_user_id', $teacher->id)
+            ->assertJsonPath('data.0.video_progress_percent', 0)
+            ->assertJsonPath('data.0.passed', false);
+    }
+
+    public function test_index_and_show_require_the_view_permission(): void
+    {
+        $denied = $this->actorWithNoPermissions();
+        $this->actingAs($denied, 'sanctum')->getJson('/api/v1/teacher-training-courses')->assertForbidden();
+
+        $viewer = $this->actorWithPermissions(['teacher_training_courses.view']);
+        $this->actingAs($viewer, 'sanctum')->getJson('/api/v1/teacher-training-courses')->assertOk();
+    }
+}
