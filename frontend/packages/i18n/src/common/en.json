@@ -1403,5 +1403,9 @@
   "management.teacherTraining.statusColumn": "Status",
   "management.teacherTraining.bnTitle": "Title (Bangla)",
   "management.teacherTraining.description": "Description",
-  "management.teacherTraining.manage": "Manage"
+  "management.teacherTraining.manage": "Manage",
+  "management.teacherTraining.publishCourse": "Publish Course",
+  "management.teacherTraining.tab.videos": "Videos",
+  "management.teacherTraining.tab.exam": "Exam",
+  "management.teacherTraining.tab.progress": "Progress"
 }

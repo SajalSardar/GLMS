@@ -43,6 +43,7 @@ import TeacherAttendanceReportPage from './pages/TeacherAttendanceReportPage'
 import TeacherDetailPage from './pages/TeacherDetailPage'
 import TeacherLeaveApplicationsPage from './pages/TeacherLeaveApplicationsPage'
 import TeacherRoutinePage from './pages/TeacherRoutinePage'
+import TeacherTrainingCourseDetailPage from './pages/TeacherTrainingCourseDetailPage'
 import TeacherTrainingCoursesPage from './pages/TeacherTrainingCoursesPage'
 import TeachersOnLeavePage from './pages/TeachersOnLeavePage'
 import TeachersPage from './pages/TeachersPage'
@@ -598,6 +599,7 @@ function App() {
               */}
               <Route element={<RequireRole roles={['trainer', 'national_admin']} />}>
                 <Route path="teacher-training/courses" element={<TeacherTrainingCoursesPage />} />
+                <Route path="teacher-training/courses/:courseId" element={<TeacherTrainingCourseDetailPage />} />
               </Route>
             </Route>
           </Route>

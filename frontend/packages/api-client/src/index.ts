@@ -3844,6 +3844,10 @@ export function listTeacherTrainingCourses(token: string): Promise<{ data: Teach
   return apiFetch('/teacher-training-courses', { headers: authHeaders(token) })
 }
 
+export function getTeacherTrainingCourse(id: number, token: string): Promise<{ data: TeacherTrainingCourse }> {
+  return apiFetch(`/teacher-training-courses/${id}`, { headers: authHeaders(token) })
+}
+
 export interface TeacherTrainingCoursePayload {
   teacher_training_course_level_id: number
   title: string
