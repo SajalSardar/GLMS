@@ -50,6 +50,7 @@ use App\Http\Controllers\Api\V1\TeacherLeaveApplicationController;
 use App\Http\Controllers\Api\V1\TeacherProfileController;
 use App\Http\Controllers\Api\V1\TeacherTrainingCourseController;
 use App\Http\Controllers\Api\V1\TeacherTrainingCourseLevelController;
+use App\Http\Controllers\Api\V1\TeacherTrainingVideoController;
 use App\Http\Controllers\Api\V1\TeacherUserController;
 use App\Http\Controllers\Api\V1\TimetableEntryController;
 use App\Http\Controllers\Api\V1\UpazilaController;
@@ -209,6 +210,8 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('teacher-training-courses', TeacherTrainingCourseController::class);
         Route::post('/teacher-training-courses/{teacher_training_course}/publish', [TeacherTrainingCourseController::class, 'publish']);
         Route::get('/teacher-training-courses/{teacher_training_course}/progress', [TeacherTrainingCourseController::class, 'progress']);
+
+        Route::apiResource('teacher-training-videos', TeacherTrainingVideoController::class)->only(['store', 'update', 'destroy']);
 
         Route::apiResource('classrooms', ClassroomController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('class-routines', ClassRoutineController::class)->only(['store', 'update', 'destroy']);
