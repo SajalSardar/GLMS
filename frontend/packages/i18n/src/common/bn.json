@@ -1410,5 +1410,14 @@
   "management.teacherTraining.tab.progress": "অগ্রগতি",
   "management.teacherTraining.uploadFile": "ফাইল আপলোড করুন",
   "management.teacherTraining.videoTitle": "ভিডিওর শিরোনাম",
-  "management.teacherTraining.addVideo": "ভিডিও যুক্ত করুন"
+  "management.teacherTraining.addVideo": "ভিডিও যুক্ত করুন",
+  "management.teacherTraining.passMark": "পাস মার্ক (%)",
+  "management.teacherTraining.timeLimit": "সময় সীমা (মিনিট)",
+  "management.teacherTraining.maxAttempts": "সর্বোচ্চ চেষ্টা",
+  "management.teacherTraining.publishExam": "পরীক্ষা প্রকাশ করুন",
+  "management.teacherTraining.questions": "প্রশ্নসমূহ",
+  "management.teacherTraining.questionText": "প্রশ্নের লেখা",
+  "management.teacherTraining.correct": "সঠিক",
+  "management.teacherTraining.addOption": "অপশন যুক্ত করুন",
+  "management.teacherTraining.addQuestion": "প্রশ্ন যুক্ত করুন"
 }

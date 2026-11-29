@@ -1410,5 +1410,14 @@
   "management.teacherTraining.tab.progress": "Progress",
   "management.teacherTraining.uploadFile": "Upload File",
   "management.teacherTraining.videoTitle": "Video title",
-  "management.teacherTraining.addVideo": "Add Video"
+  "management.teacherTraining.addVideo": "Add Video",
+  "management.teacherTraining.passMark": "Pass Mark (%)",
+  "management.teacherTraining.timeLimit": "Time Limit (minutes)",
+  "management.teacherTraining.maxAttempts": "Max Attempts",
+  "management.teacherTraining.publishExam": "Publish Exam",
+  "management.teacherTraining.questions": "Questions",
+  "management.teacherTraining.questionText": "Question text",
+  "management.teacherTraining.correct": "Correct",
+  "management.teacherTraining.addOption": "Add Option",
+  "management.teacherTraining.addQuestion": "Add Question"
 }
