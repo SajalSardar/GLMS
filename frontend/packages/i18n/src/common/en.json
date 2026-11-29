@@ -1410,6 +1410,7 @@
   "management.teacherTraining.tab.progress": "Progress",
   "management.teacherTraining.uploadFile": "Upload File",
   "management.teacherTraining.videoTitle": "Video title",
+  "management.teacherTraining.durationMinutes": "Duration (minutes)",
   "management.teacherTraining.addVideo": "Add Video",
   "management.teacherTraining.passMark": "Pass Mark (%)",
   "management.teacherTraining.timeLimit": "Time Limit (minutes)",

@@ -49,10 +49,26 @@ class TeacherTrainingVideoControllerTest extends TestCase
                 'source_type' => 'youtube',
                 'youtube_video_id' => 'dQw4w9WgXcQ',
                 'title' => 'Intro',
+                'duration_seconds' => 600,
             ])
             ->assertCreated()
             ->assertJsonPath('data.source_type', 'youtube')
             ->assertJsonPath('data.youtube_video_id', 'dQw4w9WgXcQ');
+    }
+
+    public function test_store_rejects_a_video_without_a_duration(): void
+    {
+        $trainer = $this->actorWithPermissions(['teacher_training_videos.create']);
+
+        $this->actingAs($trainer, 'sanctum')
+            ->postJson('/api/v1/teacher-training-videos', [
+                'teacher_training_course_id' => $this->course->id,
+                'source_type' => 'youtube',
+                'youtube_video_id' => 'dQw4w9WgXcQ',
+                'title' => 'Intro',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('duration_seconds');
     }
 
     public function test_store_an_uploaded_video_file(): void
@@ -80,6 +96,7 @@ class TeacherTrainingVideoControllerTest extends TestCase
                 'teacher_training_course_id' => $this->course->id,
                 'source_type' => 'upload',
                 'title' => 'Uploaded lesson',
+                'duration_seconds' => 600,
                 'file' => $file,
             ])
             ->assertCreated()

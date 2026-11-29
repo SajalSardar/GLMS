@@ -23,7 +23,13 @@ class StoreTeacherTrainingVideoRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'bn_title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'duration_seconds' => ['nullable', 'integer', 'min:0'],
+            // Required (not nullable) on purpose: the completion-threshold math in
+            // TeacherTrainingVideoProgressController can only mark a video 'completed'
+            // when it knows the video's length, so a null duration would silently
+            // make the whole learner flow (completion -> exam unlock -> certificate)
+            // unreachable for that video. Making it required keeps that state
+            // structurally impossible to create.
+            'duration_seconds' => ['required', 'integer', 'min:1'],
             'completion_threshold_percent' => ['nullable', 'integer', 'min:1', 'max:100'],
             'order_index' => ['nullable', 'integer', 'min:0'],
         ];

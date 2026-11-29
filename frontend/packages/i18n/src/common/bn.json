@@ -1410,6 +1410,7 @@
   "management.teacherTraining.tab.progress": "অগ্রগতি",
   "management.teacherTraining.uploadFile": "ফাইল আপলোড করুন",
   "management.teacherTraining.videoTitle": "ভিডিওর শিরোনাম",
+  "management.teacherTraining.durationMinutes": "সময়কাল (মিনিট)",
   "management.teacherTraining.addVideo": "ভিডিও যুক্ত করুন",
   "management.teacherTraining.passMark": "পাস মার্ক (%)",
   "management.teacherTraining.timeLimit": "সময় সীমা (মিনিট)",

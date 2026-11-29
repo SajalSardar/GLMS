@@ -18,6 +18,7 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
   const [sourceType, setSourceType] = useState<'youtube' | 'upload'>('youtube')
   const [title, setTitle] = useState('')
   const [youtubeVideoId, setYoutubeVideoId] = useState('')
+  const [durationMinutes, setDurationMinutes] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -36,6 +37,10 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
     formData.append('teacher_training_course_id', String(courseId))
     formData.append('source_type', sourceType)
     formData.append('title', title)
+    // The backend stores (and does its completion math against) seconds, but
+    // minutes is what a trainer actually knows about a video — same conversion
+    // the class-video form does.
+    formData.append('duration_seconds', String(Number(durationMinutes) * 60))
     if (sourceType === 'youtube') {
       formData.append('youtube_video_id', youtubeVideoId)
     } else if (file) {
@@ -47,6 +52,7 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
       .then(() => {
         setTitle('')
         setYoutubeVideoId('')
+        setDurationMinutes('')
         setFile(null)
         reload()
       })
@@ -105,6 +111,18 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
             required
           />
         )}
+        {/* Required for both source types: without a duration the backend can
+            never mark the video completed, so the exam never unlocks. */}
+        <label className="block text-sm text-primary-700">
+          {t['management.teacherTraining.durationMinutes']}
+          <input
+            type="number"
+            min={1}
+            value={durationMinutes}
+            onChange={(event) => setDurationMinutes(event.target.value)}
+            required
+          />
+        </label>
         <button type="submit" disabled={submitting} className="rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white">
           {t['management.teacherTraining.addVideo']}
         </button>
