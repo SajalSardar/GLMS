@@ -9,11 +9,24 @@ use App\Models\TeacherTrainingCourseLevel;
 use App\Models\TeacherTrainingVideo;
 use App\Models\TeacherUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesAuthorizedActors;
 use Tests\TestCase;
 
 class TeacherTrainingVideoProgressControllerTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesAuthorizedActors, RefreshDatabase;
+
+    public function test_store_is_forbidden_for_a_non_teacher_actor(): void
+    {
+        $level = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $level->id, 'title' => 'Course']);
+        $video = TeacherTrainingVideo::create(['teacher_training_course_id' => $course->id, 'source_type' => 'youtube', 'youtube_video_id' => 'a', 'title' => 'Intro', 'duration_seconds' => 100]);
+        $actor = $this->actorWithNoPermissions();
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson("/api/v1/teacher-training-videos/{$video->id}/progress", ['max_position_seconds' => 10])
+            ->assertForbidden();
+    }
 
     public function test_store_is_forbidden_for_a_teacher_not_assigned_to_the_courses_course(): void
     {
