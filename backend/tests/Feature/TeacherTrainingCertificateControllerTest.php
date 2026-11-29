@@ -56,6 +56,16 @@ class TeacherTrainingCertificateControllerTest extends TestCase
             ->assertJsonPath('data.0.certificate_number', $certificate->certificate_number);
     }
 
+    public function test_mine_is_forbidden_for_a_non_teacher_actor(): void
+    {
+        $this->makeCertificate();
+        $actor = $this->actorWithNoPermissions();
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson('/api/v1/teacher-training/certificates/mine')
+            ->assertForbidden();
+    }
+
     public function test_show_is_visible_to_the_owning_teacher(): void
     {
         [$teacher, $certificate] = $this->makeCertificate();
