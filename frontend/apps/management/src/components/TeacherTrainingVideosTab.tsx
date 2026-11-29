@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import {
+  ApiError,
   createTeacherTrainingMaterial,
   createTeacherTrainingVideo,
   deleteTeacherTrainingMaterial,
@@ -12,6 +13,15 @@ import { getCommonStrings } from '@ttla/i18n'
 
 const t = getCommonStrings('en')
 
+function messageFromApiError(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    const firstFieldErrors = error.errors ? Object.values(error.errors)[0] : undefined
+    return firstFieldErrors?.[0] ?? error.message ?? fallback
+  }
+
+  return fallback
+}
+
 export default function TeacherTrainingVideosTab({ courseId }: { courseId: number }) {
   const { token } = useAuth()
   const [videos, setVideos] = useState<TeacherTrainingVideo[]>([])
@@ -21,10 +31,16 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
   const [durationMinutes, setDurationMinutes] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   function reload() {
     if (!token) return
-    getTeacherTrainingCourse(courseId, token).then((result) => setVideos(result.data.videos ?? []))
+    getTeacherTrainingCourse(courseId, token)
+      .then((result) => {
+        setError(null)
+        setVideos(result.data.videos ?? [])
+      })
+      .catch((caught) => setError(messageFromApiError(caught, t['management.teacherTraining.loadError'])))
   }
 
   useEffect(reload, [token, courseId])
@@ -48,6 +64,7 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
     }
 
     setSubmitting(true)
+    setError(null)
     createTeacherTrainingVideo(formData, token)
       .then(() => {
         setTitle('')
@@ -56,30 +73,42 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
         setFile(null)
         reload()
       })
+      .catch((caught) => setError(messageFromApiError(caught, t['management.teacherTraining.saveError'])))
       .finally(() => setSubmitting(false))
   }
 
   function handleDeleteVideo(id: number) {
     if (!token) return
-    deleteTeacherTrainingVideo(id, token).then(reload)
+    setError(null)
+    deleteTeacherTrainingVideo(id, token)
+      .then(reload)
+      .catch((caught) => setError(messageFromApiError(caught, t['management.teacherTraining.deleteError'])))
   }
 
   function handleUploadMaterial(videoId: number, materialFile: File) {
     if (!token) return
+    setError(null)
     const formData = new FormData()
     formData.append('teacher_training_video_id', String(videoId))
     formData.append('type', 'pdf')
     formData.append('file', materialFile)
-    createTeacherTrainingMaterial(formData, token).then(reload)
+    createTeacherTrainingMaterial(formData, token)
+      .then(reload)
+      .catch((caught) => setError(messageFromApiError(caught, t['management.teacherTraining.uploadError'])))
   }
 
   function handleDeleteMaterial(id: number) {
     if (!token) return
-    deleteTeacherTrainingMaterial(id, token).then(reload)
+    setError(null)
+    deleteTeacherTrainingMaterial(id, token)
+      .then(reload)
+      .catch((caught) => setError(messageFromApiError(caught, t['management.teacherTraining.deleteError'])))
   }
 
   return (
     <div className="space-y-6">
+      {error && <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
+
       <form onSubmit={handleAddVideo} className="space-y-3 rounded-md bg-white p-4 shadow-sm">
         <div className="flex gap-4">
           <label className="flex items-center gap-1 text-sm">

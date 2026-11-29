@@ -1425,6 +1425,13 @@
   "management.teacherTraining.videoProgress": "ভিডিও অগ্রগতি",
   "management.teacherTraining.attempts": "চেষ্টা",
   "management.teacherTraining.passed": "উত্তীর্ণ",
+  "management.teacherTraining.loadError": "এই কোর্সের তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "management.teacherTraining.progressLoadError": "অগ্রগতির তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "management.teacherTraining.saveError": "আপনার পরিবর্তন সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+  "management.teacherTraining.deleteError": "এটি মুছে ফেলা যায়নি। আবার চেষ্টা করুন।",
+  "management.teacherTraining.uploadError": "ফাইলটি আপলোড করা যায়নি। আবার চেষ্টা করুন।",
+  "management.teacherTraining.publishExamError": "পরীক্ষাটি প্রকাশ করা যায়নি। আবার চেষ্টা করুন।",
+  "management.teacherTraining.correctOptionRequired": "অন্তত একটি অপশন সঠিক হিসেবে চিহ্নিত করুন।",
   "teacher.nav.training": "প্রশিক্ষণ",
   "teacher.training.title": "আমার কোর্স",
   "teacher.training.myCertificates": "আমার সার্টিফিকেট",
@@ -1448,5 +1455,8 @@
   "teacher.training.noCertificates": "আপনি এখনও কোনো সার্টিফিকেট অর্জন করেননি।",
   "teacher.training.certificateOfCompletion": "সমাপনী সনদ",
   "teacher.training.score": "স্কোর",
-  "teacher.training.print": "প্রিন্ট করুন"
+  "teacher.training.print": "প্রিন্ট করুন",
+  "teacher.training.courseLoadError": "এই কোর্সটি লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "teacher.training.certificateLoadError": "এই সার্টিফিকেটটি লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "teacher.training.materials": "শিক্ষা উপকরণ"
 }

@@ -1,18 +1,39 @@
 import { useEffect, useState } from 'react'
-import { getTeacherTrainingCourseProgress, type TeacherTrainingCourseProgressRow } from '@ttla/api-client'
+import { ApiError, getTeacherTrainingCourseProgress, type TeacherTrainingCourseProgressRow } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
 import { getCommonStrings } from '@ttla/i18n'
 
 const t = getCommonStrings('en')
 
+function messageFromApiError(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    const firstFieldErrors = error.errors ? Object.values(error.errors)[0] : undefined
+    return firstFieldErrors?.[0] ?? error.message ?? fallback
+  }
+
+  return fallback
+}
+
 export default function TeacherTrainingProgressTab({ courseId }: { courseId: number }) {
   const { token } = useAuth()
   const [rows, setRows] = useState<TeacherTrainingCourseProgressRow[]>([])
+  // An empty roster and a failed load look identical in the table, so the
+  // failure needs to say so rather than quietly rendering nothing.
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!token) return
-    getTeacherTrainingCourseProgress(courseId, token).then((result) => setRows(result.data))
+    getTeacherTrainingCourseProgress(courseId, token)
+      .then((result) => {
+        setError(null)
+        setRows(result.data)
+      })
+      .catch((caught) => setError(messageFromApiError(caught, t['management.teacherTraining.progressLoadError'])))
   }, [token, courseId])
+
+  if (error) {
+    return <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>
+  }
 
   return (
     <div className="overflow-x-auto rounded-md bg-white p-4 shadow-sm">

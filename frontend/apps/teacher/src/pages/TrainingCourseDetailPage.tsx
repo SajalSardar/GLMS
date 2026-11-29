@@ -1,29 +1,53 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getMyTeacherTrainingCourse, type TeacherTrainingMyCourseDetail } from '@ttla/api-client'
+import { ApiError, getMyTeacherTrainingCourse, type TeacherTrainingMyCourseDetail } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
 import { getCommonStrings } from '@ttla/i18n'
 import TeacherTrainingVideoPlayer from '../components/TeacherTrainingVideoPlayer'
 
 const t = getCommonStrings('en')
 
+function messageFromApiError(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    const firstFieldErrors = error.errors ? Object.values(error.errors)[0] : undefined
+    return firstFieldErrors?.[0] ?? error.message ?? fallback
+  }
+
+  return fallback
+}
+
 export default function TrainingCourseDetailPage() {
   const { courseId } = useParams<{ courseId: string }>()
   const { token } = useAuth()
   const [course, setCourse] = useState<TeacherTrainingMyCourseDetail | null>(null)
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null)
+  // `course` stays null both while loading and after a failed load, so the
+  // error state is what keeps a 403/500/network failure from leaving the
+  // teacher on "Loading..." forever.
+  const [error, setError] = useState<string | null>(null)
 
   const id = Number(courseId)
 
   function reload() {
     if (!token || !id) return
-    getMyTeacherTrainingCourse(id, token).then((result) => {
-      setCourse(result.data)
-      setActiveVideoId((current) => current ?? result.data.videos[0]?.id ?? null)
-    })
+    getMyTeacherTrainingCourse(id, token)
+      .then((result) => {
+        setError(null)
+        setCourse(result.data)
+        setActiveVideoId((current) => current ?? result.data.videos[0]?.id ?? null)
+      })
+      .catch((caught) => setError(messageFromApiError(caught, t['teacher.training.courseLoadError'])))
   }
 
   useEffect(reload, [token, id])
+
+  if (error) {
+    return (
+      <section className="px-4 py-6 lg:px-6">
+        <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>
+      </section>
+    )
+  }
 
   if (!course) {
     return <p className="px-4 py-6">{t['teacher.training.loading']}</p>

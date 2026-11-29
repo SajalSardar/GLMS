@@ -1425,6 +1425,13 @@
   "management.teacherTraining.videoProgress": "Video Progress",
   "management.teacherTraining.attempts": "Attempts",
   "management.teacherTraining.passed": "Passed",
+  "management.teacherTraining.loadError": "Could not load this course's data. Please try again.",
+  "management.teacherTraining.progressLoadError": "Could not load the progress roster. Please try again.",
+  "management.teacherTraining.saveError": "Could not save your changes. Please try again.",
+  "management.teacherTraining.deleteError": "Could not delete this item. Please try again.",
+  "management.teacherTraining.uploadError": "Could not upload the file. Please try again.",
+  "management.teacherTraining.publishExamError": "Could not publish the exam. Please try again.",
+  "management.teacherTraining.correctOptionRequired": "Mark at least one option as correct.",
   "teacher.nav.training": "Training",
   "teacher.training.title": "My Courses",
   "teacher.training.myCertificates": "My Certificates",
@@ -1448,5 +1455,8 @@
   "teacher.training.noCertificates": "You have not earned any certificates yet.",
   "teacher.training.certificateOfCompletion": "Certificate of Completion",
   "teacher.training.score": "Score",
-  "teacher.training.print": "Print"
+  "teacher.training.print": "Print",
+  "teacher.training.courseLoadError": "Could not load this course. Please try again.",
+  "teacher.training.certificateLoadError": "Could not load this certificate. Please try again.",
+  "teacher.training.materials": "Materials"
 }

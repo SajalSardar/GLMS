@@ -1,20 +1,42 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { getTeacherTrainingCertificate, type TeacherTrainingCertificate } from '@ttla/api-client'
+import { ApiError, getTeacherTrainingCertificate, type TeacherTrainingCertificate } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
 import { getCommonStrings } from '@ttla/i18n'
 
 const t = getCommonStrings('en')
 
+function messageFromApiError(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    const firstFieldErrors = error.errors ? Object.values(error.errors)[0] : undefined
+    return firstFieldErrors?.[0] ?? error.message ?? fallback
+  }
+
+  return fallback
+}
+
 export default function TrainingCertificatePage() {
   const { certificateId } = useParams<{ certificateId: string }>()
   const { token } = useAuth()
   const [certificate, setCertificate] = useState<TeacherTrainingCertificate | null>(null)
+  // Without this, a 403/500/network failure would leave the teacher on
+  // "Loading..." forever, since `certificate` stays null either way.
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!token || !certificateId) return
-    getTeacherTrainingCertificate(Number(certificateId), token).then((result) => setCertificate(result.data))
+    getTeacherTrainingCertificate(Number(certificateId), token)
+      .then((result) => setCertificate(result.data))
+      .catch((caught) => setError(messageFromApiError(caught, t['teacher.training.certificateLoadError'])))
   }, [token, certificateId])
+
+  if (error) {
+    return (
+      <section className="px-4 py-6">
+        <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>
+      </section>
+    )
+  }
 
   if (!certificate) {
     return <p className="px-4 py-6">{t['teacher.training.loading']}</p>
