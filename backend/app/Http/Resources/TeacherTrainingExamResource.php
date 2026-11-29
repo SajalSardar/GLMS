@@ -21,7 +21,7 @@ class TeacherTrainingExamResource extends JsonResource
             'time_limit_minutes' => $this->time_limit_minutes,
             'max_attempts' => $this->max_attempts,
             'status' => $this->status,
-            'questions' => $this->whenLoaded('questions'),
+            'questions' => TeacherTrainingExamQuestionResource::collection($this->whenLoaded('questions')),
         ];
     }
 }

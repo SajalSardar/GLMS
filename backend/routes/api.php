@@ -51,6 +51,7 @@ use App\Http\Controllers\Api\V1\TeacherProfileController;
 use App\Http\Controllers\Api\V1\TeacherTrainingCourseController;
 use App\Http\Controllers\Api\V1\TeacherTrainingCourseLevelController;
 use App\Http\Controllers\Api\V1\TeacherTrainingExamController;
+use App\Http\Controllers\Api\V1\TeacherTrainingExamQuestionController;
 use App\Http\Controllers\Api\V1\TeacherTrainingMaterialController;
 use App\Http\Controllers\Api\V1\TeacherTrainingVideoController;
 use App\Http\Controllers\Api\V1\TeacherUserController;
@@ -216,6 +217,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/teacher-training-courses/{teacher_training_course}/exam', [TeacherTrainingExamController::class, 'show']);
         Route::put('/teacher-training-courses/{teacher_training_course}/exam', [TeacherTrainingExamController::class, 'update']);
         Route::post('/teacher-training-courses/{teacher_training_course}/exam/publish', [TeacherTrainingExamController::class, 'publish']);
+
+        Route::apiResource('teacher-training-exam-questions', TeacherTrainingExamQuestionController::class)->only(['store', 'update', 'destroy']);
 
         Route::apiResource('teacher-training-videos', TeacherTrainingVideoController::class)->only(['store', 'update', 'destroy']);
 
