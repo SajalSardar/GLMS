@@ -32,6 +32,11 @@ class TeacherTrainingExam extends Model
         return $this->hasMany(TeacherTrainingExamAttempt::class, 'teacher_training_exam_id');
     }
 
+    public function questions(): HasMany
+    {
+        return $this->hasMany(TeacherTrainingExamQuestion::class, 'teacher_training_exam_id')->orderBy('order_index');
+    }
+
     public function isTakeableBy(TeacherUser $teacher): bool
     {
         if ($this->status !== 'published') {
