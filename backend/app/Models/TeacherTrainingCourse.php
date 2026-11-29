@@ -6,6 +6,7 @@ use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TeacherTrainingCourse extends Model
@@ -41,6 +42,11 @@ class TeacherTrainingCourse extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(TeacherTrainingAssignment::class, 'teacher_training_course_id');
+    }
+
+    public function exam(): HasOne
+    {
+        return $this->hasOne(TeacherTrainingExam::class, 'teacher_training_course_id');
     }
 
     public function isContentCompleteFor(TeacherUser $teacher): bool
