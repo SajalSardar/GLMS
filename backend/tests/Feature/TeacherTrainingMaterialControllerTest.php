@@ -9,6 +9,7 @@ use App\Models\TeacherTrainingVideo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\Concerns\CreatesAuthorizedActors;
 use Tests\TestCase;
 
@@ -54,6 +55,44 @@ class TeacherTrainingMaterialControllerTest extends TestCase
             ->assertJsonPath('data.type', 'pdf')
             ->assertJsonPath('data.title', 'Handout')
             ->assertJsonPath('data.original_filename', 'handout.pdf');
+    }
+
+    private function makeMaterial(): TeacherTrainingMaterial
+    {
+        Storage::disk('local')->put('teacher-training-materials/1/x.pdf', 'pdf-bytes');
+
+        return TeacherTrainingMaterial::create([
+            'teacher_training_video_id' => $this->video->id, 'type' => 'pdf', 'title' => 'Handout',
+            'original_filename' => 'handout.pdf', 'stored_path' => 'teacher-training-materials/1/x.pdf',
+            'disk' => 'local', 'mime_type' => 'application/pdf', 'size_bytes' => 9,
+        ]);
+    }
+
+    public function test_download_returns_the_file_for_a_validly_signed_request(): void
+    {
+        Storage::fake('local');
+        $material = $this->makeMaterial();
+
+        $url = URL::temporarySignedRoute(
+            'teacher-training-materials.download',
+            now()->addMinutes(5),
+            ['teacher_training_material' => $material->id]
+        );
+
+        $response = $this->get($url);
+
+        $response->assertOk()
+            ->assertHeader('content-disposition', 'attachment; filename=handout.pdf');
+        $this->assertSame('pdf-bytes', $response->streamedContent());
+    }
+
+    public function test_download_rejects_an_invalid_signature(): void
+    {
+        Storage::fake('local');
+        $material = $this->makeMaterial();
+
+        $this->get("/api/v1/teacher-training-materials/{$material->id}/download?signature=invalid&expires=9999999999")
+            ->assertForbidden();
     }
 
     public function test_destroy_requires_the_delete_permission_and_removes_the_stored_file(): void

@@ -3693,6 +3693,11 @@ export interface TeacherTrainingMaterial {
   mime_type: string
   size_bytes: number
   order_index: number
+  /**
+   * Temporary signed download URL. Only the teacher-facing "my course"
+   * endpoint mints one; the management endpoints omit the field.
+   */
+  download_url?: string | null
 }
 
 export interface TeacherTrainingVideo {

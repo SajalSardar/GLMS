@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TeacherTrainingMaterialController extends Controller
 {
@@ -38,6 +39,23 @@ class TeacherTrainingMaterialController extends Controller
         ]);
 
         return response()->json(['data' => new TeacherTrainingMaterialResource($material)], 201);
+    }
+
+    /**
+     * Reached only through a temporary signed URL (see the `signed` route
+     * group), the same way chapter-materials.download is. Authorization is
+     * the signature itself: the URL is minted per material by
+     * TeacherTrainingMyCourseController::show(), which already checks the
+     * teacher is assigned to the course.
+     */
+    public function download(TeacherTrainingMaterial $teacher_training_material): StreamedResponse
+    {
+        abort_unless($teacher_training_material->stored_path, 404);
+
+        return Storage::disk($teacher_training_material->disk)->download(
+            $teacher_training_material->stored_path,
+            $teacher_training_material->original_filename
+        );
     }
 
     public function destroy(TeacherTrainingMaterial $teacher_training_material): Response

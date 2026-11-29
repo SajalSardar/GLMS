@@ -62,14 +62,23 @@ export default function TrainingCourseDetailPage() {
       <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           {activeVideo && <TeacherTrainingVideoPlayer video={activeVideo} onProgressSaved={reload} />}
-          {activeVideo && (
-            <ul className="mt-4 space-y-1">
-              {activeVideo.materials.map((material) => (
-                <li key={material.id} className="text-sm text-primary-600">
-                  {material.title ?? material.original_filename}
-                </li>
-              ))}
-            </ul>
+          {activeVideo && activeVideo.materials.length > 0 && (
+            <div className="mt-4">
+              <h2 className="font-semibold text-primary-800">{t['teacher.training.materials']}</h2>
+              <ul className="mt-1 space-y-1">
+                {activeVideo.materials.map((material) => (
+                  <li key={material.id} className="text-sm text-primary-600">
+                    {material.download_url ? (
+                      <a href={material.download_url} target="_blank" rel="noreferrer" className="underline">
+                        {material.title ?? material.original_filename}
+                      </a>
+                    ) : (
+                      (material.title ?? material.original_filename)
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
 

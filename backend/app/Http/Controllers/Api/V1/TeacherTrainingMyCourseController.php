@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\TeacherTrainingMaterialResource;
 use App\Models\TeacherTrainingCourse;
 use App\Models\TeacherTrainingCourseCompletion;
+use App\Models\TeacherTrainingMaterial;
 use App\Models\TeacherTrainingVideoProgress;
 use App\Models\TeacherUser;
 use Illuminate\Http\JsonResponse;
@@ -72,7 +73,21 @@ class TeacherTrainingMyCourseController extends Controller
                     'bn_title' => $video->bn_title,
                     'duration_seconds' => $video->duration_seconds,
                     'completion_threshold_percent' => $video->completion_threshold_percent,
-                    'materials' => TeacherTrainingMaterialResource::collection($video->materials),
+                    // Each material carries its own temporary signed download
+                    // URL, exactly like stream_url above — without one there
+                    // is no way for a teacher to ever open an attached PDF.
+                    'materials' => $video->materials->map(function (TeacherTrainingMaterial $material) {
+                        $payload = (new TeacherTrainingMaterialResource($material))->resolve();
+                        $payload['download_url'] = $material->stored_path
+                            ? URL::temporarySignedRoute(
+                                'teacher-training-materials.download',
+                                now()->addMinutes(config('content.signed_download_expiry_minutes')),
+                                ['teacher_training_material' => $material->id]
+                            )
+                            : null;
+
+                        return $payload;
+                    }),
                     'progress_status' => $progress->status ?? 'not_started',
                     'max_position_seconds' => $progress->max_position_seconds ?? 0,
                 ];
