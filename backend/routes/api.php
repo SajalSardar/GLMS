@@ -48,6 +48,7 @@ use App\Http\Controllers\Api\V1\SubjectTeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherAttendanceController;
 use App\Http\Controllers\Api\V1\TeacherLeaveApplicationController;
 use App\Http\Controllers\Api\V1\TeacherProfileController;
+use App\Http\Controllers\Api\V1\TeacherTrainingCertificateController;
 use App\Http\Controllers\Api\V1\TeacherTrainingCourseController;
 use App\Http\Controllers\Api\V1\TeacherTrainingCourseLevelController;
 use App\Http\Controllers\Api\V1\TeacherTrainingExamAttemptController;
@@ -235,6 +236,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/teacher-training-exams/{teacher_training_exam}/attempts', [TeacherTrainingExamAttemptController::class, 'start']);
         Route::put('/teacher-training-exam-attempts/{teacher_training_exam_attempt}/answers/{teacher_training_exam_question}', [TeacherTrainingExamAttemptController::class, 'saveAnswer']);
         Route::post('/teacher-training-exam-attempts/{teacher_training_exam_attempt}/submit', [TeacherTrainingExamAttemptController::class, 'submit']);
+
+        Route::get('/teacher-training/certificates/mine', [TeacherTrainingCertificateController::class, 'mine']);
+        Route::get('/teacher-training-certificates/{teacher_training_certificate}', [TeacherTrainingCertificateController::class, 'show']);
 
         Route::apiResource('classrooms', ClassroomController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('class-routines', ClassRoutineController::class)->only(['store', 'update', 'destroy']);
