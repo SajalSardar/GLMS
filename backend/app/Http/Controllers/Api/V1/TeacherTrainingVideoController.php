@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class TeacherTrainingVideoController extends Controller
 {
@@ -88,10 +88,29 @@ class TeacherTrainingVideoController extends Controller
         return response()->noContent();
     }
 
-    public function stream(TeacherTrainingVideo $teacher_training_video): StreamedResponse
+    public function stream(TeacherTrainingVideo $teacher_training_video): SymfonyResponse
     {
         abort_if($teacher_training_video->source_type !== 'upload' || ! $teacher_training_video->stored_path, 404);
 
-        return Storage::disk($teacher_training_video->disk)->response($teacher_training_video->stored_path);
+        $disk = Storage::disk($teacher_training_video->disk);
+        $headers = $teacher_training_video->mime_type
+            ? ['Content-Type' => $teacher_training_video->mime_type]
+            : [];
+
+        // response()->file() wraps Symfony's BinaryFileResponse, which
+        // supports HTTP Range requests natively (Accept-Ranges plus 206
+        // partial content). Storage::response() returns a plain
+        // StreamedResponse with no range support at all, which breaks
+        // seeking and resuming — and iOS Safari refuses to play a source
+        // that cannot serve ranges. BinaryFileResponse needs a real
+        // filesystem path, which only the local driver can give us, so a
+        // remote disk keeps the streamed response.
+        if (config("filesystems.disks.{$teacher_training_video->disk}.driver") === 'local') {
+            abort_unless($disk->exists($teacher_training_video->stored_path), 404);
+
+            return response()->file($disk->path($teacher_training_video->stored_path), $headers);
+        }
+
+        return $disk->response($teacher_training_video->stored_path, null, $headers);
     }
 }

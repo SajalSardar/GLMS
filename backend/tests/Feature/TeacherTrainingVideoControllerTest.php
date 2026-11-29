@@ -147,7 +147,31 @@ class TeacherTrainingVideoControllerTest extends TestCase
             ['teacher_training_video' => $video->id]
         );
 
-        $this->get($url)->assertOk();
+        $this->get($url)->assertOk()->assertHeader('accept-ranges', 'bytes');
+    }
+
+    public function test_stream_serves_a_byte_range_so_seeking_and_resuming_work(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('teacher-training-videos/1/lesson.mp4', 'fake-video-bytes');
+        $video = TeacherTrainingVideo::create([
+            'teacher_training_course_id' => $this->course->id, 'source_type' => 'upload',
+            'stored_path' => 'teacher-training-videos/1/lesson.mp4', 'disk' => 'local', 'mime_type' => 'video/mp4',
+            'size_bytes' => 16, 'title' => 'Uploaded',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'teacher-training-videos.stream',
+            now()->addMinutes(5),
+            ['teacher_training_video' => $video->id]
+        );
+
+        $response = $this->get($url, ['Range' => 'bytes=5-9']);
+
+        $response->assertStatus(206)
+            ->assertHeader('content-range', 'bytes 5-9/16')
+            ->assertHeader('content-type', 'video/mp4');
+        $this->assertSame('video', $response->streamedContent());
     }
 
     public function test_stream_is_not_found_for_a_youtube_video_even_with_a_valid_signature(): void
