@@ -94,7 +94,7 @@ class TeacherTrainingCourseController extends Controller
                 return [
                     'teacher_user_id' => $assignment->teacher_user_id,
                     'teacher_name' => $assignment->teacher?->name,
-                    'video_progress_percent' => $enabledVideoCount > 0 ? (int) round($completedVideos / $enabledVideoCount * 100) : 0,
+                    'video_progress_percent' => $enabledVideoCount > 0 ? (int) round($completedVideos / $enabledVideoCount * 100) : 100,
                     'attempt_count' => $teacher_training_course->exam
                         ? $teacher_training_course->exam->attempts()->where('teacher_user_id', $assignment->teacher_user_id)->count()
                         : 0,

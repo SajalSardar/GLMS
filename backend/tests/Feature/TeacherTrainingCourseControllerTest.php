@@ -86,7 +86,7 @@ class TeacherTrainingCourseControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.teacher_user_id', $teacher->id)
-            ->assertJsonPath('data.0.video_progress_percent', 0)
+            ->assertJsonPath('data.0.video_progress_percent', 100)
             ->assertJsonPath('data.0.passed', false);
     }
 
