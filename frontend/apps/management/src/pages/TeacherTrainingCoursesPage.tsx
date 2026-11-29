@@ -17,7 +17,13 @@ import { inputClass } from '../components/styles'
 
 const t = getCommonStrings('en')
 
-const initialValues = { teacher_training_course_level_id: '', title: '', bn_title: '', description: '' }
+const initialValues = {
+  teacher_training_course_level_id: '',
+  title: '',
+  bn_title: '',
+  description: '',
+  bn_description: '',
+}
 const requiredFields = ['teacher_training_course_level_id', 'title']
 
 function toPayload(values: Record<string, string>): TeacherTrainingCoursePayload {
@@ -26,6 +32,7 @@ function toPayload(values: Record<string, string>): TeacherTrainingCoursePayload
     title: values.title,
     bn_title: values.bn_title || undefined,
     description: values.description || undefined,
+    bn_description: values.bn_description || undefined,
   }
 }
 
@@ -58,6 +65,7 @@ export default function TeacherTrainingCoursesPage() {
         title: row.title,
         bn_title: row.bn_title ?? '',
         description: row.description ?? '',
+        bn_description: row.bn_description ?? '',
       })}
       renderFields={(values, onChange, fieldErrors) => (
         <>
@@ -102,6 +110,15 @@ export default function TeacherTrainingCoursesPage() {
               rows={3}
               value={values.description}
               onChange={(event) => onChange('description', event.target.value)}
+            />
+          </GeoField>
+
+          <GeoField label={t['management.teacherTraining.bnDescription']} error={fieldErrors.bn_description}>
+            <textarea
+              className={`${inputClass} h-auto py-2`}
+              rows={3}
+              value={values.bn_description}
+              onChange={(event) => onChange('bn_description', event.target.value)}
             />
           </GeoField>
         </>

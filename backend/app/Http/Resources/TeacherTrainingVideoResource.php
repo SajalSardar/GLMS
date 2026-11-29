@@ -23,7 +23,9 @@ class TeacherTrainingVideoResource extends JsonResource
             'completion_threshold_percent' => $this->completion_threshold_percent,
             'order_index' => $this->order_index,
             'is_enabled' => $this->is_enabled,
-            'materials' => $this->whenLoaded('materials'),
+            // Through the resource, not raw: the model itself would leak
+            // stored_path, disk and the audit columns.
+            'materials' => TeacherTrainingMaterialResource::collection($this->whenLoaded('materials')),
         ];
     }
 }

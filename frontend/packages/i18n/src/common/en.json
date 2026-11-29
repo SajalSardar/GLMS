@@ -1403,6 +1403,7 @@
   "management.teacherTraining.statusColumn": "Status",
   "management.teacherTraining.bnTitle": "Title (Bangla)",
   "management.teacherTraining.description": "Description",
+  "management.teacherTraining.bnDescription": "Description (Bangla)",
   "management.teacherTraining.manage": "Manage",
   "management.teacherTraining.publishCourse": "Publish Course",
   "management.teacherTraining.tab.videos": "Videos",

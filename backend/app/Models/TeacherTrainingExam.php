@@ -22,9 +22,14 @@ class TeacherTrainingExam extends Model
         'max_attempts', 'status',
     ];
 
+    /**
+     * withTrashed() so isTakeableBy() below does not 500 on a null course
+     * once the course has been soft-deleted — the same reason
+     * TeacherTrainingExamAttempt::exam() carries it.
+     */
     public function course(): BelongsTo
     {
-        return $this->belongsTo(TeacherTrainingCourse::class, 'teacher_training_course_id');
+        return $this->belongsTo(TeacherTrainingCourse::class, 'teacher_training_course_id')->withTrashed();
     }
 
     public function attempts(): HasMany

@@ -13,6 +13,7 @@ use App\Models\TeacherUser;
 use App\Services\TeacherTrainingCourseCompletionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TeacherTrainingExamAttemptController extends Controller
 {
@@ -24,23 +25,31 @@ class TeacherTrainingExamAttemptController extends Controller
 
         $attemptNumber = $teacher_training_exam->attempts()->where('teacher_user_id', $teacher->id)->count() + 1;
 
-        $attempt = TeacherTrainingExamAttempt::create([
-            'teacher_training_exam_id' => $teacher_training_exam->id,
-            'teacher_user_id' => $teacher->id,
-            'attempt_number' => $attemptNumber,
-            'started_at' => now(),
-        ]);
-
-        $questions = $teacher_training_exam->questions()->with('options')->get();
-
-        foreach ($questions as $index => $question) {
-            TeacherTrainingExamAttemptQuestion::create([
-                'teacher_training_exam_attempt_id' => $attempt->id,
-                'teacher_training_exam_question_id' => $question->id,
-                'order_index' => $question->order_index ?: $index,
-                'marks' => $question->marks,
+        // One transaction so a failure part-way through the snapshot loop
+        // cannot leave an attempt row behind with only some of the exam's
+        // questions attached — which would be graded against an incomplete
+        // question set and still consume one of the teacher's attempts.
+        [$attempt, $questions] = DB::transaction(function () use ($teacher, $teacher_training_exam, $attemptNumber) {
+            $attempt = TeacherTrainingExamAttempt::create([
+                'teacher_training_exam_id' => $teacher_training_exam->id,
+                'teacher_user_id' => $teacher->id,
+                'attempt_number' => $attemptNumber,
+                'started_at' => now(),
             ]);
-        }
+
+            $questions = $teacher_training_exam->questions()->with('options')->get();
+
+            foreach ($questions as $index => $question) {
+                TeacherTrainingExamAttemptQuestion::create([
+                    'teacher_training_exam_attempt_id' => $attempt->id,
+                    'teacher_training_exam_question_id' => $question->id,
+                    'order_index' => $question->order_index ?: $index,
+                    'marks' => $question->marks,
+                ]);
+            }
+
+            return [$attempt, $questions];
+        });
 
         return response()->json(['data' => [
             'id' => $attempt->id,

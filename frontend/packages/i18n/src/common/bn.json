@@ -1403,6 +1403,7 @@
   "management.teacherTraining.statusColumn": "অবস্থা",
   "management.teacherTraining.bnTitle": "শিরোনাম (বাংলা)",
   "management.teacherTraining.description": "বিবরণ",
+  "management.teacherTraining.bnDescription": "বিবরণ (বাংলা)",
   "management.teacherTraining.manage": "পরিচালনা করুন",
   "management.teacherTraining.publishCourse": "কোর্স প্রকাশ করুন",
   "management.teacherTraining.tab.videos": "ভিডিও",
