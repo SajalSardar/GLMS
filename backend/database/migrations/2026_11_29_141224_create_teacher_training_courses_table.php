@@ -15,7 +15,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_type')->nullable();
 
-            $table->foreignId('teacher_training_course_level_id')->constrained('teacher_training_course_levels')->cascadeOnDelete();
+            $table->foreignId('teacher_training_course_level_id')->constrained('teacher_training_course_levels', indexName: 'tt_courses_level_foreign')->cascadeOnDelete();
             $table->string('title');
             $table->string('bn_title')->nullable();
             $table->text('description')->nullable();

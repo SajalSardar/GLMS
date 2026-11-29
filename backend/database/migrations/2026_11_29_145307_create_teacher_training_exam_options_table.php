@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('teacher_training_exam_options', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('teacher_training_exam_question_id')->constrained('teacher_training_exam_questions')->cascadeOnDelete();
+            $table->foreignId('teacher_training_exam_question_id')->constrained('teacher_training_exam_questions', indexName: 'tt_exam_option_question_foreign')->cascadeOnDelete();
             $table->string('option_text');
             $table->string('bn_option_text')->nullable();
             $table->boolean('is_correct')->default(false);

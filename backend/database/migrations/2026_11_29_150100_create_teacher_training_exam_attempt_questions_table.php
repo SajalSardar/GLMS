@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('teacher_training_exam_attempt_questions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('teacher_training_exam_attempt_id')->constrained('teacher_training_exam_attempts')->cascadeOnDelete();
-            $table->foreignId('teacher_training_exam_question_id')->constrained('teacher_training_exam_questions')->cascadeOnDelete();
+            $table->foreignId('teacher_training_exam_attempt_id')->constrained('teacher_training_exam_attempts', indexName: 'tt_attempt_question_attempt_foreign')->cascadeOnDelete();
+            $table->foreignId('teacher_training_exam_question_id')->constrained('teacher_training_exam_questions', indexName: 'tt_attempt_question_question_foreign')->cascadeOnDelete();
             $table->unsignedSmallInteger('order_index')->default(0);
             $table->unsignedSmallInteger('marks');
             $table->timestamps();

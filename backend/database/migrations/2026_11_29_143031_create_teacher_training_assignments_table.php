@@ -18,7 +18,7 @@ return new class extends Migration
             $table->timestamp('assigned_at');
             $table->timestamps();
 
-            $table->unique(['teacher_training_course_id', 'teacher_user_id']);
+            $table->unique(['teacher_training_course_id', 'teacher_user_id'], 'tt_assignment_unique');
         });
     }
 
