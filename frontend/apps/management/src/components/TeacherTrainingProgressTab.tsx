@@ -31,7 +31,7 @@ export default function TeacherTrainingProgressTab({ courseId }: { courseId: num
               <td className="py-2">{row.teacher_name}</td>
               <td className="py-2">{row.video_progress_percent}%</td>
               <td className="py-2">{row.attempt_count}</td>
-              <td className="py-2">{row.passed ? t['management.table.yes'] : t['management.table.no']}</td>
+              <td className="py-2">{row.passed ? t['management.fields.yes'] : t['management.fields.no']}</td>
             </tr>
           ))}
         </tbody>

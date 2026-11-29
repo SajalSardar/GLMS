@@ -1419,5 +1419,9 @@
   "management.teacherTraining.questionText": "প্রশ্নের লেখা",
   "management.teacherTraining.correct": "সঠিক",
   "management.teacherTraining.addOption": "অপশন যুক্ত করুন",
-  "management.teacherTraining.addQuestion": "প্রশ্ন যুক্ত করুন"
+  "management.teacherTraining.addQuestion": "প্রশ্ন যুক্ত করুন",
+  "management.teacherTraining.teacher": "শিক্ষক",
+  "management.teacherTraining.videoProgress": "ভিডিও অগ্রগতি",
+  "management.teacherTraining.attempts": "চেষ্টা",
+  "management.teacherTraining.passed": "উত্তীর্ণ"
 }

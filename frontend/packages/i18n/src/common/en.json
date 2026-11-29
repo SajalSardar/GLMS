@@ -1419,5 +1419,9 @@
   "management.teacherTraining.questionText": "Question text",
   "management.teacherTraining.correct": "Correct",
   "management.teacherTraining.addOption": "Add Option",
-  "management.teacherTraining.addQuestion": "Add Question"
+  "management.teacherTraining.addQuestion": "Add Question",
+  "management.teacherTraining.teacher": "Teacher",
+  "management.teacherTraining.videoProgress": "Video Progress",
+  "management.teacherTraining.attempts": "Attempts",
+  "management.teacherTraining.passed": "Passed"
 }
