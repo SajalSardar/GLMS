@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\TenantScoped;
+use App\Services\TeacherTrainingEnrollmentService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -59,5 +60,15 @@ class School extends Model
     public function classrooms(): HasMany
     {
         return $this->hasMany(Classroom::class);
+    }
+
+    protected static function booted(): void
+    {
+        static::updated(function (School $school) {
+            if ($school->wasChanged('level')) {
+                TeacherUser::where('school_id', $school->id)
+                    ->each(fn (TeacherUser $teacher) => app(TeacherTrainingEnrollmentService::class)->syncForTeacher($teacher));
+            }
+        });
     }
 }

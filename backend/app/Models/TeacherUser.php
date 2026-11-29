@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\TenantScoped;
+use App\Services\TeacherTrainingEnrollmentService;
 use Database\Factories\TeacherUserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -52,5 +53,12 @@ class TeacherUser extends Authenticatable
     public function hasPermission(string $permission): bool
     {
         return $this->role?->loadMissing('permissions')->hasPermission($permission) ?? false;
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (TeacherUser $teacher) {
+            app(TeacherTrainingEnrollmentService::class)->syncForTeacher($teacher);
+        });
     }
 }

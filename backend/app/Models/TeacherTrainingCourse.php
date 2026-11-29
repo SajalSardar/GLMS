@@ -37,4 +37,9 @@ class TeacherTrainingCourse extends Model
     {
         return $this->hasMany(TeacherTrainingVideo::class, 'teacher_training_course_id')->orderBy('order_index');
     }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(TeacherTrainingAssignment::class, 'teacher_training_course_id');
+    }
 }
