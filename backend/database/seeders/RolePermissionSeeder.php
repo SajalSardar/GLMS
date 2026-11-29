@@ -123,6 +123,10 @@ class RolePermissionSeeder extends Seeder
                 'questions.view',
                 'exams.view', 'exams.create', 'exams.update', 'exam_attempts.view', 'student_progress.view',
                 'teacher_profiles.view',
+                'teacher_training_courses.view', 'teacher_training_courses.create', 'teacher_training_courses.update', 'teacher_training_courses.publish',
+                'teacher_training_videos.view', 'teacher_training_videos.create', 'teacher_training_videos.update', 'teacher_training_videos.delete',
+                'teacher_training_materials.view', 'teacher_training_materials.create', 'teacher_training_materials.delete',
+                'teacher_training_exams.view', 'teacher_training_exams.create', 'teacher_training_exams.update', 'teacher_training_exams.publish',
             ],
 
             'office_staff' => [

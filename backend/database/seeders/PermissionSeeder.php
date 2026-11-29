@@ -275,6 +275,27 @@ class PermissionSeeder extends Seeder
 
             ['name' => 'teacher_attendances.view', 'label' => "View teachers' attendance report"],
             ['name' => 'teacher_attendances.update', 'label' => "Manually correct a teacher's attendance for a day"],
+
+            ['name' => 'teacher_training_courses.view', 'label' => 'View teacher training courses'],
+            ['name' => 'teacher_training_courses.create', 'label' => 'Create teacher training courses'],
+            ['name' => 'teacher_training_courses.update', 'label' => 'Update teacher training courses'],
+            ['name' => 'teacher_training_courses.delete', 'label' => 'Delete teacher training courses'],
+            ['name' => 'teacher_training_courses.publish', 'label' => 'Publish a teacher training course'],
+
+            ['name' => 'teacher_training_videos.view', 'label' => 'View teacher training videos'],
+            ['name' => 'teacher_training_videos.create', 'label' => 'Add a teacher training video'],
+            ['name' => 'teacher_training_videos.update', 'label' => 'Update a teacher training video'],
+            ['name' => 'teacher_training_videos.delete', 'label' => 'Delete a teacher training video'],
+
+            ['name' => 'teacher_training_materials.view', 'label' => 'View teacher training materials'],
+            ['name' => 'teacher_training_materials.create', 'label' => 'Attach a teacher training material'],
+            ['name' => 'teacher_training_materials.delete', 'label' => 'Delete a teacher training material'],
+
+            ['name' => 'teacher_training_exams.view', 'label' => 'View teacher training exams'],
+            ['name' => 'teacher_training_exams.create', 'label' => 'Create a teacher training exam'],
+            ['name' => 'teacher_training_exams.update', 'label' => 'Update a teacher training exam'],
+            ['name' => 'teacher_training_exams.delete', 'label' => 'Delete a teacher training exam'],
+            ['name' => 'teacher_training_exams.publish', 'label' => 'Publish a teacher training exam'],
         ];
 
         foreach ($permissions as $permission) {
