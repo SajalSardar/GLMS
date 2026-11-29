@@ -92,10 +92,17 @@ class TeacherTrainingCourseControllerTest extends TestCase
 
     public function test_index_and_show_require_the_view_permission(): void
     {
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course']);
+
         $denied = $this->actorWithNoPermissions();
         $this->actingAs($denied, 'sanctum')->getJson('/api/v1/teacher-training-courses')->assertForbidden();
+        $this->actingAs($denied, 'sanctum')->getJson("/api/v1/teacher-training-courses/{$course->id}")->assertForbidden();
 
         $viewer = $this->actorWithPermissions(['teacher_training_courses.view']);
         $this->actingAs($viewer, 'sanctum')->getJson('/api/v1/teacher-training-courses')->assertOk();
+        $this->actingAs($viewer, 'sanctum')
+            ->getJson("/api/v1/teacher-training-courses/{$course->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $course->id);
     }
 }
