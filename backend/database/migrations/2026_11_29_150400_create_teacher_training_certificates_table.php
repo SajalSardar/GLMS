@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('teacher_training_certificates', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('teacher_training_course_completion_id')->unique('tt_certificate_completion_unique')->constrained('teacher_training_course_completions')->cascadeOnDelete();
+            $table->foreignId('teacher_training_course_completion_id')->unique('tt_certificate_completion_unique')->constrained('teacher_training_course_completions', indexName: 'tt_certificate_completion_foreign')->cascadeOnDelete();
             $table->foreignId('teacher_user_id')->constrained('teacher_users')->cascadeOnDelete();
             $table->foreignId('teacher_training_course_id')->constrained('teacher_training_courses')->cascadeOnDelete();
             $table->string('certificate_number')->unique();

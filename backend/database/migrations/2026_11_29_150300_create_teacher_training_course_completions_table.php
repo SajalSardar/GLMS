@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('teacher_training_course_completions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('teacher_training_course_id')->constrained('teacher_training_courses')->cascadeOnDelete();
+            $table->foreignId('teacher_training_course_id')->constrained('teacher_training_courses', indexName: 'tt_course_completion_course_foreign')->cascadeOnDelete();
             $table->foreignId('teacher_user_id')->constrained('teacher_users')->cascadeOnDelete();
-            $table->foreignId('teacher_training_exam_attempt_id')->constrained('teacher_training_exam_attempts')->cascadeOnDelete();
+            $table->foreignId('teacher_training_exam_attempt_id')->constrained('teacher_training_exam_attempts', indexName: 'tt_course_completion_attempt_foreign')->cascadeOnDelete();
             $table->timestamp('completed_at');
             $table->timestamps();
 
