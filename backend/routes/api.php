@@ -48,6 +48,7 @@ use App\Http\Controllers\Api\V1\SubjectTeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherAttendanceController;
 use App\Http\Controllers\Api\V1\TeacherLeaveApplicationController;
 use App\Http\Controllers\Api\V1\TeacherProfileController;
+use App\Http\Controllers\Api\V1\TeacherTrainingCourseLevelController;
 use App\Http\Controllers\Api\V1\TeacherUserController;
 use App\Http\Controllers\Api\V1\TimetableEntryController;
 use App\Http\Controllers\Api\V1\UpazilaController;
@@ -201,6 +202,8 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('academic-exam-terms', AcademicExamTermController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('academic-grade-configures', AcademicGradeConfigureController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('academic-subject-mark-configures', AcademicSubjectMarkConfigureController::class)->only(['store', 'update', 'destroy']);
+
+        Route::get('/teacher-training/course-levels', [TeacherTrainingCourseLevelController::class, 'index']);
 
         Route::apiResource('classrooms', ClassroomController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('class-routines', ClassRoutineController::class)->only(['store', 'update', 'destroy']);

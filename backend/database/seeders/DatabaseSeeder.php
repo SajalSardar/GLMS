@@ -33,6 +33,7 @@ class DatabaseSeeder extends Seeder
             SubjectSeeder::class,
             ClassSeeder::class,
             ClassSubjectSeeder::class,
+            TeacherTrainingCourseLevelSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
             RolePermissionSeeder::class,
