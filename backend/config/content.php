@@ -17,6 +17,16 @@ return [
     'pdf_disk' => env('CONTENT_PDF_DISK', 'local'),
 
     /*
+     * Maximum upload size, in kilobytes, for a teacher training video.
+     */
+    'max_video_size_kb' => (int) env('MAX_VIDEO_SIZE_KB', 512000),
+
+    /*
+     * The filesystem disk teacher training videos are stored on — must be a private disk.
+     */
+    'video_disk' => env('CONTENT_VIDEO_DISK', 'local'),
+
+    /*
      * Default percentage-of-duration a student must reach for a video to
      * count as completed, used when a ChapterVideo has no per-video
      * override (completion_threshold_percent).
