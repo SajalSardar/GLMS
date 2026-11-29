@@ -7,6 +7,7 @@ use App\Http\Resources\TeacherTrainingMaterialResource;
 use App\Models\TeacherTrainingCourse;
 use App\Models\TeacherTrainingCourseCompletion;
 use App\Models\TeacherTrainingVideoProgress;
+use App\Models\TeacherUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,6 +16,7 @@ class TeacherTrainingMyCourseController extends Controller
     public function index(Request $request): JsonResponse
     {
         $teacher = $request->user('sanctum');
+        abort_unless($teacher instanceof TeacherUser, 403);
 
         $courses = TeacherTrainingCourse::query()
             ->whereHas('assignments', fn ($query) => $query->where('teacher_user_id', $teacher->id))

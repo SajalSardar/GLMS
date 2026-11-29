@@ -35,6 +35,15 @@ class TeacherTrainingMyCourseControllerTest extends TestCase
             ->assertJsonPath('data.0.title', 'Assigned');
     }
 
+    public function test_index_is_forbidden_for_a_non_teacher_actor(): void
+    {
+        $actor = $this->actorWithNoPermissions();
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson('/api/v1/teacher-training/my-courses')
+            ->assertForbidden();
+    }
+
     public function test_show_is_forbidden_for_a_teacher_not_assigned_to_the_course(): void
     {
         $level = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
