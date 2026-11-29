@@ -3774,6 +3774,7 @@ export interface TeacherTrainingMyCourseVideo {
   id: number
   source_type: 'youtube' | 'upload'
   youtube_video_id: string | null
+  stream_url: string | null
   title: string
   bn_title: string | null
   duration_seconds: number | null
