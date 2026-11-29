@@ -1,0 +1,235 @@
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import {
+  ApiError,
+  getMyTeacherTrainingCourse,
+  saveTeacherTrainingExamAttemptAnswer,
+  startTeacherTrainingExamAttempt,
+  submitTeacherTrainingExamAttempt,
+  type TeacherTrainingExamAttemptResult,
+  type TeacherTrainingMyCourseExam,
+  type TeacherTrainingStartedAttempt,
+} from '@ttla/api-client'
+import { useAuth } from '@ttla/auth'
+import { getCommonStrings } from '@ttla/i18n'
+
+const t = getCommonStrings('en')
+
+type RunnerStatus = 'setup' | 'in_progress' | 'submitted'
+
+function messageFromApiError(error: unknown): string {
+  if (error instanceof ApiError) {
+    const firstFieldErrors = error.errors ? Object.values(error.errors)[0] : undefined
+    return firstFieldErrors?.[0] ?? error.message
+  }
+
+  return error instanceof Error ? error.message : String(error)
+}
+
+export default function TrainingExamRunnerPage() {
+  const { courseId } = useParams<{ courseId: string }>()
+  const { token } = useAuth()
+  const navigate = useNavigate()
+
+  const id = Number(courseId)
+
+  // `exam` stays null both while the course is still loading AND for a
+  // course that genuinely has no exam configured — `examLoaded` is what
+  // tells those two cases apart (without it, a course with no exam would
+  // show the loading message forever instead of a clear "no exam" state).
+  const [examLoaded, setExamLoaded] = useState(false)
+  const [exam, setExam] = useState<TeacherTrainingMyCourseExam | null>(null)
+
+  const [status, setStatus] = useState<RunnerStatus>('setup')
+  const [attempt, setAttempt] = useState<TeacherTrainingStartedAttempt | null>(null)
+  const [answers, setAnswers] = useState<Record<number, number[]>>({})
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null)
+  const [result, setResult] = useState<TeacherTrainingExamAttemptResult | null>(null)
+  const [starting, setStarting] = useState(false)
+  const [startError, setStartError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  // The latest in-flight saveTeacherTrainingExamAttemptAnswer() promise per
+  // question. handleOptionChange() fires that save on every click without
+  // awaiting it (so selecting an option never blocks the UI), which means
+  // selecting an answer and immediately clicking Submit could otherwise
+  // have the submit call land before a still-in-flight answer save
+  // commits. handleSubmit() awaits every promise still in this map (via
+  // Promise.allSettled) before submitting.
+  const pendingSaves = useRef<Map<number, Promise<unknown>>>(new Map())
+
+  useEffect(() => {
+    if (!token || !id) return
+    getMyTeacherTrainingCourse(id, token).then((response) => {
+      setExam(response.data.exam)
+      setExamLoaded(true)
+    })
+  }, [token, id])
+
+  useEffect(() => {
+    if (status !== 'in_progress' || remainingSeconds === null) return
+    const timer = setInterval(
+      () => setRemainingSeconds((seconds) => (seconds !== null ? Math.max(0, seconds - 1) : seconds)),
+      1000
+    )
+    return () => clearInterval(timer)
+  }, [status, remainingSeconds])
+
+  // Deliberately never fired from an effect on mount: startTeacherTrainingExamAttempt()
+  // is NOT idempotent — every call creates a brand new attempt row and
+  // consumes one of the exam's max_attempts, so a page refresh mid-setup
+  // must never silently burn an attempt. It only ever runs from this
+  // explicit button click.
+  function handleStart() {
+    if (!token || !exam || starting) return
+    setStarting(true)
+    setStartError(null)
+    startTeacherTrainingExamAttempt(exam.id, token)
+      .then((response) => {
+        setAttempt(response.data)
+        setAnswers({})
+        pendingSaves.current.clear()
+        setRemainingSeconds(response.data.time_limit_minutes ? response.data.time_limit_minutes * 60 : null)
+        setStatus('in_progress')
+      })
+      .catch((error) => setStartError(messageFromApiError(error)))
+      .finally(() => setStarting(false))
+  }
+
+  function handleOptionChange(questionId: number, optionId: number) {
+    setAnswers((previous) => ({ ...previous, [questionId]: [optionId] }))
+    if (!token || !attempt) return
+
+    // Save-as-you-go convenience only — never awaited here, so a failure
+    // is not worth surfacing as a user-facing error. The promise is still
+    // tracked in pendingSaves so handleSubmit() can wait for it first.
+    const savePromise = saveTeacherTrainingExamAttemptAnswer(attempt.id, questionId, [optionId], token).catch(
+      (error) => {
+        console.warn('Failed to save exam attempt answer', error)
+      }
+    )
+    pendingSaves.current.set(questionId, savePromise)
+  }
+
+  function handleSubmit() {
+    if (!token || !attempt || submitting) return
+    setSubmitting(true)
+    setSubmitError(null)
+    // Let every answer save still in flight land before submitting —
+    // otherwise the submit call can race a save that hasn't committed
+    // yet, grading without an answer the teacher visibly selected.
+    Promise.allSettled(Array.from(pendingSaves.current.values())).then(() =>
+      submitTeacherTrainingExamAttempt(attempt.id, token)
+        .then((response) => {
+          setResult(response.data)
+          setStatus('submitted')
+        })
+        .catch((error) => setSubmitError(messageFromApiError(error)))
+        .finally(() => setSubmitting(false))
+    )
+  }
+
+  if (!examLoaded) {
+    return <p className="px-4 py-6">{t['teacher.training.loading']}</p>
+  }
+
+  if (!exam) {
+    return (
+      <section className="px-4 py-6">
+        <p className="rounded-md bg-primary-50 px-4 py-3 text-sm text-primary-700">{t['teacher.training.noExam']}</p>
+      </section>
+    )
+  }
+
+  if (!exam.is_takeable && status === 'setup') {
+    return (
+      <section className="px-4 py-6">
+        <p className="rounded-md bg-primary-50 px-4 py-3 text-sm text-primary-700">
+          {t['teacher.training.examNotAvailable']}
+        </p>
+      </section>
+    )
+  }
+
+  if (status === 'setup') {
+    return (
+      <section className="px-4 py-6 text-center">
+        <h1 className="text-xl font-bold text-primary-800">{t['teacher.training.readyToStart']}</h1>
+        <p className="mt-2 text-sm text-primary-600">
+          {exam.time_limit_minutes
+            ? `${exam.time_limit_minutes} ${t['teacher.training.minutes']}`
+            : t['teacher.training.noTimeLimit']}
+        </p>
+        {startError && <p className="mt-2 text-sm text-danger-600">{startError}</p>}
+        <button
+          type="button"
+          onClick={handleStart}
+          disabled={starting}
+          className="mt-4 rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          {t['teacher.training.startExam']}
+        </button>
+      </section>
+    )
+  }
+
+  if (status === 'in_progress' && attempt) {
+    return (
+      <section className="px-4 py-6">
+        {remainingSeconds !== null && (
+          <p className="mb-4 text-right text-sm font-semibold text-primary-700">
+            {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')}
+          </p>
+        )}
+        <div className="space-y-6">
+          {attempt.questions.map((question) => (
+            <div key={question.id} className="rounded-md bg-white p-4 shadow-sm">
+              <p className="font-semibold text-primary-800">{question.bn_question_text ?? question.question_text}</p>
+              <div className="mt-2 space-y-1">
+                {question.options.map((option) => (
+                  <label key={option.id} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="radio"
+                      name={`question-${question.id}`}
+                      checked={(answers[question.id] ?? [])[0] === option.id}
+                      onChange={() => handleOptionChange(question.id, option.id)}
+                    />
+                    {option.bn_option_text ?? option.option_text}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        {submitError && <p className="mt-4 text-sm text-danger-600">{submitError}</p>}
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={submitting}
+          className="mt-6 rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          {t['teacher.training.submitExam']}
+        </button>
+      </section>
+    )
+  }
+
+  return (
+    <section className="px-4 py-10 text-center">
+      <h1 className="text-2xl font-bold text-primary-800">
+        {result?.passed ? t['teacher.training.passed'] : t['teacher.training.failed']}
+      </h1>
+      <p className="mt-2 text-sm text-primary-600">
+        {result?.score} / {result?.total_possible_marks}
+      </p>
+      <button
+        type="button"
+        onClick={() => navigate(`/training/${id}`)}
+        className="mt-4 rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white"
+      >
+        {t['teacher.training.backToCourse']}
+      </button>
+    </section>
+  )
+}

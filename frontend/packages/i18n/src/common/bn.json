@@ -1434,5 +1434,13 @@
   "teacher.training.noExam": "এই কোর্সে কোনো পরীক্ষা নেই।",
   "teacher.training.startExam": "পরীক্ষা শুরু করুন",
   "teacher.training.examLockedContent": "পরীক্ষা আনলক করতে সকল ভিডিও দেখা সম্পন্ন করুন।",
-  "teacher.training.examLockedAttempts": "আপনার সকল পরীক্ষার চেষ্টা ব্যবহৃত হয়ে গেছে।"
+  "teacher.training.examLockedAttempts": "আপনার সকল পরীক্ষার চেষ্টা ব্যবহৃত হয়ে গেছে।",
+  "teacher.training.examNotAvailable": "এই পরীক্ষাটি এখন নেওয়ার জন্য উপলব্ধ নয়।",
+  "teacher.training.readyToStart": "পরীক্ষা শুরু করতে প্রস্তুত?",
+  "teacher.training.minutes": "মিনিট",
+  "teacher.training.noTimeLimit": "কোনো সময়সীমা নেই",
+  "teacher.training.submitExam": "পরীক্ষা জমা দিন",
+  "teacher.training.passed": "উত্তীর্ণ",
+  "teacher.training.failed": "অকৃতকার্য",
+  "teacher.training.backToCourse": "কোর্সে ফিরে যান"
 }

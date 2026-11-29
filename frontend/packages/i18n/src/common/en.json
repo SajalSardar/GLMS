@@ -1434,5 +1434,13 @@
   "teacher.training.noExam": "This course has no exam.",
   "teacher.training.startExam": "Start Exam",
   "teacher.training.examLockedContent": "Finish watching all the videos to unlock the exam.",
-  "teacher.training.examLockedAttempts": "You have used all of your exam attempts."
+  "teacher.training.examLockedAttempts": "You have used all of your exam attempts.",
+  "teacher.training.examNotAvailable": "This exam is not available to take right now.",
+  "teacher.training.readyToStart": "Ready to start the exam?",
+  "teacher.training.minutes": "minutes",
+  "teacher.training.noTimeLimit": "No time limit",
+  "teacher.training.submitExam": "Submit Exam",
+  "teacher.training.passed": "Passed",
+  "teacher.training.failed": "Failed",
+  "teacher.training.backToCourse": "Back to Course"
 }
