@@ -172,7 +172,7 @@ export default function AttendancePage() {
               <div className="grid min-w-[22rem] grid-cols-7 gap-1">
                 {/* 2023-01-01 is a Sunday — just a stable reference date to read weekday names from, independent of the month being viewed. */}
                 {Array.from({ length: 7 }, (_, index) => new Date(2023, 0, 1 + index)).map((date) => (
-                  <div key={date.getDay()} className="pb-1 text-center text-[10px] font-semibold tracking-wide text-gray-400 uppercase">
+                  <div key={date.getDay()} className="pb-1 text-center text-xs font-semibold tracking-wide text-gray-400 uppercase">
                     {date.toLocaleDateString(undefined, { weekday: 'short' })}
                   </div>
                 ))}
@@ -194,7 +194,7 @@ export default function AttendancePage() {
                     >
                       <span>{Number(cell.date.slice(-2))}</span>
                       {cell.holiday_name && !cell.status && (
-                        <span className="line-clamp-1 w-full text-center text-[8px] leading-tight font-normal text-ellipsis">
+                        <span className="line-clamp-1 w-full text-center text-xs leading-tight font-normal text-ellipsis">
                           {cell.holiday_name}
                         </span>
                       )}
