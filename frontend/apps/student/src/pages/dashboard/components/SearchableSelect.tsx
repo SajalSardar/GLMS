@@ -88,7 +88,7 @@ export default function SearchableSelect({
             <input
               ref={inputRef}
               type="text"
-              className="h-9 w-full rounded-md border border-gray-200 px-2.5 text-sm outline-none transition-colors duration-150 focus:border-primary-500"
+              className="h-11 w-full rounded-md border border-gray-200 px-2.5 text-sm outline-none transition-colors duration-150 focus:border-primary-500"
               placeholder={searchPlaceholder}
               value={query}
               onChange={(event) => setQuery(event.target.value)}

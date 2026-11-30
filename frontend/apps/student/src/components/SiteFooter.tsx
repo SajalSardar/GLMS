@@ -34,7 +34,11 @@ export default function SiteFooter() {
         <nav className="flex flex-wrap items-center gap-4 text-[0.85rem] text-primary-100" aria-label="এক নজরে">
           <p className="m-0 w-full font-semibold text-white">{t['landing.footer.linksHeading']}</p>
           {navLinks.map((link) => (
-            <a key={link.href} href={link.href} className="hover:text-white hover:underline">
+            <a
+              key={link.href}
+              href={link.href}
+              className="flex min-h-11 items-center hover:text-white hover:underline"
+            >
               {link.label}
             </a>
           ))}
