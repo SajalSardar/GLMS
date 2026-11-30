@@ -173,7 +173,7 @@ export default function LandingLogin() {
       </section>
 
       <section className="bg-primary-50 px-5 py-12" id="features">
-        <div className="mx-auto grid max-w-[64rem] grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-4">
+        <div className="mx-auto grid max-w-[64rem] grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]">
           {FEATURES.map((feature) => (
             <div className="rounded-2xl bg-white px-[1.1rem] py-6 text-center shadow-[0_14px_30px_-24px_rgba(20,36,32,0.25)]" key={feature.title}>
               <img src={feature.image} alt="" className="mx-auto mb-[0.9rem] h-16 w-16 object-contain" />
@@ -195,7 +195,7 @@ export default function LandingLogin() {
             {t['landing.cta.button']}
           </Link>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-4 lg:flex-1">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] lg:flex-1">
           {CLASS_LEVELS.map((level) => (
             <Link
               to="/login"
@@ -285,7 +285,7 @@ export default function LandingLogin() {
 
         <div className="rounded-[1.1rem] bg-primary-50 px-6 py-8">
           <h2 className="mb-7 text-center text-[1.4rem] font-display">{t['landing.audience.heading']}</h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
             <div className={`rounded-xl border-l-[3px] px-4 py-[1.1rem] ${TONE_STYLES.green.subtle}`}>
               <img src="/aud-1.png" alt="" className="mx-auto h-8 w-8" />
               <p className="mt-2 mb-[0.6rem] text-center font-semibold">{t['landing.audience.studentTitle']}</p>
