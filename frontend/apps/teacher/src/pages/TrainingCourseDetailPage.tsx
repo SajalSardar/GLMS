@@ -50,7 +50,7 @@ export default function TrainingCourseDetailPage() {
   }
 
   if (!course) {
-    return <p className="px-4 py-6">{t['teacher.training.loading']}</p>
+    return <p className="px-4 py-6 lg:px-6">{t['teacher.training.loading']}</p>
   }
 
   const activeVideo = course.videos.find((video) => video.id === activeVideoId) ?? course.videos[0]
@@ -67,13 +67,20 @@ export default function TrainingCourseDetailPage() {
               <h2 className="font-semibold text-primary-800">{t['teacher.training.materials']}</h2>
               <ul className="mt-1 space-y-1">
                 {activeVideo.materials.map((material) => (
-                  <li key={material.id} className="text-sm text-primary-600">
+                  <li key={material.id}>
                     {material.download_url ? (
-                      <a href={material.download_url} target="_blank" rel="noreferrer" className="underline">
+                      <a
+                        href={material.download_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex min-h-11 items-center text-sm text-primary-600 underline"
+                      >
                         {material.title ?? material.original_filename}
                       </a>
                     ) : (
-                      (material.title ?? material.original_filename)
+                      <p className="flex min-h-11 items-center text-sm text-primary-600">
+                        {material.title ?? material.original_filename}
+                      </p>
                     )}
                   </li>
                 ))}
@@ -90,7 +97,7 @@ export default function TrainingCourseDetailPage() {
                 <button
                   type="button"
                   onClick={() => setActiveVideoId(video.id)}
-                  className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm ${
+                  className={`flex min-h-11 w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm ${
                     video.id === activeVideoId ? 'bg-primary-100 text-primary-800' : 'text-primary-600 hover:bg-primary-50'
                   }`}
                 >
@@ -109,7 +116,7 @@ export default function TrainingCourseDetailPage() {
             ) : course.exam.is_takeable ? (
               <Link
                 to={`/training/${course.id}/exam`}
-                className="block rounded-md bg-primary-500 px-3 py-2 text-center text-sm font-semibold text-white"
+                className="flex min-h-11 items-center justify-center rounded-md bg-primary-500 px-3 py-2 text-center text-sm font-semibold text-white"
               >
                 {t['teacher.training.startExam']}
               </Link>

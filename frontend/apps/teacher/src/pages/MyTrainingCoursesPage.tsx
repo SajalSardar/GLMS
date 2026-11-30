@@ -20,10 +20,13 @@ export default function MyTrainingCoursesPage() {
   }, [token])
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 px-4 py-6 lg:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-gray-900">{t['teacher.training.title']}</h1>
-        <Link to="/training/certificates" className="text-sm font-semibold text-primary-700 underline">
+        <Link
+          to="/training/certificates"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline"
+        >
           {t['teacher.training.myCertificates']}
         </Link>
       </div>

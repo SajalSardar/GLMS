@@ -32,18 +32,18 @@ export default function TrainingCertificatePage() {
 
   if (error) {
     return (
-      <section className="px-4 py-6">
+      <section className="px-4 py-6 lg:px-6">
         <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>
       </section>
     )
   }
 
   if (!certificate) {
-    return <p className="px-4 py-6">{t['teacher.training.loading']}</p>
+    return <p className="px-4 py-6 lg:px-6">{t['teacher.training.loading']}</p>
   }
 
   return (
-    <section className="px-4 py-10">
+    <section className="px-4 py-10 lg:px-6">
       <div className="mx-auto max-w-2xl rounded-lg border-4 border-primary-500 bg-white p-10 text-center shadow-sm print:shadow-none">
         <h1 className="text-3xl font-bold text-primary-800">{t['teacher.training.certificateOfCompletion']}</h1>
         <p className="mt-6 text-lg text-primary-700">{certificate.teacher_name}</p>
@@ -58,7 +58,7 @@ export default function TrainingCertificatePage() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white"
         >
           {t['teacher.training.print']}
         </button>

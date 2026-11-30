@@ -150,12 +150,12 @@ export default function TrainingExamRunnerPage() {
   }
 
   if (!examLoaded) {
-    return <p className="px-4 py-6">{t['teacher.training.loading']}</p>
+    return <p className="px-4 py-6 lg:px-6">{t['teacher.training.loading']}</p>
   }
 
   if (loadError) {
     return (
-      <section className="px-4 py-6">
+      <section className="px-4 py-6 lg:px-6">
         <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{loadError}</p>
       </section>
     )
@@ -163,7 +163,7 @@ export default function TrainingExamRunnerPage() {
 
   if (!exam) {
     return (
-      <section className="px-4 py-6">
+      <section className="px-4 py-6 lg:px-6">
         <p className="rounded-md bg-primary-50 px-4 py-3 text-sm text-primary-700">{t['teacher.training.noExam']}</p>
       </section>
     )
@@ -171,7 +171,7 @@ export default function TrainingExamRunnerPage() {
 
   if (!exam.is_takeable && status === 'setup') {
     return (
-      <section className="px-4 py-6">
+      <section className="px-4 py-6 lg:px-6">
         <p className="rounded-md bg-primary-50 px-4 py-3 text-sm text-primary-700">
           {t['teacher.training.examNotAvailable']}
         </p>
@@ -181,7 +181,7 @@ export default function TrainingExamRunnerPage() {
 
   if (status === 'setup') {
     return (
-      <section className="px-4 py-6 text-center">
+      <section className="px-4 py-6 text-center lg:px-6">
         <h1 className="text-xl font-bold text-primary-800">{t['teacher.training.readyToStart']}</h1>
         <p className="mt-2 text-sm text-primary-600">
           {exam.time_limit_minutes
@@ -193,7 +193,7 @@ export default function TrainingExamRunnerPage() {
           type="button"
           onClick={handleStart}
           disabled={starting}
-          className="mt-4 rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {t['teacher.training.startExam']}
         </button>
@@ -203,7 +203,7 @@ export default function TrainingExamRunnerPage() {
 
   if (status === 'in_progress' && attempt) {
     return (
-      <section className="px-4 py-6">
+      <section className="px-4 py-6 lg:px-6">
         {remainingSeconds !== null && (
           <p className="mb-4 text-right text-sm font-semibold text-primary-700">
             {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')}
@@ -220,7 +220,7 @@ export default function TrainingExamRunnerPage() {
               <p className="font-semibold text-primary-800">{question.bn_question_text ?? question.question_text}</p>
               <div className="mt-2 space-y-1">
                 {question.options.map((option) => (
-                  <label key={option.id} className="flex items-center gap-2 text-sm">
+                  <label key={option.id} className="flex min-h-11 items-center gap-2 text-sm">
                     <input
                       type="radio"
                       name={`question-${question.id}`}
@@ -240,7 +240,7 @@ export default function TrainingExamRunnerPage() {
           type="button"
           onClick={handleSubmit}
           disabled={submitting || timeExpired}
-          className="mt-6 rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="mt-6 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {t['teacher.training.submitExam']}
         </button>
@@ -249,7 +249,7 @@ export default function TrainingExamRunnerPage() {
   }
 
   return (
-    <section className="px-4 py-10 text-center">
+    <section className="px-4 py-10 text-center lg:px-6">
       <h1 className="text-2xl font-bold text-primary-800">
         {result?.passed ? t['teacher.training.passed'] : t['teacher.training.failed']}
       </h1>
@@ -259,7 +259,7 @@ export default function TrainingExamRunnerPage() {
       <button
         type="button"
         onClick={() => navigate(`/training/${id}`)}
-        className="mt-4 rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white"
+        className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-6 py-2 text-sm font-semibold text-white"
       >
         {t['teacher.training.backToCourse']}
       </button>
