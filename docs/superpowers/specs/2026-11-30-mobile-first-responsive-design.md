@@ -1,4 +1,4 @@
-# Mobile-first responsive design — program overview + Student Portal sub-project
+# Mobile-first responsive design — program overview + portal sub-projects
 
 ## Why
 
@@ -86,3 +86,56 @@ Every page/component is checked against this list and brought up to it:
   new visual design.
 - Backend changes.
 - The shared `AppShell`/`Sidebar` layout (already verified fine).
+
+## Teacher Portal sub-project
+
+Unlike the Student Portal, the Teacher Portal has no guest/public layer —
+every route except `TeacherLogin` sits behind `RequireAuth` + a single
+`TeacherAppShell`, no `SiteShell` equivalent. `TeacherAppShell` itself is a
+thin wrapper around `@ttla/ui`'s `AppShell` with no custom `headerExtra`
+(no language switcher, no guardian-style switcher), so Task 1 here is
+lighter on that one file than the Student Portal's was — but confirmed by
+direct comparison that `components/DatePickerField.tsx` is a near-verbatim
+duplicate of the Student Portal's (down to the same "deliberately
+duplicated across apps" code comment), so it almost certainly carries the
+same under-sized month/year-select, day-cell, and Clear/Today-button gaps
+that took two fix rounds to fully close there. Same for the carried-forward
+checks: watch for root `overflow-x-hidden` masking real overflow, and for
+count-dependent `hidden`/`index <` className logic.
+
+### Scope — 20 pages, 7 shared components
+
+**Foundation (fixed first):**
+`components/{TeacherAppShell,DatePickerField,DateTimePickerField,Pagination,RichTextEditor,Toast,TeacherTrainingVideoPlayer}.tsx`
+
+**Batch 1 — Auth & dashboard:** `TeacherLogin`, `DashboardHomePage`, `MyProfilePage`
+
+**Batch 2 — Attendance, leave & routine:** `AttendancePage` (take/list/report
+tabs), `MyAttendancePage`, `LeaveApplicationsPage` (reviewing students'
+leave), `TeacherLeavePage` (the teacher's own leave), `HolidaysPage`,
+`ClassRoutinePage`
+
+**Batch 3 — Academics:** `ClassExamsPage`, `MarksEntryPage`, `MarksheetsPage`,
+`ClassMaterialsPage`
+
+**Batch 4 — Question bank:** `QuestionBuilderPage` (canvas-based question
+editor — has its own unit test file, `questionBuilderCanvas.test.ts`,
+flagging it as a more complex, higher-logic-risk page than most in this
+portal), `MyQuestionPapersPage`
+
+**Batch 5 — Training:** `MyTrainingCoursesPage`, `TrainingCourseDetailPage`,
+`TrainingExamRunnerPage` (same stakes as the Student Portal's
+`ExamRunnerPage` — a live timed exam, treat with the same no-logic-changes
+scrutiny), `TrainingCertificatesPage`, `TrainingCertificatePage`
+
+### Approach
+
+Same as the Student Portal: foundation fixed first, one subagent per
+remaining batch, a task reviewer after each, a whole-portal review (most
+capable model) at the end, then browser-verify a representative page per
+batch before merging.
+
+### Out of scope
+
+Same as the Student Portal — no visual redesign, no backend changes, no
+changes to the shared `AppShell`/`Sidebar`.
