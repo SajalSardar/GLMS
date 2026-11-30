@@ -74,7 +74,7 @@ function SubjectCard({
       <button
         type="button"
         onClick={onStart}
-        className="w-full cursor-pointer rounded-md bg-primary-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#EB1F27]"
+        className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#EB1F27]"
       >
         {startLabel}
       </button>
@@ -206,7 +206,7 @@ export default function VideoLecturePage() {
       )}
 
       {!loading && visibleEntries.length > 0 && (
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {visibleEntries.map((entry, index) => (
             <SubjectCard
               key={`${entry.classId}-${entry.subject.id}`}

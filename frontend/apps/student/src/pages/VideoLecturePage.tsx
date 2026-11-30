@@ -73,7 +73,7 @@ function SubjectCard({
       <button
         type="button"
         onClick={onStart}
-        className="w-full cursor-pointer rounded-md bg-primary-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#EB1F27]"
+        className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#EB1F27]"
       >
         {startLabel}
       </button>
@@ -169,12 +169,12 @@ export default function VideoLecturePage() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {ownClassLocked ? (
-          <span className="inline-flex h-10 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
+          <span className="inline-flex h-11 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
             {t['student.videoLecture.yourClass'].replace('{class}', ownClass ? (ownClass.bn_name ?? ownClass.name) : '')}
           </span>
         ) : (
           <select
-            className="h-10 min-w-[12rem] rounded-md border border-primary-200 px-3 text-sm"
+            className="h-11 w-full rounded-md border border-primary-200 px-3 text-sm sm:w-auto sm:min-w-[12rem]"
             value={classFilter ?? ''}
             onChange={(event) => setClassFilter(event.target.value ? Number(event.target.value) : null)}
           >
@@ -195,7 +195,7 @@ export default function VideoLecturePage() {
       )}
 
       {!loading && visibleEntries.length > 0 && (
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {visibleEntries.map((entry, index) => (
             <SubjectCard
               key={`${entry.classId}-${entry.subject.id}`}

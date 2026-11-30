@@ -257,7 +257,7 @@ export default function BooksPage() {
                       <td className="px-5 py-3.5 whitespace-nowrap">
                         <Link
                           to={`/books/${book.id}`}
-                          className="inline-flex cursor-pointer items-center gap-1.5 text-primary-600 hover:text-[#EB1F27]"
+                          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-primary-600 hover:text-[#EB1F27]"
                         >
                           <span className="material-symbols-outlined !text-[18px] leading-none">visibility</span>
                           <span className="text-xs font-semibold">{t['student.books.viewDetails']}</span>

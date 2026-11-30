@@ -96,7 +96,10 @@ export default function BookDetailPage() {
     return (
       <section className="mx-auto max-w-4xl px-4 py-8 lg:px-8">
         <p className="text-sm text-primary-600">{t['student.books.notFound']}</p>
-        <Link to="/books" className="mt-4 inline-block text-sm font-semibold text-primary-700 underline">
+        <Link
+          to="/books"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline"
+        >
           {t['student.books.backToList']}
         </Link>
       </section>
@@ -105,7 +108,7 @@ export default function BookDetailPage() {
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-8 lg:px-8">
-      <Link to="/books" className="text-sm font-semibold text-primary-700 underline">
+      <Link to="/books" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline">
         {t['student.books.backToList']}
       </Link>
 
@@ -155,14 +158,14 @@ export default function BookDetailPage() {
                 <button
                   type="button"
                   onClick={handlePreview}
-                  className="cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-[#EB1F27]"
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-[#EB1F27]"
                 >
                   {t['student.books.preview']}
                 </button>
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="cursor-pointer rounded-md border border-primary-300 px-4 py-2 text-sm font-semibold text-primary-700 hover:bg-[#EB1F27] hover:text-white"
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-primary-300 px-4 py-2 text-sm font-semibold text-primary-700 hover:bg-[#EB1F27] hover:text-white"
                 >
                   {t['student.books.download']}
                 </button>

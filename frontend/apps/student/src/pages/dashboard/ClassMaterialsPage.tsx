@@ -207,14 +207,14 @@ export default function ClassMaterialsPage() {
                         <button
                           type="button"
                           onClick={() => handleMaterialOpen(material, 'preview')}
-                          className="cursor-pointer rounded-md bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#EB1F27]"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#EB1F27]"
                         >
                           {t['student.classMaterials.preview']}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleMaterialOpen(material, 'download')}
-                          className="cursor-pointer rounded-md border border-primary-300 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-[#EB1F27] hover:text-white"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-primary-300 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-[#EB1F27] hover:text-white"
                         >
                           {t['student.classMaterials.download']}
                         </button>

@@ -160,12 +160,12 @@ export default function BooksPage() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {ownClassLocked ? (
-          <span className="inline-flex h-10 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
+          <span className="inline-flex h-11 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
             {t['student.books.yourClass'].replace('{class}', ownClass ? (ownClass.bn_name ?? ownClass.name) : '')}
           </span>
         ) : (
           <select
-            className="h-10 min-w-[12rem] rounded-md border border-primary-200 px-3 text-sm"
+            className="h-11 w-full rounded-md border border-primary-200 px-3 text-sm sm:w-auto sm:min-w-[12rem]"
             value={classId ?? ''}
             onChange={(event) => {
               setClassId(event.target.value ? Number(event.target.value) : null)
@@ -182,7 +182,7 @@ export default function BooksPage() {
         )}
 
         <select
-          className="h-10 min-w-[12rem] rounded-md border border-primary-200 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 w-full rounded-md border border-primary-200 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-[12rem]"
           value={subjectId ?? ''}
           disabled={!classId}
           onChange={(event) => {
@@ -200,7 +200,7 @@ export default function BooksPage() {
 
         <input
           type="text"
-          className="h-10 rounded-md border border-primary-200 px-3 text-sm"
+          className="h-11 w-full rounded-md border border-primary-200 px-3 text-sm sm:w-auto sm:min-w-[12rem]"
           placeholder={t['student.books.searchPlaceholder']}
           value={search}
           onChange={(event) => {
@@ -258,7 +258,7 @@ export default function BooksPage() {
                       <td className="border-b border-gray-100 px-5 py-4 whitespace-nowrap">
                         <Link
                           to={`/books/${book.id}`}
-                          className="inline-flex cursor-pointer items-center gap-1.5 text-primary-600 hover:text-[#EB1F27]"
+                          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-primary-600 hover:text-[#EB1F27]"
                         >
                           <span className="material-symbols-outlined !text-[18px] leading-none">visibility</span>
                           <span className="text-xs font-semibold">{t['student.books.viewDetails']}</span>
@@ -276,7 +276,7 @@ export default function BooksPage() {
               type="button"
               onClick={() => setPage((previous) => Math.max(1, previous - 1))}
               disabled={currentPage <= 1}
-              className="cursor-pointer rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 disabled:cursor-default disabled:opacity-40"
+              className="flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 disabled:cursor-default disabled:opacity-40"
             >
               {t['student.books.previousPage']}
             </button>
@@ -287,7 +287,7 @@ export default function BooksPage() {
               type="button"
               onClick={() => setPage((previous) => Math.min(totalPages, previous + 1))}
               disabled={currentPage >= totalPages}
-              className="cursor-pointer rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 disabled:cursor-default disabled:opacity-40"
+              className="flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 disabled:cursor-default disabled:opacity-40"
             >
               {t['student.books.nextPage']}
             </button>

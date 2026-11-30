@@ -195,7 +195,10 @@ export default function VideoPlaylistPage() {
         {breadcrumb && (
           <span className="rounded-full bg-primary-50 px-3 py-1 text-sm font-medium text-primary-700">{breadcrumb}</span>
         )}
-        <Link to="/video-lecture" className="text-sm font-semibold text-primary-700 underline">
+        <Link
+          to="/video-lecture"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline"
+        >
           {t['student.videoLecture.changeSelection']}
         </Link>
       </div>
@@ -222,7 +225,7 @@ export default function VideoPlaylistPage() {
                 key={entry.chapter.id}
                 type="button"
                 onClick={() => navigate(`/video-lecture/${classId}/${subjectId}/${entry.chapter.id}`)}
-                className={`cursor-pointer rounded-md px-3 py-2 text-left text-sm transition ${
+                className={`flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 text-left text-sm transition ${
                   entry.chapter.id === chapterId
                     ? 'bg-primary-500 font-semibold text-white'
                     : 'text-primary-800 hover:bg-primary-50'
@@ -295,7 +298,7 @@ export default function VideoPlaylistPage() {
               <button
                 type="button"
                 onClick={() => navigate('/exams', { state: { classId, subjectId, chapterId } })}
-                className="cursor-pointer rounded-md border border-primary-300 px-4 py-2 text-sm font-semibold text-primary-700 hover:bg-[#EB1F27] hover:text-white"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-primary-300 px-4 py-2 text-sm font-semibold text-primary-700 hover:bg-[#EB1F27] hover:text-white"
               >
                 {t['student.videoLecture.startExam']}
               </button>
