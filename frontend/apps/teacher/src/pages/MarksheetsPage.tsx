@@ -135,7 +135,7 @@ export default function MarksheetsPage() {
   const canViewMarksheet = academicExamTermId !== null && academicYearId !== null
 
   return (
-    <div>
+    <div className="px-4 py-6 print:px-0 print:py-0 lg:px-6">
       <style>{`
         @media print {
           @page { size: A4; margin: 12mm; }
@@ -189,7 +189,7 @@ export default function MarksheetsPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-400"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-400"
           >
             <span className="material-symbols-outlined !text-[18px] leading-none">print</span>
             {t['teacher.marksheets.print']}
@@ -238,7 +238,7 @@ export default function MarksheetsPage() {
                         <button
                           type="button"
                           disabled={!canViewMarksheet}
-                          className="cursor-pointer leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500 disabled:cursor-not-allowed disabled:opacity-40"
                           onClick={() => setSelectedStudent(student)}
                           aria-label={t['teacher.marksheets.view']}
                         >
@@ -259,7 +259,7 @@ export default function MarksheetsPage() {
           <button
             type="button"
             onClick={backToList}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300 print:hidden"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300 print:hidden"
           >
             <span className="material-symbols-outlined !text-[18px] leading-none">arrow_back</span>
             {t['teacher.marksheets.backToList']}
@@ -307,7 +307,7 @@ export default function MarksheetsPage() {
                 </table>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <div className="rounded-md border border-gray-100 p-3">
                   <p className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{t['teacher.marksheets.gpa']}</p>
                   <p className="mt-1 text-lg font-bold text-gray-900">{marksheet.gpa.toFixed(2)}</p>

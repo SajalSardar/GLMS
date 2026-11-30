@@ -248,7 +248,11 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
             {t['teacher.classExams.manageQuestions']}
             {exam ? ` — ${exam.name}` : ''}
           </h3>
-          <button type="button" className="cursor-pointer text-xl leading-none text-gray-400 hover:text-gray-600" onClick={onClose}>
+          <button
+            type="button"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 hover:text-gray-600"
+            onClick={onClose}
+          >
             ×
           </button>
         </div>
@@ -268,15 +272,23 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                       <li key={id} className="flex items-center justify-between gap-3 rounded-md border border-gray-200 px-3 py-2 text-sm">
                         <span className="flex-1">{question?.question_text ?? `#${id}`}</span>
                         <div className="flex items-center gap-1">
-                          <button type="button" className="text-gray-400 hover:text-gray-700" onClick={() => moveAttached(index, -1)}>
+                          <button
+                            type="button"
+                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-400 hover:text-gray-700"
+                            onClick={() => moveAttached(index, -1)}
+                          >
                             <span className="material-symbols-outlined !text-[18px]">arrow_upward</span>
                           </button>
-                          <button type="button" className="text-gray-400 hover:text-gray-700" onClick={() => moveAttached(index, 1)}>
+                          <button
+                            type="button"
+                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-400 hover:text-gray-700"
+                            onClick={() => moveAttached(index, 1)}
+                          >
                             <span className="material-symbols-outlined !text-[18px]">arrow_downward</span>
                           </button>
                           <button
                             type="button"
-                            className="text-danger-500 hover:text-danger-600"
+                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-danger-500 hover:text-danger-600"
                             onClick={() => setAttachedIds((prev) => prev.filter((existing) => existing !== id))}
                           >
                             <span className="material-symbols-outlined !text-[18px]">close</span>
@@ -301,17 +313,19 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                 <ul className="flex flex-col gap-1.5">
                   {availableQuestions.length === 0 && <p className="text-sm text-gray-500">{t['teacher.classExams.empty']}</p>}
                   {availableQuestions.map((question) => (
-                    <li key={question.id} className="flex items-center gap-2 text-sm text-gray-700">
-                      <input
-                        type="checkbox"
-                        checked={attachedIds.includes(question.id)}
-                        onChange={(event) =>
-                          setAttachedIds((prev) =>
-                            event.target.checked ? [...prev, question.id] : prev.filter((id) => id !== question.id),
-                          )
-                        }
-                      />
-                      {question.question_text}
+                    <li key={question.id}>
+                      <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={attachedIds.includes(question.id)}
+                          onChange={(event) =>
+                            setAttachedIds((prev) =>
+                              event.target.checked ? [...prev, question.id] : prev.filter((id) => id !== question.id),
+                            )
+                          }
+                        />
+                        {question.question_text}
+                      </label>
                     </li>
                   ))}
                 </ul>
@@ -336,23 +350,25 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                 <p className="mb-2 text-xs text-gray-500">{t['teacher.classExams.randomChaptersHint']}</p>
                 <ul className="flex flex-col gap-1.5">
                   {chapters.map((chapter) => (
-                    <li key={chapter.id} className="flex items-center gap-2 text-sm text-gray-700">
-                      <input
-                        type="checkbox"
-                        checked={selectedChapterIds.includes(chapter.id)}
-                        onChange={(event) =>
-                          setSelectedChapterIds((prev) =>
-                            event.target.checked ? [...prev, chapter.id] : prev.filter((id) => id !== chapter.id),
-                          )
-                        }
-                      />
-                      {chapter.name}
+                    <li key={chapter.id}>
+                      <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={selectedChapterIds.includes(chapter.id)}
+                          onChange={(event) =>
+                            setSelectedChapterIds((prev) =>
+                              event.target.checked ? [...prev, chapter.id] : prev.filter((id) => id !== chapter.id),
+                            )
+                          }
+                        />
+                        {chapter.name}
+                      </label>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button type="button" className={buttonNeutral} onClick={saveChapters} disabled={saving}>
                   {saving ? t['teacher.classExams.saving'] : t['teacher.classExams.saveChapters']}
                 </button>
@@ -562,7 +578,7 @@ export default function ClassExamsPage() {
 
   return (
     <section className="flex flex-col gap-4 px-4 py-6 lg:px-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-primary-700">{t['teacher.classExams.title']}</h1>
         <button type="button" className={buttonPrimary} onClick={openCreateForm}>
           <span className="material-symbols-outlined !text-[18px] leading-none">add</span>
@@ -602,10 +618,10 @@ export default function ClassExamsPage() {
                     </span>
                   </td>
                   <td className="px-5 py-3.5 whitespace-nowrap">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        className="cursor-pointer text-gray-500 hover:text-primary-500"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-500 hover:text-primary-500"
                         onClick={() => setManageExamId(exam.id)}
                         aria-label={t['teacher.classExams.manageQuestions']}
                         title={t['teacher.classExams.manageQuestions']}
@@ -614,7 +630,7 @@ export default function ClassExamsPage() {
                       </button>
                       <button
                         type="button"
-                        className="cursor-pointer text-gray-500 hover:text-primary-500"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-500 hover:text-primary-500"
                         onClick={() => openEditForm(exam)}
                         aria-label={t['teacher.classExams.edit']}
                         title={t['teacher.classExams.edit']}
@@ -624,7 +640,7 @@ export default function ClassExamsPage() {
                       {exam.status !== 'published' && (
                         <button
                           type="button"
-                          className="cursor-pointer text-danger-500 hover:text-danger-600"
+                          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-danger-500 hover:text-danger-600"
                           onClick={() => handleDelete(exam)}
                           aria-label={t['teacher.classExams.delete']}
                           title={t['teacher.classExams.delete']}
@@ -648,7 +664,11 @@ export default function ClassExamsPage() {
               <h3 className="text-base font-semibold text-gray-800">
                 {editingExam ? t['teacher.classExams.edit'] : t['teacher.classExams.addNew']}
               </h3>
-              <button type="button" className="cursor-pointer text-xl leading-none text-gray-400 hover:text-gray-600" onClick={() => setFormOpen(false)}>
+              <button
+                type="button"
+                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 hover:text-gray-600"
+                onClick={() => setFormOpen(false)}
+              >
                 ×
               </button>
             </div>

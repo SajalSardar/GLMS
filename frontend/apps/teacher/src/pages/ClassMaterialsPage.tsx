@@ -145,7 +145,7 @@ function StatusBadge({ status, onClick, busy }: { status: string; onClick: () =>
       disabled={busy}
       onClick={onClick}
       title={t['teacher.classMaterials.statusToggleHint']}
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`inline-flex min-h-11 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
         isActive ? 'bg-success-50 text-success-600 hover:bg-success-100' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
       }`}
     >
@@ -520,7 +520,7 @@ export default function ClassMaterialsPage() {
   const isEditing = editingMaterial !== null
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 px-4 py-6 lg:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">{t['teacher.nav.classMaterials']}</h1>
@@ -635,14 +635,14 @@ export default function ClassMaterialsPage() {
                     />
                   </td>
                   <td className="px-5 py-3.5 whitespace-nowrap">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         disabled={viewingId === material.id}
                         onClick={() => handleView(material)}
                         aria-label={t['teacher.classMaterials.view']}
                         title={t['teacher.classMaterials.view']}
-                        className="cursor-pointer text-gray-500 transition-colors hover:text-primary-500 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:text-primary-500 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <span className="material-symbols-outlined !text-[18px]">visibility</span>
                       </button>
@@ -651,7 +651,7 @@ export default function ClassMaterialsPage() {
                         onClick={() => openEditForm(material)}
                         aria-label={t['teacher.classMaterials.edit']}
                         title={t['teacher.classMaterials.edit']}
-                        className="cursor-pointer text-gray-500 transition-colors hover:text-primary-500"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:text-primary-500"
                       >
                         <span className="material-symbols-outlined !text-[18px]">edit</span>
                       </button>
@@ -663,7 +663,7 @@ export default function ClassMaterialsPage() {
                         }}
                         aria-label={t['teacher.classMaterials.delete']}
                         title={t['teacher.classMaterials.delete']}
-                        className="cursor-pointer text-danger-500 transition-colors hover:text-danger-600 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-danger-500 transition-colors hover:text-danger-600 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <span className="material-symbols-outlined !text-[18px]">{deletingId === material.id ? 'hourglass_top' : 'delete'}</span>
                       </button>
@@ -690,7 +690,7 @@ export default function ClassMaterialsPage() {
               </h3>
               <button
                 type="button"
-                className="cursor-pointer text-xl leading-none text-gray-400 transition-colors hover:text-gray-600"
+                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors hover:text-gray-600"
                 onClick={closeForm}
                 aria-label={t['teacher.classMaterials.cancel']}
               >
@@ -930,7 +930,7 @@ export default function ClassMaterialsPage() {
               <h3 className="text-base font-semibold text-gray-800">{t['teacher.classMaterials.view']}</h3>
               <button
                 type="button"
-                className="cursor-pointer text-xl leading-none text-gray-400 transition-colors hover:text-gray-600"
+                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors hover:text-gray-600"
                 onClick={closeView}
                 aria-label={t['teacher.classMaterials.cancel']}
               >

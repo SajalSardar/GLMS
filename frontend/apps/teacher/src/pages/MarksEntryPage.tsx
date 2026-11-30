@@ -153,7 +153,7 @@ export default function MarksEntryPage() {
   }
 
   return (
-    <div>
+    <div className="px-4 py-6 lg:px-6">
       <h1 className="text-xl font-semibold text-gray-900">{t['teacher.nav.marksEntry']}</h1>
 
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
@@ -263,7 +263,7 @@ export default function MarksEntryPage() {
                           disabled={!roster.can_record || roster.cq_full_marks === null}
                           value={marks.cq}
                           onChange={(event) => updateMark(row.student_profile_id, 'cq', event.target.value)}
-                          className="h-9 w-20 rounded-md border border-gray-200 px-2 text-sm outline-none focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50"
+                          className="h-11 w-20 rounded-md border border-gray-200 px-2 text-sm outline-none focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50"
                         />
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
@@ -274,7 +274,7 @@ export default function MarksEntryPage() {
                           disabled={!roster.can_record || roster.mcq_full_marks === null}
                           value={marks.mcq}
                           onChange={(event) => updateMark(row.student_profile_id, 'mcq', event.target.value)}
-                          className="h-9 w-20 rounded-md border border-gray-200 px-2 text-sm outline-none focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50"
+                          className="h-11 w-20 rounded-md border border-gray-200 px-2 text-sm outline-none focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50"
                         />
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
@@ -285,7 +285,7 @@ export default function MarksEntryPage() {
                           disabled={!roster.can_record || roster.practical_full_marks === null}
                           value={marks.practical}
                           onChange={(event) => updateMark(row.student_profile_id, 'practical', event.target.value)}
-                          className="h-9 w-20 rounded-md border border-gray-200 px-2 text-sm outline-none focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50"
+                          className="h-11 w-20 rounded-md border border-gray-200 px-2 text-sm outline-none focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50"
                         />
                       </td>
                     </tr>
@@ -301,7 +301,7 @@ export default function MarksEntryPage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? t['teacher.marksEntry.saving'] : t['teacher.marksEntry.save']}
               </button>
