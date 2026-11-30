@@ -501,7 +501,10 @@ export default function ExamRunnerPage() {
         {examLoadError ? (
           <div className="w-full max-w-md rounded-2xl border border-primary-100 bg-white p-8 text-center shadow-sm">
             <p className="text-sm text-danger-600">{examLoadError}</p>
-            <Link to="/exams" className="mt-4 inline-block text-sm font-semibold text-primary-700 underline">
+            <Link
+              to="/exams"
+              className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline"
+            >
               {t['student.exams.title']}
             </Link>
           </div>
@@ -511,7 +514,10 @@ export default function ExamRunnerPage() {
           <div className="w-full max-w-md rounded-2xl border border-primary-100 bg-white p-8 text-center shadow-sm">
             <h1 className="text-2xl font-bold text-primary-800">{examTitle(examPreview)}</h1>
             <p className="mt-4 text-sm text-danger-600">{t['student.exams.loginRequired']}</p>
-            <Link to="/login" className="mt-4 inline-block text-sm font-semibold text-primary-700 underline">
+            <Link
+              to="/login"
+              className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline"
+            >
               {t['student.nav.signIn']}
             </Link>
           </div>
@@ -548,7 +554,7 @@ export default function ExamRunnerPage() {
               type="button"
               onClick={handleStart}
               disabled={starting}
-              className="mt-6 w-full cursor-pointer rounded-md bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white hover:enabled:bg-[#EB1F27] disabled:cursor-default disabled:bg-primary-300"
+              className="mt-6 flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white hover:enabled:bg-[#EB1F27] disabled:cursor-default disabled:bg-primary-300"
             >
               {starting ? t['student.exams.loading'] : t['student.exams.start']}
             </button>
@@ -635,13 +641,16 @@ export default function ExamRunnerPage() {
                 </p>
                 <div className="mt-3 flex flex-col gap-2">
                   {question.options.map((option) => (
-                    <label key={option.id} className="flex items-center gap-2 text-sm text-primary-800">
+                    <label
+                      key={option.id}
+                      className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-primary-800"
+                    >
                       <input
                         type={inputType}
                         name={`question-${question.id}`}
                         checked={selected.includes(option.id)}
                         onChange={(event) => handleOptionChange(question, option.id, event.target.checked)}
-                        className="h-4 w-4"
+                        className="h-4 w-4 flex-shrink-0"
                       />
                       {option.option_text}
                     </label>
@@ -658,7 +667,7 @@ export default function ExamRunnerPage() {
           type="button"
           onClick={handleSubmit}
           disabled={submitting || timeExpired}
-          className="mt-6 cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:enabled:bg-[#EB1F27] disabled:cursor-default disabled:bg-primary-300"
+          className="mt-6 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:enabled:bg-[#EB1F27] disabled:cursor-default disabled:bg-primary-300"
         >
           {submitting ? t['student.exams.submitting'] : t['student.exams.submit']}
         </button>
@@ -704,7 +713,7 @@ export default function ExamRunnerPage() {
 
           <Link
             to={examPreview?.is_practice ? '/exams' : '/class-exams'}
-            className="mt-6 block w-full cursor-pointer rounded-md bg-primary-500 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#EB1F27]"
+            className="mt-6 flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#EB1F27]"
           >
             {examPreview?.is_practice ? t['student.exams.goToExamsPage'] : t['student.classExams.goToClassExamsPage']}
           </Link>

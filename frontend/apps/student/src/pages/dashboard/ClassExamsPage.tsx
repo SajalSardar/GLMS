@@ -166,7 +166,7 @@ export default function ClassExamsPage() {
                       <button
                         type="button"
                         onClick={() => navigate(`/exams/${exam.examId}`)}
-                        className="cursor-pointer rounded-md bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#EB1F27]"
+                        className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#EB1F27]"
                       >
                         {t['student.classExams.startExam']}
                       </button>

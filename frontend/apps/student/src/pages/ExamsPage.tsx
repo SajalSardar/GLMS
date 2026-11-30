@@ -350,12 +350,12 @@ export default function ExamsPage() {
 
       <div className="mt-4 flex flex-wrap gap-3">
         {ownClassLocked ? (
-          <span className="inline-flex h-10 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
+          <span className="inline-flex h-11 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
             {t['student.practiceExam.yourClass'].replace('{class}', ownClass ? (ownClass.bn_name ?? ownClass.name) : '')}
           </span>
         ) : (
           <select
-            className="h-10 min-w-[12rem] rounded-md border border-primary-200 px-3 text-sm"
+            className="h-11 w-full min-w-[12rem] rounded-md border border-primary-200 px-3 text-sm sm:w-auto"
             value={classId ?? ''}
             onChange={(event) => setClassId(event.target.value ? Number(event.target.value) : null)}
           >
@@ -369,7 +369,7 @@ export default function ExamsPage() {
         )}
 
         <select
-          className="h-10 min-w-[12rem] rounded-md border border-primary-200 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 w-full min-w-[12rem] rounded-md border border-primary-200 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           value={subjectId ?? ''}
           disabled={!classId}
           onChange={(event) => setSubjectId(event.target.value ? Number(event.target.value) : null)}
@@ -422,7 +422,7 @@ export default function ExamsPage() {
             type="button"
             onClick={handleSubmit}
             disabled={checkedChapterIds.size === 0 || submitting}
-            className="mt-6 cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:enabled:bg-[#EB1F27] disabled:cursor-default disabled:bg-primary-300"
+            className="mt-6 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:enabled:bg-[#EB1F27] disabled:cursor-default disabled:bg-primary-300"
           >
             {submitting ? t['student.practiceExam.submitting'] : t['student.practiceExam.submit']}
           </button>

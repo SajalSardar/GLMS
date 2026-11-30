@@ -41,7 +41,10 @@ export default function CertificatePage() {
     return (
       <section className="mx-auto max-w-xl px-4 py-12 text-center">
         <p className="text-sm text-primary-600">{t['student.certificate.missing']}</p>
-        <Link to="/exams" className="mt-4 inline-block text-sm font-semibold text-primary-700 underline">
+        <Link
+          to="/exams"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline"
+        >
           {t['student.certificate.backToExams']}
         </Link>
       </section>
@@ -75,15 +78,18 @@ export default function CertificatePage() {
         <p className="mt-1 text-xs text-primary-400">#{id}</p>
       </div>
 
-      <div className="mt-6 flex justify-center gap-4 print:hidden">
+      <div className="mt-6 flex flex-wrap justify-center gap-4 print:hidden">
         <button
           type="button"
           onClick={() => window.print()}
-          className="cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-[#EB1F27]"
+          className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-[#EB1F27]"
         >
           {t['student.certificate.print']}
         </button>
-        <Link to="/exams" className="text-sm font-semibold text-primary-700 underline">
+        <Link
+          to="/exams"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline"
+        >
           {t['student.certificate.backToExams']}
         </Link>
       </div>

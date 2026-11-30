@@ -437,7 +437,7 @@ export default function ExamsPage() {
             type="button"
             onClick={handleSubmit}
             disabled={checkedChapterIds.size === 0 || submitting}
-            className="mt-6 cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:enabled:bg-[#EB1F27] disabled:cursor-default disabled:bg-primary-300"
+            className="mt-6 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:enabled:bg-[#EB1F27] disabled:cursor-default disabled:bg-primary-300"
           >
             {submitting ? t['student.practiceExam.submitting'] : t['student.practiceExam.submit']}
           </button>
