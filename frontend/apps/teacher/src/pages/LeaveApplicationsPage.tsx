@@ -48,7 +48,7 @@ function DetailModal({ application, onClose }: { application: StudentLeaveApplic
           <h3 className="text-base font-semibold text-gray-800">{t['teacher.leaveApplications.detailsTitle']}</h3>
           <button
             type="button"
-            className="cursor-pointer text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
             onClick={onClose}
             aria-label={t['management.table.close']}
           >
@@ -62,7 +62,7 @@ function DetailModal({ application, onClose }: { application: StudentLeaveApplic
             {studentId && <p className="text-xs text-gray-400">{studentId}</p>}
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <p className="text-xs font-medium text-gray-500 uppercase">{t['teacher.leaveApplications.colRoll']}</p>
               <p className="text-gray-800">{roll ?? '—'}</p>
@@ -85,7 +85,7 @@ function DetailModal({ application, onClose }: { application: StudentLeaveApplic
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <p className="text-xs font-medium text-gray-500 uppercase">{t['teacher.leaveApplications.colFrom']}</p>
               <p className="text-gray-800">{application.from_date}</p>
@@ -120,7 +120,7 @@ function DetailModal({ application, onClose }: { application: StudentLeaveApplic
         <div className="flex justify-end border-t border-gray-100 px-5 py-4">
           <button
             type="button"
-            className="cursor-pointer rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
             onClick={onClose}
           >
             {t['management.table.close']}
@@ -177,7 +177,7 @@ function ReviewModal({
           <h3 className="text-base font-semibold text-gray-800">{t['teacher.leaveApplications.reviewTitle']}</h3>
           <button
             type="button"
-            className="cursor-pointer text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
             onClick={onClose}
             aria-label={t['teacher.leaveApplications.cancel']}
           >
@@ -198,7 +198,7 @@ function ReviewModal({
             <button
               type="button"
               onClick={() => setDecision('approved')}
-              className={`flex-1 cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-11 flex-1 cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
                 decision === 'approved'
                   ? 'border-success-500 bg-success-50 text-success-600'
                   : 'border-gray-200 text-gray-600 hover:border-success-300'
@@ -209,7 +209,7 @@ function ReviewModal({
             <button
               type="button"
               onClick={() => setDecision('rejected')}
-              className={`flex-1 cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-11 flex-1 cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
                 decision === 'rejected'
                   ? 'border-danger-500 bg-danger-50 text-danger-600'
                   : 'border-gray-200 text-gray-600 hover:border-danger-300'
@@ -222,7 +222,7 @@ function ReviewModal({
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium text-gray-700">{t['teacher.leaveApplications.commentLabel']}</span>
             <textarea
-              className="min-h-[80px] rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              className="min-h-[80px] w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
               placeholder={t['teacher.leaveApplications.commentPlaceholder']}
               value={comment}
               onChange={(event) => setComment(event.target.value)}
@@ -235,7 +235,7 @@ function ReviewModal({
         <div className="flex justify-end gap-3 border-t border-gray-100 px-5 py-4">
           <button
             type="button"
-            className="cursor-pointer rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
             onClick={onClose}
             disabled={submitting}
           >
@@ -243,7 +243,7 @@ function ReviewModal({
           </button>
           <button
             type="button"
-            className="cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
             onClick={handleSubmit}
             disabled={submitting || !decision}
           >
@@ -381,7 +381,7 @@ export default function LeaveApplicationsPage() {
                             onClick={() => setViewing(application)}
                             aria-label={t['management.table.view']}
                             title={t['management.table.view']}
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
+                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
                           >
                             <span className="material-symbols-outlined !text-[18px] leading-none">visibility</span>
                           </button>
@@ -389,7 +389,7 @@ export default function LeaveApplicationsPage() {
                             <button
                               type="button"
                               onClick={() => setReviewing(application)}
-                              className="cursor-pointer rounded-md bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-400"
+                              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-3 text-xs font-semibold text-white hover:bg-primary-400"
                             >
                               {t['teacher.leaveApplications.review']}
                             </button>

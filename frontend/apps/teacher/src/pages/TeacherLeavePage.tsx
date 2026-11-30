@@ -128,8 +128,8 @@ export default function TeacherLeavePage() {
         <h2 className="text-sm font-semibold text-primary-800">{t['teacher.teacherLeave.formTitle']}</h2>
 
         <form className="mt-4 flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div className="flex flex-wrap gap-4">
-            <label className="flex flex-1 flex-col gap-1.5 text-sm">
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <label className="flex w-full flex-col gap-1.5 text-sm sm:flex-1">
               <span className="font-medium text-gray-700">{t['teacher.teacherLeave.fromDate']}</span>
               <DatePickerField
                 value={fromDate}
@@ -139,7 +139,7 @@ export default function TeacherLeavePage() {
                 clearLabel={t['management.table.clear']}
               />
             </label>
-            <label className="flex flex-1 flex-col gap-1.5 text-sm">
+            <label className="flex w-full flex-col gap-1.5 text-sm sm:flex-1">
               <span className="font-medium text-gray-700">{t['teacher.teacherLeave.toDate']}</span>
               <DatePickerField
                 value={toDate}
@@ -157,7 +157,7 @@ export default function TeacherLeavePage() {
             <span className="font-medium text-gray-700">{t['teacher.teacherLeave.reason']}</span>
             <textarea
               required
-              className="min-h-[90px] rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              className="min-h-[90px] w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
               placeholder={t['teacher.teacherLeave.reasonPlaceholder']}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
@@ -167,7 +167,7 @@ export default function TeacherLeavePage() {
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium text-gray-700">{t['teacher.teacherLeave.delegate']}</span>
             <select
-              className="h-11 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              className="h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
               value={delegateId}
               onChange={(event) => setDelegateId(event.target.value)}
             >
@@ -191,7 +191,7 @@ export default function TeacherLeavePage() {
           <button
             type="submit"
             disabled={submitting}
-            className="cursor-pointer self-start rounded-md bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center self-start rounded-md bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? t['teacher.teacherLeave.submitting'] : t['teacher.teacherLeave.submit']}
           </button>

@@ -128,7 +128,7 @@ function RosterTable({
                         type="button"
                         disabled={!canEdit}
                         onClick={() => onChange(row.student_profile_id, status)}
-                        className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                        className={`inline-flex min-h-11 items-center justify-center rounded-md border px-2.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                           current === status ? STATUS_BADGE[status] : 'border-gray-200 text-gray-500 hover:border-primary-300'
                         }`}
                       >
@@ -233,7 +233,7 @@ function RosterModal({
           <h3 className="text-base font-semibold text-gray-800">{t['teacher.attendance.modalTitle'].replace('{date}', date)}</h3>
           <button
             type="button"
-            className="cursor-pointer text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
             onClick={onClose}
             aria-label={t['management.table.close']}
           >
@@ -272,7 +272,7 @@ function RosterModal({
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {saving ? t['teacher.attendance.saving'] : t['teacher.attendance.save']}
                   </button>
@@ -386,14 +386,18 @@ function SmartCalendar({
               outside the popover closes it without picking a date. */}
           <div className="fixed inset-0 z-40" onClick={() => setExpanded(false)} />
 
-          {/* Explicit width, not w-fit — fit-content doesn't resolve this
-              grid's `fr` tracks correctly while absolutely positioned,
-              which squeezed every day cell into a sliver and made
-              neighbouring buttons overlap (confirmed: real, clickable
-              buttons sitting on top of each other, not just a visual
-              glitch). 7 cols * 2.5rem (w-10) + 6 gaps * 0.25rem (gap-1) +
-              2rem padding (p-4) = 21rem, computed instead of guessed. */}
-          <div className="absolute top-full left-0 z-50 mt-2 w-[21rem] rounded-md border border-gray-100 bg-white p-4 shadow-xl">
+          {/* Explicit width (21rem), not w-fit — fit-content doesn't
+              resolve this grid's `fr` tracks correctly while absolutely
+              positioned, which squeezed every day cell into a sliver and
+              made neighbouring buttons overlap (confirmed: real,
+              clickable buttons sitting on top of each other, not just a
+              visual glitch). Clamped to the viewport (same fix as
+              DatePickerField's popover) so it never runs past the right
+              edge at 320-375px — below that clamp the day cells no
+              longer have a fixed width (see the day-cell button below),
+              so the grid's own `fr` tracks divide whatever width remains
+              evenly instead of overlapping. */}
+          <div className="absolute top-full left-0 z-50 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-md border border-gray-100 bg-white p-4 shadow-xl">
             <p className="text-center text-sm font-semibold text-gray-800">
               {new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </p>
@@ -401,13 +405,13 @@ function SmartCalendar({
             <div className="mt-3 grid grid-cols-7 gap-1">
               {/* 2023-01-01 is a Sunday — stable reference date for weekday names, same trick as the student portal's calendar. */}
               {Array.from({ length: 7 }, (_, index) => new Date(2023, 0, 1 + index)).map((date) => (
-                <div key={date.getDay()} className="w-10 pb-1 text-center text-[10px] font-semibold tracking-wide text-gray-400 uppercase">
+                <div key={date.getDay()} className="pb-1 text-center text-xs font-semibold tracking-wide text-gray-400 uppercase">
                   {date.toLocaleDateString('en-US', { weekday: 'short' })}
                 </div>
               ))}
 
               {cells.map((cell, index) => {
-                if (cell === null) return <div key={`blank-${index}`} className="h-10 w-10" />
+                if (cell === null) return <div key={`blank-${index}`} className="h-11" />
 
                 const isFuture = cell.date > todayStr
                 const disabled = !!cell.holiday_name || isFuture
@@ -419,7 +423,7 @@ function SmartCalendar({
                     disabled={disabled}
                     onClick={() => handlePick(cell.date)}
                     title={cell.holiday_name ?? undefined}
-                    className={`relative flex h-10 w-10 flex-col items-center justify-center rounded-md border text-xs font-medium transition-colors disabled:cursor-not-allowed ${
+                    className={`relative flex h-11 flex-col items-center justify-center rounded-md border text-xs font-medium transition-colors disabled:cursor-not-allowed ${
                       disabled
                         ? `border-gray-200 bg-gray-50 text-gray-400 ${cell.date === selectedDate ? 'ring-2 ring-primary-300 ring-offset-1' : ''}`
                         : cell.date === selectedDate
@@ -603,7 +607,7 @@ function TakeAttendanceTab({
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving ? t['teacher.attendance.saving'] : t['teacher.attendance.save']}
                 </button>
@@ -613,7 +617,7 @@ function TakeAttendanceTab({
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="cursor-pointer rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300"
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300"
                 >
                   {t['management.table.edit']}
                 </button>
@@ -625,7 +629,7 @@ function TakeAttendanceTab({
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {saving ? t['teacher.attendance.updating'] : t['teacher.attendance.update']}
                   </button>
@@ -633,7 +637,7 @@ function TakeAttendanceTab({
                     type="button"
                     onClick={handleCancelEdit}
                     disabled={saving}
-                    className="cursor-pointer rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {t['management.table.cancel']}
                   </button>
@@ -936,7 +940,7 @@ function AttendanceListPage() {
                           <button
                             type="button"
                             onClick={() => setModal({ date: row.date, mode: 'view' })}
-                            className="cursor-pointer rounded-md border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:border-primary-300"
+                            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-gray-200 px-3 text-xs font-semibold text-gray-600 transition-colors hover:border-primary-300"
                           >
                             {t['management.table.view']}
                           </button>
@@ -944,7 +948,7 @@ function AttendanceListPage() {
                             <button
                               type="button"
                               onClick={() => setModal({ date: row.date, mode: 'edit' })}
-                              className="cursor-pointer rounded-md bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-400"
+                              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-3 text-xs font-semibold text-white hover:bg-primary-400"
                             >
                               {t['management.table.edit']}
                             </button>
@@ -1018,7 +1022,7 @@ function AttendanceReportPage() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300"
                 >
                   <span className="material-symbols-outlined !text-[18px] leading-none">print</span>
                   {t['teacher.attendance.print']}
