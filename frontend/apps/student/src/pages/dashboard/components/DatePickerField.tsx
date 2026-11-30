@@ -211,7 +211,7 @@ export default function DatePickerField({
             </button>
 
             <select
-              className="h-8 flex-1 rounded-md border border-gray-200 bg-white px-1.5 text-sm outline-none focus:border-primary-500"
+              className="min-h-11 flex-1 rounded-md border border-gray-200 bg-white px-1.5 text-sm outline-none focus:border-primary-500"
               value={viewMonth}
               onChange={(event) => setViewMonth(Number(event.target.value))}
             >
@@ -223,7 +223,7 @@ export default function DatePickerField({
             </select>
 
             <select
-              className="h-8 w-20 rounded-md border border-gray-200 bg-white px-1.5 text-sm outline-none focus:border-primary-500"
+              className="min-h-11 w-16 rounded-md border border-gray-200 bg-white px-1.5 text-sm outline-none focus:border-primary-500"
               value={viewYear}
               onChange={(event) => setViewYear(Number(event.target.value))}
             >
@@ -268,7 +268,7 @@ export default function DatePickerField({
                     onChange(iso)
                     setOpen(false)
                   }}
-                  className={`h-8 rounded-md text-sm transition-colors duration-150 ${
+                  className={`h-11 rounded-md text-sm transition-colors duration-150 ${
                     selected
                       ? 'bg-primary-500 font-medium text-white'
                       : disabled
@@ -287,7 +287,7 @@ export default function DatePickerField({
           <div className="mt-2 flex items-center justify-between border-t border-gray-100 pt-2">
             <button
               type="button"
-              className="cursor-pointer text-xs font-medium text-gray-500 hover:text-gray-700"
+              className="min-h-11 cursor-pointer text-xs font-medium text-gray-500 hover:text-gray-700"
               onClick={() => {
                 onChange('')
                 setOpen(false)
@@ -299,7 +299,7 @@ export default function DatePickerField({
             <button
               type="button"
               disabled={isDisabled(toIsoDate(today.getFullYear(), today.getMonth(), today.getDate()))}
-              className="cursor-pointer text-xs font-medium text-primary-600 hover:text-primary-500 disabled:cursor-not-allowed disabled:text-gray-300"
+              className="min-h-11 cursor-pointer text-xs font-medium text-primary-600 hover:text-primary-500 disabled:cursor-not-allowed disabled:text-gray-300"
               onClick={() => {
                 const iso = toIsoDate(today.getFullYear(), today.getMonth(), today.getDate())
                 onChange(iso)

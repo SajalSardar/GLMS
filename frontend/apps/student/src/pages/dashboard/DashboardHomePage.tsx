@@ -80,13 +80,17 @@ function AttendanceTrendStrip({
   // 7 fixed columns are too cramped to read at 320-375px (each cell's date
   // label + status text needs more room than a 7-way split of a narrow
   // viewport gives it). Show only the most recent 4 days below `sm`, and
-  // the full 7-day strip from `sm` up.
+  // the full 7-day strip from `sm` up. `last7` doesn't always have 7
+  // elements (early in a month it has fewer), so the hide cutoff must be
+  // computed relative to the end of the array, not a hardcoded absolute
+  // index — otherwise every element qualifies as "oldest" on short months.
+  const mobileStart = Math.max(0, last7.length - 4)
   return (
     <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
       {last7.map((day, index) => (
         <div
           key={day.date}
-          className={`${index < 3 ? 'hidden sm:flex' : 'flex'} flex-col items-center gap-2 rounded-md bg-primary-50 py-3`}
+          className={`${index < mobileStart ? 'hidden sm:flex' : 'flex'} flex-col items-center gap-2 rounded-md bg-primary-50 py-3`}
         >
           <span className="text-xs text-primary-600">{formatShortDate(day.date)}</span>
           {day.status ? (

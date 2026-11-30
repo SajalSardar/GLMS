@@ -229,8 +229,8 @@ export default function LandingLogin() {
       </section>
 
       <section className="mx-auto grid max-w-[76rem] grid-cols-1 gap-5 px-5 pt-4 pb-12 lg:grid-cols-3">
-        <div className="flex overflow-hidden rounded-[1.1rem] bg-primary-50">
-          <img src="/banner.png" alt="" className="w-[42%] object-cover" />
+        <div className="flex flex-col overflow-hidden rounded-[1.1rem] bg-primary-50 sm:flex-row">
+          <img src="/banner.png" alt="" className="w-full object-cover sm:w-[42%]" />
           <div className="self-center px-4 py-6">
             <h2 className="text-[1.3rem] leading-snug font-display">{t['landing.cta.heading']}</h2>
             <p className="mt-2 text-[0.9rem] font-medium text-[color:var(--color-muted)]">{t['landing.cta.body']}</p>
