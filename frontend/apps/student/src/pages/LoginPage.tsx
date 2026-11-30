@@ -46,7 +46,7 @@ function Icon({ name }: { name: IconName }) {
 }
 
 const modeToggleButton =
-  'flex-1 cursor-pointer rounded-[0.5rem] px-3 py-2 text-center text-sm font-semibold transition-colors'
+  'flex flex-1 min-h-11 cursor-pointer items-center justify-center rounded-[0.5rem] px-3 py-2 text-center text-sm font-semibold transition-colors'
 
 function LoginCard() {
   const { setToken, setRole, setName, setUserId } = useAuth()
@@ -164,7 +164,7 @@ function LoginCard() {
         />
         <button
           type="button"
-          className={`flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded-[0.6rem] border border-[color:var(--color-border)] text-[color:var(--color-muted)] ${FOCUS_RING}`}
+          className={`flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-[0.6rem] border border-[color:var(--color-border)] text-[color:var(--color-muted)] ${FOCUS_RING}`}
           aria-label={showPassword ? t['landing.login.hidePassword'] : t['landing.login.showPassword']}
           onClick={() => setShowPassword((show) => !show)}
         >
@@ -188,7 +188,7 @@ function LoginCard() {
 
       <button
         type="button"
-        className={`mx-auto mt-[0.9rem] block cursor-pointer border-0 bg-transparent p-0 text-center text-[0.82rem] font-semibold text-primary-700 ${FOCUS_RING}`}
+        className={`mt-[0.9rem] flex min-h-11 w-full cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-center text-[0.82rem] font-semibold text-primary-700 ${FOCUS_RING}`}
         onClick={() => setShowContactNote((show) => !show)}
       >
         {t['landing.login.forgot']}
@@ -200,7 +200,7 @@ function LoginCard() {
 
       <button
         type="button"
-        className={`block w-full cursor-pointer rounded-[0.6rem] border-[1.5px] border-primary-500 bg-transparent py-[0.7rem] text-[0.92rem] font-semibold text-primary-700 hover:bg-[#EB1F27] hover:text-white ${FOCUS_RING}`}
+        className={`flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[0.6rem] border-[1.5px] border-primary-500 bg-transparent py-[0.7rem] text-[0.92rem] font-semibold text-primary-700 hover:bg-[#EB1F27] hover:text-white ${FOCUS_RING}`}
         onClick={() => setShowContactNote((show) => !show)}
       >
         {t['landing.login.needHelp']}

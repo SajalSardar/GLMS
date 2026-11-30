@@ -11,7 +11,7 @@ export default function NotFoundPage() {
       <p className="mt-2 text-sm text-primary-600">{t['student.notFound.body']}</p>
       <Link
         to="/"
-        className="mt-6 inline-block cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-[#EB1F27]"
+        className="mt-6 inline-flex min-h-11 items-center justify-center cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-[#EB1F27]"
       >
         {t['student.notFound.backHome']}
       </Link>

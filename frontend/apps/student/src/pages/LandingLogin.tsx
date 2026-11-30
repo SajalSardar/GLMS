@@ -106,7 +106,7 @@ export default function LandingLogin() {
               {t['landing.hero.sub2']}
             </p>
 
-            <ul className="mt-6 grid list-none grid-cols-2 justify-items-center gap-x-6 gap-y-4 p-0 sm:grid-cols-4 lg:justify-items-start">
+            <ul className="mt-6 grid list-none grid-cols-1 justify-items-center gap-x-6 gap-y-4 p-0 sm:grid-cols-4 lg:justify-items-start">
               {HERO_BADGES.map((badge) => (
                 <li
                   key={badge.label}
@@ -131,7 +131,7 @@ export default function LandingLogin() {
               <select
                 id="hero-filter-class"
                 defaultValue=""
-                className={`rounded-[0.6rem] border border-[color:var(--color-border)] bg-white px-[0.8rem] py-[0.65rem] text-[0.9rem] text-[color:var(--color-ink)] md:flex-1 ${FOCUS_RING}`}
+                className={`w-full min-h-11 rounded-[0.6rem] border border-[color:var(--color-border)] bg-white px-[0.8rem] py-[0.65rem] text-[0.9rem] text-[color:var(--color-ink)] md:flex-1 ${FOCUS_RING}`}
               >
                 <option value="" disabled>
                   {t['landing.hero.filterClassAll']}
@@ -149,7 +149,7 @@ export default function LandingLogin() {
               <select
                 id="hero-filter-subject"
                 defaultValue=""
-                className={`rounded-[0.6rem] border border-[color:var(--color-border)] bg-white px-[0.8rem] py-[0.65rem] text-[0.9rem] text-[color:var(--color-ink)] md:flex-1 ${FOCUS_RING}`}
+                className={`w-full min-h-11 rounded-[0.6rem] border border-[color:var(--color-border)] bg-white px-[0.8rem] py-[0.65rem] text-[0.9rem] text-[color:var(--color-ink)] md:flex-1 ${FOCUS_RING}`}
               >
                 <option value="" disabled>
                   {t['landing.hero.filterSubjectAll']}
@@ -163,7 +163,7 @@ export default function LandingLogin() {
 
               <button
                 type="submit"
-                className={`cursor-pointer rounded-[0.6rem] bg-primary-500 px-[0.8rem] py-[0.65rem] text-[0.9rem] font-semibold text-white hover:bg-[#EB1F27] ${FOCUS_RING}`}
+                className={`flex w-full min-h-11 cursor-pointer items-center justify-center rounded-[0.6rem] bg-primary-500 px-[0.8rem] py-[0.65rem] text-[0.9rem] font-semibold text-white hover:bg-[#EB1F27] ${FOCUS_RING}`}
               >
                 {t['landing.hero.filterSubmit']}
               </button>
@@ -189,7 +189,7 @@ export default function LandingLogin() {
           <h2 className="text-left text-[1.6rem] font-display">{t['landing.classes.heading']}</h2>
           <p className="mt-3 max-w-[34ch] text-[color:var(--color-muted)]">{t['landing.classes.body']}</p>
           <Link
-            className="mt-5 inline-block rounded-[0.6rem] bg-primary-500 px-[1.4rem] py-[0.65rem] text-[0.9rem] font-semibold text-white"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-[0.6rem] bg-primary-500 px-[1.4rem] py-[0.65rem] text-[0.9rem] font-semibold text-white"
             to="/login"
           >
             {t['landing.cta.button']}
@@ -215,7 +215,7 @@ export default function LandingLogin() {
 
       <section className="mx-auto max-w-[64rem] px-5 py-12 text-center" id="subjects">
         <h2 className="mb-7 text-[1.4rem] font-display">{t['landing.subjects.heading']}</h2>
-        <ul className="grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5 lg:grid-cols-10">
+        <ul className="grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-5 lg:grid-cols-10">
           {SUBJECTS.map((subject) => (
             <li
               key={subject.label}
@@ -235,7 +235,7 @@ export default function LandingLogin() {
             <h2 className="text-[1.3rem] leading-snug font-display">{t['landing.cta.heading']}</h2>
             <p className="mt-2 text-[0.9rem] font-medium text-[color:var(--color-muted)]">{t['landing.cta.body']}</p>
             <Link
-              className="mt-3 inline-block rounded-full bg-white px-4 py-1.5 text-[0.85rem] font-semibold text-primary-700 shadow-sm hover:shadow"
+              className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 py-1.5 text-[0.85rem] font-semibold text-primary-700 shadow-sm hover:shadow"
               to="/login"
             >
               {t['landing.cta.button']}
@@ -245,7 +245,7 @@ export default function LandingLogin() {
 
         <div className="rounded-[1.1rem] border border-[color:var(--color-border)] bg-white px-6 py-8">
           <h2 className="mb-7 text-center text-[1.4rem] font-display">{t['landing.stats.heading']}</h2>
-          <div className="grid grid-cols-3 gap-3 text-center">
+          <div className="grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
             <div className="flex flex-col items-center gap-1">
               <img src="/stat-1.png" alt="" className="h-8 w-8" />
               <strong className="mt-2 text-[1.6rem] text-primary-700 font-display">{t['landing.stats.classesValue']}</strong>
