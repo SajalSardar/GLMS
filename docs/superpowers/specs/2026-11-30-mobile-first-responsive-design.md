@@ -43,6 +43,8 @@ Every page/component is checked against this list and brought up to it:
 
 ## Student Portal sub-project
 
+**Status: complete.** Implemented via `docs/superpowers/plans/2026-11-30-student-portal-mobile-first.md`, all 7 tasks done, final whole-branch review clean after one fix wave (1 Critical + 3 Important findings fixed: an attendance-strip hide-by-index bug that emptied the dashboard card on mobile for the first 3 days of every month, `DatePickerField` tap-target/truncation gaps, and a `LandingLogin` banner row that never stacked). 10 Minor findings parked as deferred follow-ups — see the plan's ledger for details. Carry these checks forward into the Teacher and Management sub-projects: `DatePickerField` is duplicated in the management portal and likely has the same gaps; watch for root `overflow-x-hidden` masking real overflow; watch for count-dependent `hidden`/`index <` className logic; decide deliberately whether tap-target bumps apply unconditionally or only below `sm:`.
+
 ### Scope — 23 pages, 8 shared components
 
 **Foundation (fixed first, sequentially, since other pages depend on them):**
