@@ -7,9 +7,9 @@ import { useToast, ToastViewport } from '../components/Toast'
 const t = getCommonStrings('en')
 
 const inputClass =
-  'h-11 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500'
+  'h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500'
 const buttonPrimary =
-  'cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60'
 
 function AccountInfoForm({ me, onUpdated }: { me: Me; onUpdated: (me: Me) => void }) {
   const { token, setName } = useAuth()
@@ -178,7 +178,7 @@ export default function MyProfilePage() {
   }, [token])
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-5 px-4 py-6 lg:px-6">
       <div>
         <h2 className="text-xl font-semibold text-gray-800">{t['teacher.profile.title']}</h2>
         <p className="mt-1 text-sm text-gray-500">{t['teacher.profile.subtitle']}</p>

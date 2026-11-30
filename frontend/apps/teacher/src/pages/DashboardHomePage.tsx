@@ -75,20 +75,31 @@ function AttendanceTrendStrip({ days }: { days: MyTeacherAttendanceDay[] }) {
     return <p className="py-6 text-center text-sm text-gray-500">{t['teacher.dashboard.noAttendanceData']}</p>
   }
 
+  // 7 fixed columns are too cramped to read at 320-375px (each cell's date
+  // label + status text needs more room than a 7-way split of a narrow
+  // viewport gives it). Show only the most recent 4 days below `sm`, and
+  // the full 7-day strip from `sm` up. `last7` doesn't always have 7
+  // elements (early in a month it has fewer), so the hide cutoff must be
+  // computed relative to the end of the array, not a hardcoded absolute
+  // index — otherwise every element qualifies as "oldest" on short months.
+  const mobileStart = Math.max(0, last7.length - 4)
   return (
-    <div className="grid grid-cols-7 gap-2">
-      {last7.map((day) => (
-        <div key={day.date} className="flex flex-col items-center gap-2 rounded-md bg-gray-50 py-3">
+    <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      {last7.map((day, index) => (
+        <div
+          key={day.date}
+          className={`${index < mobileStart ? 'hidden sm:flex' : 'flex'} flex-col items-center gap-2 rounded-md bg-gray-50 py-3`}
+        >
           <span className="text-xs text-gray-500">{formatShortDate(day.date)}</span>
           {day.status ? (
             <>
               <span className={`h-3 w-3 rounded-full ${STATUS_DOT[day.status]}`} />
-              <span className="text-[11px] text-gray-600">{STATUS_LABEL[day.status]}</span>
+              <span className="text-xs text-gray-600">{STATUS_LABEL[day.status]}</span>
             </>
           ) : (
             <>
               <span className="h-3 w-3 rounded-full bg-gray-200" />
-              <span className="text-[11px] text-gray-400">{day.holiday_name ?? '—'}</span>
+              <span className="text-xs text-gray-400">{day.holiday_name ?? '—'}</span>
             </>
           )}
         </div>
@@ -132,7 +143,7 @@ function PendingLeaveReviewsCard({ applications }: { applications: StudentLeaveA
     <DashboardCard
       title={t['teacher.dashboard.pendingLeaveReviews']}
       action={
-        <Link to="/student-leave" className="text-sm font-medium text-primary-600 hover:text-primary-500">
+        <Link to="/student-leave" className="inline-flex min-h-11 items-center text-sm font-medium text-primary-600 hover:text-primary-500">
           {t['teacher.dashboard.viewAll']}
         </Link>
       }

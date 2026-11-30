@@ -79,7 +79,7 @@ export default function TeacherLogin() {
             <span className="font-medium text-gray-700">{t['teacher.login.loginLabel']}</span>
             <input
               id={loginFieldId}
-              className="h-11 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              className="h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
               type="text"
               autoComplete="username"
               placeholder={t['teacher.login.loginPlaceholder']}
@@ -122,7 +122,7 @@ export default function TeacherLogin() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 cursor-pointer rounded-md bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? t['teacher.login.submitting'] : t['teacher.login.submit']}
           </button>
