@@ -1,0 +1,86 @@
+# Mobile-first responsive design — program overview + Student Portal sub-project
+
+## Why
+
+The platform will also ship as a mobile app. All three frontend portals
+(student, teacher, management) need to be fully responsive and mobile-friendly,
+not just "doesn't break" on a phone. This is a program of 3 sequential
+sub-projects — one per portal — run in this order: **Student → Teacher →
+Management**. Each sub-project gets its own audit-and-fix pass, review, and
+merge, using the shared checklist below.
+
+The shared layout (`packages/ui/src/layout/AppShell.tsx` + `Sidebar.tsx`),
+used by all three apps, was checked first and already has solid mobile
+handling: a slide-in drawer sidebar with overlay + close button on mobile, a
+hamburger toggle, a sticky header, and a separate desktop-only collapse
+toggle. No changes needed there. The work is page-by-page content.
+
+## Mobile-first checklist
+
+Every page/component is checked against this list and brought up to it:
+
+1. **No horizontal page scroll** at 320–375px viewport width. Wide content
+   (tables, code blocks, long rows) scrolls inside its own `overflow-x-auto`
+   container, or restructures (e.g. a table that becomes a stacked card list
+   below `sm`), never the page body.
+2. **Single-column stacking below `sm` (640px)**: multi-column grids/flex
+   rows collapse to one column by default, widening at `sm:`/`md:`/`lg:`
+   breakpoints — i.e. the unprefixed Tailwind class is the mobile layout, not
+   the desktop one forced to shrink.
+3. **Tap targets ≥ 44×44px** for buttons, links, and form controls on
+   touch — icon-only buttons get adequate padding, not just icon size.
+4. **Forms stack vertically** on mobile (label above input, one field per
+   row) and inputs are `w-full` rather than fixed pixel widths.
+5. **Text stays legible without zooming** — no font smaller than ~12px for
+   body content, no text truncation that hides the only copy of information.
+6. **Modals/dialogs/dropdowns** are full-width (or near it) with safe margins
+   on mobile, not a fixed desktop pixel width that overflows the viewport.
+7. **Images/icons/avatars** scale or are capped with `max-w-full`, never a
+   fixed width wider than a narrow viewport.
+8. **Dense admin tables** (mainly a Management-portal concern) at minimum
+   scroll horizontally in their own container; where practical, prefer a
+   responsive stacked/card view below `sm`.
+
+## Student Portal sub-project
+
+### Scope — 23 pages, 8 shared components
+
+**Foundation (fixed first, sequentially, since other pages depend on them):**
+- `components/{GuardianChildSwitcher,Pagination,SiteFooter,SiteShell,StudentAppShell}.tsx`
+- `pages/dashboard/components/{DatePickerField,Pagination,SearchableSelect}.tsx`
+
+**Batch 1 — Public/Auth:** `LandingLogin`, `LoginPage`, `SelectChildPage`, `NotFoundPage`
+
+**Batch 2 — Dashboard home & profile:** `dashboard/DashboardHomePage`, `dashboard/MyProfilePage`
+
+**Batch 3 — Books, materials & video:** `BooksPage`, `BookDetailPage`,
+`dashboard/BooksPage`, `dashboard/ClassMaterialsPage`, `VideoLecturePage`,
+`VideoPlaylistPage`, `dashboard/VideoLecturePage`
+
+**Batch 4 — Exams & certificate:** `ExamsPage`, `ExamRunnerPage`,
+`CertificatePage`, `dashboard/ExamsPage`, `dashboard/ClassExamsPage`
+
+**Batch 5 — Attendance, routine, leave, holidays, results:**
+`dashboard/AttendancePage`, `dashboard/ClassRoutinePage`,
+`dashboard/LeaveApplicationPage`, `dashboard/HolidayCalendarPage`,
+`dashboard/ResultsPage`
+
+### Approach
+
+1. Fix the foundation batch myself first (shared primitives other pages reuse).
+2. Dispatch one subagent per remaining batch (2–5) in parallel to audit and
+   fix every file in that batch against the checklist above.
+3. I review the whole diff as one piece (not batch-by-batch) — past programs
+   on this project have consistently found cross-cutting issues only visible
+   at that stage.
+4. Spot-verify a representative page from each batch in a real browser at
+   phone (375px), tablet (768px), and desktop widths.
+5. One commit for the Student Portal sub-project; move to the Teacher Portal
+   sub-project next.
+
+### Out of scope
+
+- Visual redesign / rebranding — this is a responsiveness retrofit, not a
+  new visual design.
+- Backend changes.
+- The shared `AppShell`/`Sidebar` layout (already verified fine).
