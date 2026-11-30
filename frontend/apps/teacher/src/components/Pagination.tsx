@@ -1,5 +1,5 @@
 const pageButtonBase =
-  'flex h-[31px] w-[31px] cursor-pointer items-center justify-center rounded-md border border-gray-100 text-sm transition-colors duration-150'
+  'flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-gray-100 text-sm transition-colors duration-150'
 const pageButtonInactive = 'text-gray-600 hover:border-primary-500 hover:bg-primary-500 hover:text-white'
 const pageButtonActive = 'border-primary-500 bg-primary-500 text-white'
 
@@ -54,7 +54,7 @@ export default function Pagination({
       <p className="text-sm text-gray-500">
         {showingLabel} {visibleCount} {ofLabel} {total} {resultsLabel}
       </p>
-      <ol className="flex items-center gap-[3px]">
+      <ol className="flex flex-wrap items-center justify-center gap-1.5">
         <li>
           <button
             type="button"
