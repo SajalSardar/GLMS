@@ -49,7 +49,7 @@ const buttonPrimary =
 const buttonNeutral =
   'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border border-gray-200 px-4 text-sm font-medium text-gray-600 transition-colors hover:border-primary-500'
 const iconButton =
-  'flex h-11 w-11 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30'
+  'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30'
 
 // Question text is authored as rich HTML — Tailwind's preflight strips
 // default list styling, so bullet/numbered lists need their own markers
@@ -711,7 +711,7 @@ export default function QuestionBuilderPage() {
                   ) : (
                     <div className="flex max-h-32 flex-wrap gap-x-4 gap-y-1.5 overflow-y-auto">
                       {chapters.map((chapter) => (
-                        <label key={chapter.id} className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                        <label key={chapter.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-700">
                           <input
                             type="checkbox"
                             checked={selectedChapterIds.has(chapter.id)}
