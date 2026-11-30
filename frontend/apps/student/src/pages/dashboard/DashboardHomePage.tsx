@@ -77,20 +77,27 @@ function AttendanceTrendStrip({
     return <p className="py-6 text-center text-sm text-primary-600">{noDataLabel}</p>
   }
 
+  // 7 fixed columns are too cramped to read at 320-375px (each cell's date
+  // label + status text needs more room than a 7-way split of a narrow
+  // viewport gives it). Show only the most recent 4 days below `sm`, and
+  // the full 7-day strip from `sm` up.
   return (
-    <div className="grid grid-cols-7 gap-2">
-      {last7.map((day) => (
-        <div key={day.date} className="flex flex-col items-center gap-2 rounded-md bg-primary-50 py-3">
+    <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      {last7.map((day, index) => (
+        <div
+          key={day.date}
+          className={`${index < 3 ? 'hidden sm:flex' : 'flex'} flex-col items-center gap-2 rounded-md bg-primary-50 py-3`}
+        >
           <span className="text-xs text-primary-600">{formatShortDate(day.date)}</span>
           {day.status ? (
             <>
               <span className={`h-3 w-3 rounded-full ${statusDot[day.status]}`} />
-              <span className="text-[11px] text-primary-700">{statusLabel[day.status]}</span>
+              <span className="text-xs text-primary-700">{statusLabel[day.status]}</span>
             </>
           ) : (
             <>
               <span className="h-3 w-3 rounded-full bg-primary-200" />
-              <span className="text-[11px] text-primary-400">{day.holiday_name ?? '—'}</span>
+              <span className="text-xs text-primary-400">{day.holiday_name ?? '—'}</span>
             </>
           )}
         </div>
