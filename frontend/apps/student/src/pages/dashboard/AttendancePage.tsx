@@ -139,16 +139,16 @@ export default function AttendancePage() {
                 type="button"
                 onClick={goToPreviousMonth}
                 aria-label={t['student.attendance.previousMonth']}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
+                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
               >
                 ‹
               </button>
-              <span className="min-w-[10rem] text-center text-sm font-semibold text-gray-800">{monthLabel}</span>
+              <span className="min-w-0 flex-1 truncate text-center text-sm font-semibold text-gray-800">{monthLabel}</span>
               <button
                 type="button"
                 onClick={goToNextMonth}
                 aria-label={t['student.attendance.nextMonth']}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
+                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
               >
                 ›
               </button>

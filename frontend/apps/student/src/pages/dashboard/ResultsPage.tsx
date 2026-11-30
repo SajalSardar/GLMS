@@ -116,7 +116,11 @@ export default function ResultsPage() {
       {selectedTerm && (
         <>
           <div className="mt-4 flex items-center justify-between print:hidden">
-            <button type="button" onClick={() => setSelectedTerm(null)} className="text-sm font-semibold text-primary-700 underline">
+            <button
+              type="button"
+              onClick={() => setSelectedTerm(null)}
+              className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary-700 underline"
+            >
               ← {t['student.results.back']}
             </button>
 
@@ -124,7 +128,7 @@ export default function ResultsPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="cursor-pointer rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-400"
+                className="cursor-pointer rounded-md bg-primary-500 px-4 py-3 text-sm font-semibold text-white hover:bg-primary-400"
               >
                 {t['student.results.print']}
               </button>
@@ -168,7 +172,7 @@ export default function ResultsPage() {
                 </table>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <div className="rounded-md border border-gray-100 p-3">
                   <p className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{t['student.results.gpa']}</p>
                   <p className="mt-1 text-lg font-bold text-gray-900">{marksheet.gpa.toFixed(2)}</p>

@@ -146,8 +146,8 @@ export default function LeaveApplicationPage() {
         <h2 className="text-sm font-semibold text-primary-800">{t['student.leaveApplication.formTitle']}</h2>
 
         <form className="mt-4 flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div className="flex flex-wrap gap-4">
-            <label className="flex flex-1 flex-col gap-1.5 text-sm">
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <label className="flex w-full flex-col gap-1.5 text-sm sm:flex-1">
               <span className="font-medium text-gray-700">{t['student.leaveApplication.fromDate']}</span>
               <DatePickerField
                 value={fromDate}
@@ -157,7 +157,7 @@ export default function LeaveApplicationPage() {
                 clearLabel={t['management.table.clear']}
               />
             </label>
-            <label className="flex flex-1 flex-col gap-1.5 text-sm">
+            <label className="flex w-full flex-col gap-1.5 text-sm sm:flex-1">
               <span className="font-medium text-gray-700">{t['student.leaveApplication.toDate']}</span>
               <DatePickerField
                 value={toDate}
@@ -192,7 +192,7 @@ export default function LeaveApplicationPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="cursor-pointer self-start rounded-md bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#EB1F27] disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer self-start rounded-md bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#EB1F27] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? t['student.leaveApplication.submitting'] : t['student.leaveApplication.submit']}
           </button>

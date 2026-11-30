@@ -171,7 +171,7 @@ export default function ClassRoutinePage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-[#EB1F27]"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-4 py-3 text-sm font-semibold text-white hover:bg-[#EB1F27]"
           >
             <span className="material-symbols-outlined !text-[18px] leading-none">print</span>
             {t['student.classRoutine.print']}
