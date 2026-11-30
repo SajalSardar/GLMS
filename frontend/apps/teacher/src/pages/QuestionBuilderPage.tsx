@@ -161,7 +161,7 @@ function CanvasItemCard({
         style={style}
         {...attributes}
         {...listeners}
-        className={`relative flex items-center justify-center rounded-md bg-gray-100 px-3 py-2 ${isDragging ? 'opacity-50' : ''}`}
+        className={`relative flex min-h-[3.25rem] items-center justify-center rounded-md bg-gray-100 py-2 pl-3 pr-36 ${isDragging ? 'opacity-50' : ''}`}
       >
         <span className="text-center text-sm font-semibold text-gray-700">{item.text}</span>
         <div className="absolute right-3 flex items-center gap-1">
@@ -256,7 +256,7 @@ function CanvasItemCard({
               value={item.options?.[optionIndex] ?? ''}
               onChange={(event) => onOptionChange(optionIndex, event.target.value)}
               placeholder={`${t['teacher.questionBuilder.optionPlaceholder']} ${optionIndex + 1}`}
-              className="rounded border border-gray-200 px-2 py-1 text-sm outline-none focus:border-primary-500"
+              className="h-11 rounded border border-gray-200 px-2 text-sm outline-none focus:border-primary-500"
             />
           ))}
         </div>

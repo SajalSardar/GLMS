@@ -67,6 +67,7 @@ export default function TeacherAppShell() {
       noNotificationsLabel={t['teacher.nav.noNotifications']}
       onLogout={handleLogout}
       logoutLabel={t['teacher.nav.logout']}
+      mainClassName="flex-1"
     />
   )
 }

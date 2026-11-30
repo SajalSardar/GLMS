@@ -177,7 +177,7 @@ export default function MyQuestionPapersPage() {
   }
 
   return (
-    <div className="px-4 py-6 lg:px-6">
+    <div className="px-4 py-6 print:px-0 print:py-0 lg:px-6">
       <style>{`
         @media print {
           @page { size: A4; margin: 12mm; }

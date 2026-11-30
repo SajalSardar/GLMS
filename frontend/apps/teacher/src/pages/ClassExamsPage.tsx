@@ -274,21 +274,21 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
-                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-400 hover:text-gray-700"
+                            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-gray-400 hover:text-gray-700"
                             onClick={() => moveAttached(index, -1)}
                           >
                             <span className="material-symbols-outlined !text-[18px]">arrow_upward</span>
                           </button>
                           <button
                             type="button"
-                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-400 hover:text-gray-700"
+                            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-gray-400 hover:text-gray-700"
                             onClick={() => moveAttached(index, 1)}
                           >
                             <span className="material-symbols-outlined !text-[18px]">arrow_downward</span>
                           </button>
                           <button
                             type="button"
-                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-danger-500 hover:text-danger-600"
+                            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-danger-500 hover:text-danger-600"
                             onClick={() => setAttachedIds((prev) => prev.filter((existing) => existing !== id))}
                           >
                             <span className="material-symbols-outlined !text-[18px]">close</span>
