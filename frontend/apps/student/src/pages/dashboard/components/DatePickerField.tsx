@@ -176,7 +176,7 @@ export default function DatePickerField({
       </button>
 
       {open && (
-        <div className="absolute z-20 mt-1 w-72 overflow-hidden rounded-md border border-gray-200 bg-white p-3 shadow-lg">
+        <div className="absolute z-20 mt-1 w-[min(18rem,calc(100vw-2rem))] max-w-72 overflow-hidden rounded-md border border-gray-200 bg-white p-3 shadow-lg">
           <div className="mb-2 flex items-center gap-1.5">
             <button
               type="button"

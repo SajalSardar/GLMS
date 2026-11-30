@@ -44,7 +44,7 @@ function LanguageSwitcher({
         type="button"
         onClick={() => setLocale('bn')}
         aria-pressed={locale === 'bn'}
-        className={`cursor-pointer px-2.5 py-1 transition-colors ${
+        className={`flex min-h-11 cursor-pointer items-center px-2.5 py-1 transition-colors ${
           locale === 'bn' ? 'bg-primary-500 text-white' : 'text-primary-700 hover:bg-primary-50'
         }`}
       >
@@ -54,7 +54,7 @@ function LanguageSwitcher({
         type="button"
         onClick={() => setLocale('en')}
         aria-pressed={locale === 'en'}
-        className={`cursor-pointer px-2.5 py-1 transition-colors ${
+        className={`flex min-h-11 cursor-pointer items-center px-2.5 py-1 transition-colors ${
           locale === 'en' ? 'bg-primary-500 text-white' : 'text-primary-700 hover:bg-primary-50'
         }`}
       >
@@ -110,7 +110,7 @@ export default function SiteShell() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 transition-colors ${
+                  `flex min-h-11 items-center gap-1.5 transition-colors ${
                     isActive ? 'font-semibold text-[#EB1F27]' : 'hover:text-[#EB1F27]'
                   }`
                 }
@@ -128,14 +128,14 @@ export default function SiteShell() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="cursor-pointer rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 hover:bg-[#EB1F27] hover:text-white"
+                className="flex min-h-11 cursor-pointer items-center rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 hover:bg-[#EB1F27] hover:text-white"
               >
                 {t['student.nav.logout']}
               </button>
             ) : (
               <Link
                 to="/login"
-                className="cursor-pointer rounded-md bg-primary-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-[#EB1F27]"
+                className="flex min-h-11 cursor-pointer items-center rounded-md bg-primary-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-[#EB1F27]"
               >
                 {t['student.nav.signIn']}
               </Link>
@@ -144,7 +144,7 @@ export default function SiteShell() {
 
           <button
             type="button"
-            className="flex h-9 w-9 flex-col items-center justify-center gap-1 md:hidden"
+            className="flex h-11 w-11 flex-col items-center justify-center gap-1 md:hidden"
             aria-label={t['student.nav.ariaLabel']}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
@@ -167,7 +167,7 @@ export default function SiteShell() {
                 end={item.end}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 border-t border-primary-100 px-4 py-3 text-sm font-medium first:border-t-0 ${
+                  `flex min-h-11 items-center gap-1.5 border-t border-primary-100 px-4 py-3 text-sm font-medium first:border-t-0 ${
                     isActive ? 'text-[#EB1F27]' : 'text-primary-800 hover:text-[#EB1F27]'
                   }`
                 }
@@ -187,7 +187,7 @@ export default function SiteShell() {
                     handleLogout()
                     setMenuOpen(false)
                   }}
-                  className="w-full cursor-pointer rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 hover:bg-[#EB1F27] hover:text-white"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 hover:bg-[#EB1F27] hover:text-white"
                 >
                   {t['student.nav.logout']}
                 </button>
@@ -195,7 +195,7 @@ export default function SiteShell() {
                 <Link
                   to="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full cursor-pointer rounded-md bg-primary-500 px-4 py-1.5 text-center text-sm font-medium text-white hover:bg-[#EB1F27]"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-1.5 text-center text-sm font-medium text-white hover:bg-[#EB1F27]"
                 >
                   {t['student.nav.signIn']}
                 </Link>

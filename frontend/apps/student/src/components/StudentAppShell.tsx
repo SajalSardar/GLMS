@@ -24,7 +24,7 @@ function LanguageSwitcher({
         type="button"
         onClick={() => setLocale('bn')}
         aria-pressed={locale === 'bn'}
-        className={`cursor-pointer px-2.5 py-1 transition-colors ${
+        className={`flex min-h-11 cursor-pointer items-center px-2.5 py-1 transition-colors ${
           locale === 'bn' ? 'bg-primary-500 text-white' : 'text-gray-600 hover:bg-primary-50'
         }`}
       >
@@ -34,7 +34,7 @@ function LanguageSwitcher({
         type="button"
         onClick={() => setLocale('en')}
         aria-pressed={locale === 'en'}
-        className={`cursor-pointer px-2.5 py-1 transition-colors ${
+        className={`flex min-h-11 cursor-pointer items-center px-2.5 py-1 transition-colors ${
           locale === 'en' ? 'bg-primary-500 text-white' : 'text-gray-600 hover:bg-primary-50'
         }`}
       >
@@ -96,7 +96,7 @@ export default function StudentAppShell() {
       logoutLabel={t['student.nav.logout']}
       mainClassName="flex-1"
       headerExtra={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {role === 'parent_guardian' && <GuardianChildSwitcher label={t['student.guardian.switchChild']} />}
           <LanguageSwitcher locale={locale} setLocale={setLocale} ariaLabel={t['student.nav.languageSwitcher']} />
         </div>

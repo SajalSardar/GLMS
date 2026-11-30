@@ -105,7 +105,7 @@ export default function SearchableSelect({
                 <li key={option.value}>
                   <button
                     type="button"
-                    className={`block w-full cursor-pointer px-3 py-2 text-left text-sm transition-colors duration-150 hover:bg-primary-50 hover:text-primary-600 ${
+                    className={`flex min-h-11 w-full cursor-pointer items-center px-3 text-left text-sm transition-colors duration-150 hover:bg-primary-50 hover:text-primary-600 ${
                       option.value === value ? 'bg-primary-50 font-medium text-primary-600' : 'text-gray-700'
                     }`}
                     onClick={() => {

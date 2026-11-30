@@ -22,12 +22,12 @@ export default function Pagination({
   pageOfLabel,
 }: PaginationProps) {
   return (
-    <div className="mt-4 flex items-center justify-center gap-3">
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
       <button
         type="button"
         onClick={onPrevious}
         disabled={currentPage <= 1}
-        className="cursor-pointer rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 disabled:cursor-default disabled:opacity-40"
+        className="flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 disabled:cursor-default disabled:opacity-40"
       >
         {previousLabel}
       </button>
@@ -38,7 +38,7 @@ export default function Pagination({
         type="button"
         onClick={onNext}
         disabled={currentPage >= totalPages}
-        className="cursor-pointer rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 disabled:cursor-default disabled:opacity-40"
+        className="flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-primary-200 px-3 py-1.5 text-sm font-medium text-primary-700 disabled:cursor-default disabled:opacity-40"
       >
         {nextLabel}
       </button>
