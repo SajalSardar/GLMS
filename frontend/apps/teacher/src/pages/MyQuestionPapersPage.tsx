@@ -114,7 +114,7 @@ function PrintableQuestionPaper({ paper }: { paper: QuestionPaper }) {
                     dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.question_text ?? '') }}
                   />
                   {item.question_type === 'mcq' && item.options && (
-                    <ol className="mt-1 ml-5 grid grid-cols-2 gap-x-4 list-none">
+                    <ol className="mt-1 ml-5 grid grid-cols-1 gap-x-4 sm:grid-cols-2 list-none">
                       {item.options.map((option, index) => (
                         <li key={index}>
                           {optionLetter(index, english)}) {option}
@@ -177,7 +177,7 @@ export default function MyQuestionPapersPage() {
   }
 
   return (
-    <div>
+    <div className="px-4 py-6 lg:px-6">
       <style>{`
         @media print {
           @page { size: A4; margin: 12mm; }
@@ -185,11 +185,11 @@ export default function MyQuestionPapersPage() {
         }
       `}</style>
 
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="text-xl font-semibold text-gray-900">{t['teacher.myQuestionPapers.title']}</h1>
         <Link
           to="/question-builder"
-          className="inline-flex items-center gap-1.5 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-400"
+          className="inline-flex h-11 items-center gap-1.5 rounded-md bg-primary-500 px-4 text-sm font-semibold text-white hover:bg-primary-400"
         >
           <span className="material-symbols-outlined !text-[18px] leading-none">add</span>
           {t['teacher.myQuestionPapers.createNew']}
@@ -224,13 +224,13 @@ export default function MyQuestionPapersPage() {
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{paper.subject?.name ?? '—'}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{paper.created_at.slice(0, 10)}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => handlePrint(paper)}
                         aria-label={t['teacher.myQuestionPapers.print']}
                         title={t['teacher.myQuestionPapers.print']}
-                        className="cursor-pointer text-gray-500 transition-colors hover:text-primary-500"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:text-primary-500"
                       >
                         <span className="material-symbols-outlined !text-[18px]">print</span>
                       </button>
@@ -239,7 +239,7 @@ export default function MyQuestionPapersPage() {
                           to={`/question-builder/${paper.id}`}
                           aria-label={t['teacher.myQuestionPapers.edit']}
                           title={t['teacher.myQuestionPapers.edit']}
-                          className="text-gray-500 transition-colors hover:text-primary-500"
+                          className="inline-flex h-11 w-11 items-center justify-center text-gray-500 transition-colors hover:text-primary-500"
                         >
                           <span className="material-symbols-outlined !text-[18px]">edit</span>
                         </Link>
@@ -251,7 +251,7 @@ export default function MyQuestionPapersPage() {
                           onClick={() => handleDelete(paper)}
                           aria-label={t['teacher.myQuestionPapers.delete']}
                           title={t['teacher.myQuestionPapers.delete']}
-                          className="cursor-pointer text-danger-500 transition-colors hover:text-danger-600 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-danger-500 transition-colors hover:text-danger-600 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <span className="material-symbols-outlined !text-[18px]">
                             {deletingId === paper.id ? 'hourglass_top' : 'delete'}
@@ -272,7 +272,8 @@ export default function MyQuestionPapersPage() {
           <button
             type="button"
             onClick={() => setPrintingPaper(null)}
-            className="mt-4 cursor-pointer rounded-md border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:border-primary-500 print:hidden"
+            aria-label={t['management.table.close']}
+            className="mt-4 flex h-11 cursor-pointer items-center rounded-md border border-gray-200 px-4 text-sm text-gray-600 hover:border-primary-500 print:hidden"
           >
             ×
           </button>

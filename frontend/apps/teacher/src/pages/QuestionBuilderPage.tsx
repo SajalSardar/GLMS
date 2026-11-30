@@ -49,7 +49,7 @@ const buttonPrimary =
 const buttonNeutral =
   'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border border-gray-200 px-4 text-sm font-medium text-gray-600 transition-colors hover:border-primary-500'
 const iconButton =
-  'flex h-7 w-7 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30'
+  'flex h-11 w-11 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30'
 
 // Question text is authored as rich HTML — Tailwind's preflight strips
 // default list styling, so bullet/numbered lists need their own markers
@@ -99,7 +99,7 @@ function RemoveButton({ onRemove, className }: { onRemove: () => void; className
       type="button"
       onPointerDown={(event) => event.stopPropagation()}
       onClick={onRemove}
-      className={`cursor-pointer text-danger-500 hover:text-danger-600 ${className ?? ''}`}
+      className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-danger-500 hover:text-danger-600 ${className ?? ''}`}
     >
       <span className="material-symbols-outlined !text-[18px]">close</span>
     </button>
@@ -246,7 +246,7 @@ function CanvasItemCard({
 
       {item.questionType === 'mcq' && (
         <div
-          className="grid grid-cols-2 gap-2"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
           onPointerDown={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
         >
@@ -597,7 +597,7 @@ export default function QuestionBuilderPage() {
             onChange={(event) => setTitle(event.target.value)}
           />
 
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <select className={selectClass} value={schoolClassId} onChange={(event) => setSchoolClassId(event.target.value)}>
               <option value="">{t['teacher.questionBuilder.selectClass']}</option>
               {classes.map((schoolClass) => (
@@ -625,7 +625,7 @@ export default function QuestionBuilderPage() {
             ))}
           </select>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="number"
               min={1}
@@ -678,7 +678,7 @@ export default function QuestionBuilderPage() {
             <button
               type="button"
               onClick={() => setFiltersOpen((previous) => !previous)}
-              className="flex w-full cursor-pointer items-center justify-between text-sm font-semibold text-primary-800"
+              className="flex min-h-11 w-full cursor-pointer items-center justify-between text-sm font-semibold text-primary-800"
             >
               {t['teacher.questionBuilder.filtersTitle']}
               <span className="material-symbols-outlined !text-[20px]">{filtersOpen ? 'expand_less' : 'expand_more'}</span>
@@ -764,7 +764,7 @@ export default function QuestionBuilderPage() {
 
                 <div className="flex flex-wrap gap-2">
                   {addingHeading ? (
-                    <div className="flex grow gap-2">
+                    <div className="flex grow flex-col gap-2 sm:flex-row">
                       <input
                         className={selectClass}
                         placeholder={t['teacher.questionBuilder.headingPlaceholder']}
@@ -792,7 +792,7 @@ export default function QuestionBuilderPage() {
                   )}
 
                   {addingText ? (
-                    <div className="flex grow gap-2">
+                    <div className="flex grow flex-col gap-2 sm:flex-row">
                       <input
                         className={selectClass}
                         placeholder={t['teacher.questionBuilder.textPlaceholder']}
