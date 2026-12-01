@@ -29,7 +29,7 @@ export function ToastViewport({ toast }: { toast: ToastState | null }) {
   return (
     <div
       role="status"
-      className={`fixed top-4 right-4 z-[60] flex items-center gap-2 rounded-md border px-4 py-3 text-sm font-medium shadow-lg ${
+      className={`fixed top-4 right-4 left-4 z-[60] flex w-auto max-w-[calc(100vw-2rem)] items-center gap-2 rounded-md border px-4 py-3 text-sm font-medium shadow-lg sm:left-auto sm:w-fit ${
         isSuccess ? 'border-success-100 bg-success-50 text-success-600' : 'border-danger-100 bg-danger-50 text-danger-600'
       }`}
     >

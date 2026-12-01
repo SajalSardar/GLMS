@@ -58,7 +58,7 @@ export default function PrintModal({
             </button>
             <button
               type="button"
-              className="cursor-pointer text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
+              className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
               onClick={onClose}
               aria-label={t['management.table.close']}
             >

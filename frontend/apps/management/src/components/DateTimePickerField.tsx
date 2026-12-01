@@ -38,8 +38,8 @@ export default function DateTimePickerField({
   const { date, time } = splitValue(value)
 
   return (
-    <div className="flex gap-2">
-      <div className="flex-1">
+    <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="w-full sm:flex-1">
         <DatePickerField
           value={date}
           onChange={(nextDate) => onChange(nextDate ? `${nextDate}T${time || '00:00'}` : '')}
@@ -54,7 +54,7 @@ export default function DateTimePickerField({
       </div>
       <input
         type="time"
-        className={`${inputClass} w-32 disabled:cursor-not-allowed disabled:opacity-60`}
+        className={`${inputClass} w-full sm:w-32 disabled:cursor-not-allowed disabled:opacity-60`}
         value={time}
         disabled={!date}
         onChange={(event) => onChange(date ? `${date}T${event.target.value}` : '')}

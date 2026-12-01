@@ -3,7 +3,7 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 
 const toolbarButton =
-  'flex h-8 w-8 cursor-pointer items-center justify-center rounded text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40'
+  'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40'
 const toolbarButtonActive = 'bg-primary-50 text-primary-600'
 
 // Tailwind's preflight strips default list/heading styling, and this
@@ -45,7 +45,7 @@ export default function RichTextEditor({ value, onChange }: { value: string; onC
     <div className="rounded-md border border-gray-200 bg-white focus-within:border-primary-500">
       <style>{editorContentStyle}</style>
       {editor && (
-        <div className="flex items-center gap-1 border-b border-gray-100 px-2 py-1.5">
+        <div className="flex flex-wrap items-center gap-1 border-b border-gray-100 px-2 py-1.5">
           <button
             type="button"
             className={`${toolbarButton} ${editor.isActive('bold') ? toolbarButtonActive : ''}`}

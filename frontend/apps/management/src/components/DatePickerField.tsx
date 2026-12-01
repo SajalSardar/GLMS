@@ -99,6 +99,12 @@ export default function DatePickerField({
   clearLabel = 'Clear',
 }: DatePickerFieldProps) {
   const [open, setOpen] = useState(false)
+  // Which edge the popover panel anchors to — 'left' (default) unless
+  // openPicker() measures that a left-anchored panel would run off the
+  // right edge of the viewport (e.g. this field is the second of two
+  // side-by-side DatePickerFields in a flex row on a narrow screen), in
+  // which case it anchors from the right instead so it stays on-screen.
+  const [panelAlign, setPanelAlign] = useState<'left' | 'right'>('left')
   const containerRef = useRef<HTMLDivElement>(null)
 
   const parsedValue = parseIsoDate(value)
@@ -112,6 +118,20 @@ export default function DatePickerField({
     const current = parseIsoDate(value)
     setViewYear(current?.year ?? today.getFullYear())
     setViewMonth(current?.month ?? today.getMonth())
+
+    // Matches the panel's own max width (see the `max-w-72` className
+    // below) — a left-anchored panel this wide would clip off the right
+    // edge of the viewport if the trigger sits too far right (e.g. the
+    // date_of_birth field next to admission_date in StudentDetailPage's
+    // two-column grid), so anchor from the right instead whenever that
+    // would happen.
+    const maxPanelWidth = 288
+    const triggerRect = containerRef.current?.getBoundingClientRect()
+    const wouldOverflowRight = triggerRect
+      ? triggerRect.left + maxPanelWidth > window.innerWidth - 16
+      : false
+    setPanelAlign(wouldOverflowRight ? 'right' : 'left')
+
     setOpen(true)
   }
 
@@ -171,11 +191,15 @@ export default function DatePickerField({
       </button>
 
       {open && (
-        <div className="absolute z-20 mt-1 w-72 overflow-hidden rounded-md border border-gray-200 bg-white p-3 shadow-lg">
+        <div
+          className={`absolute z-20 mt-1 w-[min(18rem,calc(100vw-2rem))] max-w-72 overflow-hidden rounded-md border border-gray-200 bg-white p-3 shadow-lg ${
+            panelAlign === 'right' ? 'right-0' : 'left-0'
+          }`}
+        >
           <div className="mb-2 flex items-center gap-1.5">
             <button
               type="button"
-              className="cursor-pointer rounded-md p-1 text-gray-500 transition-colors duration-150 hover:bg-gray-50"
+              className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md text-gray-500 transition-colors duration-150 hover:bg-gray-50"
               onClick={goToPrevMonth}
               aria-label="Previous month"
             >
@@ -183,7 +207,7 @@ export default function DatePickerField({
             </button>
 
             <select
-              className="h-8 flex-1 rounded-md border border-gray-200 bg-white px-1.5 text-sm outline-none focus:border-primary-500"
+              className="min-h-11 flex-1 rounded-md border border-gray-200 bg-white px-1.5 text-sm outline-none focus:border-primary-500"
               value={viewMonth}
               onChange={(event) => setViewMonth(Number(event.target.value))}
             >
@@ -195,7 +219,7 @@ export default function DatePickerField({
             </select>
 
             <select
-              className="h-8 w-20 rounded-md border border-gray-200 bg-white px-1.5 text-sm outline-none focus:border-primary-500"
+              className="min-h-11 w-16 rounded-md border border-gray-200 bg-white px-1.5 text-sm outline-none focus:border-primary-500"
               value={viewYear}
               onChange={(event) => setViewYear(Number(event.target.value))}
             >
@@ -208,7 +232,7 @@ export default function DatePickerField({
 
             <button
               type="button"
-              className="cursor-pointer rounded-md p-1 text-gray-500 transition-colors duration-150 hover:bg-gray-50"
+              className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md text-gray-500 transition-colors duration-150 hover:bg-gray-50"
               onClick={goToNextMonth}
               aria-label="Next month"
             >
@@ -240,7 +264,7 @@ export default function DatePickerField({
                     onChange(iso)
                     setOpen(false)
                   }}
-                  className={`h-8 rounded-md text-sm transition-colors duration-150 ${
+                  className={`h-11 rounded-md text-sm transition-colors duration-150 ${
                     selected
                       ? 'bg-primary-500 font-medium text-white'
                       : disabled
@@ -259,7 +283,7 @@ export default function DatePickerField({
           <div className="mt-2 flex items-center justify-between border-t border-gray-100 pt-2">
             <button
               type="button"
-              className="cursor-pointer text-xs font-medium text-gray-500 hover:text-gray-700"
+              className="min-h-11 cursor-pointer text-xs font-medium text-gray-500 hover:text-gray-700"
               onClick={() => {
                 onChange('')
                 setOpen(false)
@@ -271,7 +295,7 @@ export default function DatePickerField({
             <button
               type="button"
               disabled={isDisabled(toIsoDate(today.getFullYear(), today.getMonth(), today.getDate()))}
-              className="cursor-pointer text-xs font-medium text-primary-600 hover:text-primary-500 disabled:cursor-not-allowed disabled:text-gray-300"
+              className="min-h-11 cursor-pointer text-xs font-medium text-primary-600 hover:text-primary-500 disabled:cursor-not-allowed disabled:text-gray-300"
               onClick={() => {
                 const iso = toIsoDate(today.getFullYear(), today.getMonth(), today.getDate())
                 onChange(iso)
