@@ -143,3 +143,105 @@ batch before merging.
 
 Same as the Student Portal — no visual redesign, no backend changes, no
 changes to the shared `AppShell`/`Sidebar`.
+
+## Management Portal sub-project
+
+Unlike Student and Teacher, this app has no `XxxAppShell.tsx` wrapper
+component — the shell (`DashboardLayout`) is defined inline in `App.tsx`,
+and it also passes no `mainClassName` to `@ttla/ui`'s `AppShell`. Checked
+per the carried-forward lesson from the Teacher Portal's Critical bug:
+unlike Teacher, **no page here adds its own `px-4 py-6`-style padding** —
+every page relies entirely on `AppShell`'s own default `p-4 lg:p-6`. This
+is a different but equally valid pattern (one layer of padding, not two),
+so the fix there is "do nothing," not "add `mainClassName="flex-1"`" —
+confirm this holds for every page actually touched, don't assume it
+holds everywhere just because it held for the few checked while planning.
+
+Two files have outsized leverage and must be fixed first, carefully:
+
+- **`components/styles.ts`**: `buttonBase` (`cursor-pointer rounded-md
+  px-4 py-2 text-sm font-medium ...`, the classic ~36px-tall pattern) is
+  the base for `buttonPrimary`/`buttonNeutral`, used directly in 20 files
+  and indirectly by every `GeoCrudTable` consumer. One fix here raises
+  the 44px tap-target floor for the majority of buttons in the entire
+  portal in a single edit. `inputClass` is already `h-11` — no change
+  needed there.
+- **`components/GeoCrudTable.tsx`**: a single shared CRUD-table component
+  (search/filter row, table, pagination, add/edit modal, delete-confirm
+  modal, view-details modal) used by **32 of this portal's 46 pages**.
+  Confirmed issues already visible on inspection: pagination buttons are
+  `h-[31px] w-[31px]` (the exact bug the Student Portal's own dashboard
+  pagination had); the view/edit/delete action icons and both modals'
+  "×" close buttons have zero size classes at all (the single most common
+  defect across the whole program); the filter row and table-overflow
+  wrapper are already correctly mobile-first, no change needed there.
+  Fixing this one component resolves the majority of the portal's page
+  count before any page-specific work starts.
+
+`components/DatePickerField.tsx` here is the ORIGINAL the Student and
+Teacher Portals' copies were duplicated from (confirmed: it imports
+`inputClass` from this app's own `styles.ts` directly, unlike the other
+two apps' copies, which each define a local equivalent constant instead)
+— apply the now-twice-proven fix pattern directly rather than
+re-deriving it from scratch a third time.
+
+### Scope — 46 pages, 13 shared components
+
+**Foundation, Task 1 (highest leverage, fix first and carefully):**
+`components/styles.ts`, `components/GeoCrudTable.tsx`,
+`components/SearchableSelect.tsx`
+
+**Foundation, Task 2:** `components/{DatePickerField,DateTimePickerField,
+FileDropzone,PrintModal,RichTextEditor,Toast}.tsx`
+
+**Foundation, Task 3:** `components/{StudentPrintViews,TeacherPrintViews,
+TeacherTrainingExamTab,TeacherTrainingProgressTab,
+TeacherTrainingVideosTab}.tsx`
+
+**GeoCrudTable-page batches (lighter audit per file — verify Task 1's fix
+covers the table/pagination/modal mechanics, focus each file's own review
+on page-specific extras: custom header content, `renderFields` modal
+layouts, any content before/after the table):**
+
+- **Batch G1 — Geo & schools (5):** `DivisionsPage`, `DistrictsPage`,
+  `UpazilasPage`, `SchoolsPage`, `SchoolDetailPage`
+- **Batch G2 — School structure (6):** `ClassesPage`, `ClassVersionsPage`,
+  `SectionsPage`, `ShiftsPage`, `SubjectsPage`, `AcademicYearsPage`
+- **Batch G3 — Access & people (6):** `UsersPage`, `RolesPage`,
+  `PermissionsPage`, `TeachersPage`, `TeacherDetailPage`,
+  `TeacherTrainingCoursesPage`
+- **Batch G4 — Students & assignments (5):** `StudentsPage`,
+  `StudentDetailPage`, `SubjectTeacherAssignmentsPage`, `HolidaysPage`,
+  `KioskDevicesPage`
+- **Batch G5 — Content (4):** `BooksPage`, `ChaptersPage`,
+  `AllChaptersPage`, `ClassVideosPage`
+- **Batch G6 — Exam config (6):** `ExamsPage`, `ExamQuestionsPage`,
+  `AcademicQuestionsPage`, `AcademicExamTermsPage`,
+  `AcademicGradeConfiguresPage`, `AcademicSubjectMarkConfiguresPage`
+
+**Standalone-page batches (don't use `GeoCrudTable` — full fresh audit,
+same depth as every batch in the Student/Teacher sub-projects):**
+
+- **Batch S1 (7):** `ManagementLogin`, `DashboardPage`, `MyProfilePage`,
+  `RolePermissionsPage`, `PublishResultsPage`, `QuestionPapersPage`,
+  `PromoteStudentsPage`
+- **Batch S2 (7):** `AttendanceReportPage`, `TeacherAttendanceReportPage`,
+  `TeacherLeaveApplicationsPage`, `TeachersOnLeavePage`,
+  `TeacherRoutinePage`, `ManagementClassRoutinePage`,
+  `TeacherTrainingCourseDetailPage`
+
+### Approach
+
+Same as Student and Teacher: foundation fixed first (in the 3-task order
+above — Task 1's leverage means Tasks 2-3 and every page batch build on
+an already-correct button/table baseline), one subagent per remaining
+batch, a task reviewer after each, a whole-portal review (most capable
+model) at the end, then browser-verify a representative page per batch
+before merging. Given this portal's size (46 pages vs. 20-23 for the
+other two), expect proportionally more tasks (12 total here vs. 7 each
+for Student/Teacher) — this is a size difference, not a process change.
+
+### Out of scope
+
+Same as Student and Teacher — no visual redesign, no backend changes, no
+changes to the shared `AppShell`/`Sidebar`.
