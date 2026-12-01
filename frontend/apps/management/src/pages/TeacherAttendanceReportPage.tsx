@@ -82,13 +82,13 @@ function SmartMonthPicker({
           {/* Transparent backdrop — clicking outside the popover closes it without picking a month, same pattern used elsewhere. */}
           <div className="fixed inset-0 z-40" onClick={() => setExpanded(false)} />
 
-          <div className="absolute top-full left-0 z-50 mt-2 w-64 rounded-md border border-gray-100 bg-white p-4 shadow-xl">
+          <div className="absolute top-full left-0 z-50 mt-2 w-[min(16rem,calc(100vw-2rem))] rounded-md border border-gray-100 bg-white p-4 shadow-xl">
             <div className="flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setViewYear((previous) => previous - 1)}
                 aria-label="Previous year"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
+                className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
               >
                 ‹
               </button>
@@ -97,7 +97,7 @@ function SmartMonthPicker({
                 type="button"
                 onClick={() => setViewYear((previous) => previous + 1)}
                 aria-label="Next year"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
+                className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-primary-300 hover:text-primary-700"
               >
                 ›
               </button>
@@ -113,7 +113,7 @@ function SmartMonthPicker({
                     key={name}
                     type="button"
                     onClick={() => pick(monthNumber)}
-                    className={`cursor-pointer rounded-md border px-2 py-2 text-xs font-medium transition-colors ${
+                    className={`flex min-h-11 cursor-pointer items-center justify-center rounded-md border px-2 py-2 text-xs font-medium transition-colors ${
                       isSelected ? 'border-primary-500 bg-primary-500 text-white' : 'border-gray-100 text-gray-700 hover:border-primary-300 hover:bg-primary-50'
                     }`}
                   >
@@ -307,7 +307,7 @@ export default function TeacherAttendanceReportPage() {
       <h1 className="text-2xl font-bold text-gray-900 print:hidden">{t['management.teacherAttendance.title']}</h1>
 
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-white p-4 shadow-sm print:hidden">
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.attendance.selectSchool']}</span>
           <SearchableSelect
             className={`${inputClass} min-w-[14rem]`}
@@ -320,7 +320,7 @@ export default function TeacherAttendanceReportPage() {
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.attendance.month']}</span>
           <SmartMonthPicker
             year={year}
@@ -335,7 +335,7 @@ export default function TeacherAttendanceReportPage() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="flex cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300"
+          className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300"
         >
           <span className="material-symbols-outlined !text-[18px] leading-none">print</span>
           {t['management.teacherAttendance.print']}

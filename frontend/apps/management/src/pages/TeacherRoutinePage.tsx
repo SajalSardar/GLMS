@@ -218,7 +218,7 @@ export default function TeacherRoutinePage() {
       <h1 className="text-2xl font-bold text-gray-900 print:hidden">{t['management.teacherRoutine.title']}</h1>
 
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-white p-4 shadow-sm print:hidden">
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.fields.school']}</span>
           <SearchableSelect
             className={`${inputClass} min-w-[14rem]`}
@@ -231,7 +231,7 @@ export default function TeacherRoutinePage() {
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.fields.teacher']}</span>
           <SearchableSelect
             className={`${inputClass} min-w-[14rem]`}
@@ -245,7 +245,7 @@ export default function TeacherRoutinePage() {
         </label>
 
         {shiftOptions.size > 0 && (
-          <label className="flex flex-col gap-1.5 text-sm">
+          <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
             <span className="font-medium text-gray-700">{t['management.fields.shift']}</span>
             <select
               className={`${inputClass} min-w-[14rem]`}
@@ -265,7 +265,7 @@ export default function TeacherRoutinePage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-400"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-400"
           >
             <span className="material-symbols-outlined !text-[18px] leading-none">print</span>
             {t['teacher.classRoutine.print']}

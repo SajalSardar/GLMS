@@ -73,7 +73,7 @@ function ReviewModal({
           <h3 className="text-base font-semibold text-gray-800">{t['management.teacherLeaveApplications.reviewTitle']}</h3>
           <button
             type="button"
-            className="cursor-pointer text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
             onClick={onClose}
             aria-label={t['management.table.cancel']}
           >
@@ -94,7 +94,7 @@ function ReviewModal({
             <button
               type="button"
               onClick={() => setDecision('approved')}
-              className={`flex-1 cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-11 flex-1 cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
                 decision === 'approved'
                   ? 'border-success-500 bg-success-50 text-success-600'
                   : 'border-gray-200 text-gray-600 hover:border-success-300'
@@ -105,7 +105,7 @@ function ReviewModal({
             <button
               type="button"
               onClick={() => setDecision('rejected')}
-              className={`flex-1 cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-11 flex-1 cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
                 decision === 'rejected'
                   ? 'border-danger-500 bg-danger-50 text-danger-600'
                   : 'border-gray-200 text-gray-600 hover:border-danger-300'
@@ -181,7 +181,7 @@ export default function TeacherLeaveApplicationsPage() {
 
       <div className="flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
         <select
-          className="h-11 min-w-[12rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+          className="h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500 sm:w-48"
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as TeacherLeaveApplicationStatus | '')}
         >
@@ -231,7 +231,7 @@ export default function TeacherLeaveApplicationsPage() {
                     {application.can_review && (
                       <button
                         type="button"
-                        className="cursor-pointer leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
+                        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
                         onClick={() => setReviewing(application)}
                         aria-label={t['management.teacherLeaveApplications.reviewTitle']}
                       >

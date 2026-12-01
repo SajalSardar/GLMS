@@ -273,7 +273,7 @@ export default function ManagementClassRoutinePage() {
       <h1 className="text-2xl font-bold text-gray-900 print:hidden">{t['management.classRoutine.title']}</h1>
 
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-white p-4 shadow-sm print:hidden">
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.fields.school']}</span>
           <SearchableSelect
             className={`${inputClass} min-w-[13rem]`}
@@ -286,7 +286,7 @@ export default function ManagementClassRoutinePage() {
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.fields.class']}</span>
           <select
             className={`${inputClass} min-w-[10rem]`}
@@ -302,7 +302,7 @@ export default function ManagementClassRoutinePage() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.fields.classVersion']}</span>
           <select
             className={`${inputClass} min-w-[10rem]`}
@@ -319,7 +319,7 @@ export default function ManagementClassRoutinePage() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.fields.shift']}</span>
           <select
             className={`${inputClass} min-w-[10rem]`}
@@ -336,7 +336,7 @@ export default function ManagementClassRoutinePage() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.fields.section']}</span>
           <select
             className={`${inputClass} min-w-[10rem]`}
@@ -357,7 +357,7 @@ export default function ManagementClassRoutinePage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-400"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-400"
           >
             <span className="material-symbols-outlined !text-[18px] leading-none">print</span>
             {t['student.classRoutine.print']}
