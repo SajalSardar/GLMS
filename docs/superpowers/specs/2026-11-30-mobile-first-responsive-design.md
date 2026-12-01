@@ -1,5 +1,7 @@
 # Mobile-first responsive design — program overview + portal sub-projects
 
+**PROGRAM STATUS: COMPLETE.** All 3 portal sub-projects (Student, Teacher, Management) are done and merged. See each section below for details and lessons carried forward. One cross-portal follow-up remains open outside this program's own scope — see the Management Portal section's final note.
+
 ## Why
 
 The platform will also ship as a mobile app. All three frontend portals
@@ -145,6 +147,14 @@ Same as the Student Portal — no visual redesign, no backend changes, no
 changes to the shared `AppShell`/`Sidebar`.
 
 ## Management Portal sub-project
+
+**Status: complete.** Implemented via `docs/superpowers/plans/2026-12-01-management-portal-mobile-first.md`, all 12 tasks done (1 needed a fix round). Hit a pre-flight blocker before Task 1 even started — the app's build was already broken on master (an unrelated recharts Tooltip-formatter type error) — fixed separately first. The leverage bet on `styles.ts`/`GeoCrudTable.tsx` paid off exactly as planned: fixing those two files first resolved the majority of the portal's tap-target/pagination/modal issues before any of the 32 pages that consume them needed their own fixes.
+
+The final whole-branch review found 1 Critical bug — 4 pages had their own page-level padding wrapper stacked on top of `AppShell`'s default, double-padding them (the opposite direction of the Teacher Portal's own Critical padding bug, same effect: reduced real mobile width, and on 2 of the 4 pages, zero slack left on a hard `min-width` floor — a live overflow risk, not just lost width) — and 1 cross-cutting Important finding that slipped past all 11 per-task reviews: **22-24 checkbox/radio label rows across ~17 files were left under the 44px tap-target floor**, even though the already-merged Teacher Portal correctly fixed the identical pattern everywhere it appears there. Every per-task reviewer in this sub-project independently read Global Constraint #3's "buttons, links, form controls" wording and judged a bare checkbox out of scope — nobody cross-checked against the other two already-merged portals. Also fixed: a `QuestionPapersPage.tsx` overflow-guard gap (rendering sanitized teacher-authored rich text with no `min-w-0`/`break-words`) and 5 minor polish items (sub-12px text on an on-screen print-preview form, an unwrapped header row, a dense-grid height floor, 2 missing `flex-wrap` safety nets).
+
+**Open follow-up, outside this program's reach:** the Teacher Portal's already-merged `frontend/apps/teacher/src/pages/MyQuestionPapersPage.tsx` has the identical missing-`min-w-0`/`break-words` bug as this sub-project's `QuestionPapersPage.tsx` fix (the two files are a deliberately duplicated pair, per their own code comments) — needs the same 2-line fix applied directly to master in a small separate commit.
+
+**Lesson for any future mobile-first program:** state explicitly, as its own checklist item, that a native `<input type="checkbox">`/`<input type="radio">` and its label row count as a "form control" under the tap-target rule — this was the one ambiguity that fooled every single reviewer in this sub-project, despite the other two portals already getting it right.
 
 Unlike Student and Teacher, this app has no `XxxAppShell.tsx` wrapper
 component — the shell (`DashboardLayout`) is defined inline in `App.tsx`,
