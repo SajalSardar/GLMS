@@ -52,7 +52,7 @@ export default function ChaptersPage() {
           <span className="material-symbols-outlined !text-[18px] leading-none">arrow_back</span>
           {t['management.chapters.backToBooks']}
         </button>
-        <p className="min-w-0 text-sm text-gray-500">
+        <p className="min-w-0 break-words text-sm text-gray-500">
           {t['management.chapters.forBook']}: <span className="font-medium text-gray-800">{book?.name ?? '—'}</span>
         </p>
       </div>
