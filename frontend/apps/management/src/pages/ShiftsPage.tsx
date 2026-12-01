@@ -230,8 +230,13 @@ export default function ShiftsPage() {
               />
             </GeoField>
 
-            <div className="flex gap-3">
-              <GeoField label={t['management.fields.startTime']} required error={fieldErrors.start_time}>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <GeoField
+                label={t['management.fields.startTime']}
+                required
+                error={fieldErrors.start_time}
+                className="sm:flex-1"
+              >
                 <input
                   type="time"
                   className={inputClass}
@@ -240,7 +245,12 @@ export default function ShiftsPage() {
                 />
               </GeoField>
 
-              <GeoField label={t['management.fields.endTime']} required error={fieldErrors.end_time}>
+              <GeoField
+                label={t['management.fields.endTime']}
+                required
+                error={fieldErrors.end_time}
+                className="sm:flex-1"
+              >
                 <input
                   type="time"
                   className={inputClass}
