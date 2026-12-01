@@ -275,7 +275,11 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
             {t['management.exams.manageQuestions']}
             {exam ? ` — ${exam.name}` : ''}
           </h3>
-          <button type="button" className="cursor-pointer text-xl leading-none text-gray-400 hover:text-gray-600" onClick={onClose}>
+          <button
+            type="button"
+            className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 hover:text-gray-600"
+            onClick={onClose}
+          >
             ×
           </button>
         </div>
@@ -293,17 +297,25 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                     const question = attachedById.get(id)
                     return (
                       <li key={id} className="flex items-center justify-between gap-3 rounded-md border border-gray-200 px-3 py-2 text-sm">
-                        <span className="flex-1">{question?.question_text ?? `#${id}`}</span>
-                        <div className="flex items-center gap-1">
-                          <button type="button" className="text-gray-400 hover:text-gray-700" onClick={() => moveAttached(index, -1)}>
+                        <span className="min-w-0 flex-1 break-words">{question?.question_text ?? `#${id}`}</span>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-gray-700"
+                            onClick={() => moveAttached(index, -1)}
+                          >
                             <span className="material-symbols-outlined !text-[18px]">arrow_upward</span>
                           </button>
-                          <button type="button" className="text-gray-400 hover:text-gray-700" onClick={() => moveAttached(index, 1)}>
+                          <button
+                            type="button"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-gray-700"
+                            onClick={() => moveAttached(index, 1)}
+                          >
                             <span className="material-symbols-outlined !text-[18px]">arrow_downward</span>
                           </button>
                           <button
                             type="button"
-                            className="text-danger-500 hover:text-danger-600"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-danger-500 hover:text-danger-600"
                             onClick={() => setAttachedIds((prev) => prev.filter((existing) => existing !== id))}
                           >
                             <span className="material-symbols-outlined !text-[18px]">close</span>
@@ -757,7 +769,7 @@ export default function ExamsPage() {
         rowActions={(row) => (
           <button
             type="button"
-            className="cursor-pointer leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
             onClick={() => setManageExamId(row.id)}
             aria-label={t['management.exams.manageQuestions']}
             title={t['management.exams.manageQuestions']}

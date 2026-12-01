@@ -250,7 +250,7 @@ function OptionsEditor({
               }
             />
             <input
-              className={inputClass}
+              className={`${inputClass} min-w-0 flex-1`}
               placeholder={`${t['management.examQuestions.optionPlaceholder']} ${index}`}
               value={values[`option_${index}_text`] ?? ''}
               onChange={(event) => onChange(`option_${index}_text`, event.target.value)}
