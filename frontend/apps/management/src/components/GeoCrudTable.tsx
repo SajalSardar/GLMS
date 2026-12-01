@@ -118,7 +118,7 @@ export interface GeoCrudTableProps<T extends { id: number }> {
 const REQUIRED_MESSAGE = 'This field is required.'
 
 const pageButtonBase =
-  'flex h-[31px] w-[31px] cursor-pointer items-center justify-center rounded-md border border-gray-100 text-sm transition-colors duration-150'
+  'flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-gray-100 text-sm transition-colors duration-150'
 const pageButtonInactive = 'text-gray-600 hover:border-primary-500 hover:bg-primary-500 hover:text-white'
 const pageButtonActive = 'border-primary-500 bg-primary-500 text-white'
 
@@ -528,7 +528,7 @@ export default function GeoCrudTable<T extends { id: number }>({
                         {(onView || renderDetails) && (
                           <button
                             type="button"
-                            className="cursor-pointer leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
+                            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
                             onClick={() => (onView ? onView(row) : setViewingRow(row))}
                             aria-label={t['management.table.view']}
                           >
@@ -538,7 +538,7 @@ export default function GeoCrudTable<T extends { id: number }>({
                         {canUpdate && (
                           <button
                             type="button"
-                            className="cursor-pointer leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
+                            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
                             onClick={() => (onEdit ? onEdit(row) : openEditForm(row))}
                             aria-label={t['management.table.edit']}
                           >
@@ -548,7 +548,7 @@ export default function GeoCrudTable<T extends { id: number }>({
                         {canDelete && (
                           <button
                             type="button"
-                            className="cursor-pointer leading-none text-danger-500 transition-colors duration-150 hover:text-danger-600"
+                            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-danger-500 transition-colors duration-150 hover:text-danger-600"
                             onClick={() => openDeleteConfirm(row.id)}
                             aria-label={t['management.table.delete']}
                           >
@@ -570,7 +570,7 @@ export default function GeoCrudTable<T extends { id: number }>({
           {t['management.table.showing']} {rows.length} {t['management.table.of']} {total}{' '}
           {t['management.table.results']}
         </p>
-        <ol className="flex items-center gap-[3px]">
+        <ol className="flex flex-wrap items-center justify-center gap-1.5">
           <li>
             <button
               type="button"
@@ -629,7 +629,7 @@ export default function GeoCrudTable<T extends { id: number }>({
               </h3>
               <button
                 type="button"
-                className="cursor-pointer text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
+                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
                 onClick={closeForm}
                 aria-label={t['management.table.cancel']}
               >
@@ -648,7 +648,7 @@ export default function GeoCrudTable<T extends { id: number }>({
               {formError && <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{formError}</p>}
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-gray-100 px-5 py-4">
+            <div className="flex flex-wrap justify-end gap-3 border-t border-gray-100 px-5 py-4">
               <button type="button" className={buttonNeutral} onClick={closeForm} disabled={submitting}>
                 {t['management.table.cancel']}
               </button>
@@ -681,13 +681,13 @@ export default function GeoCrudTable<T extends { id: number }>({
               )}
             </div>
 
-            <div className="flex justify-center gap-3 border-t border-gray-100 px-5 py-4">
+            <div className="flex flex-wrap justify-center gap-3 border-t border-gray-100 px-5 py-4">
               <button type="button" className={buttonNeutral} onClick={closeDeleteConfirm} disabled={deleting}>
                 {t['management.table.confirmNo']}
               </button>
               <button
                 type="button"
-                className="cursor-pointer rounded-md bg-danger-500 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-danger-400 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-danger-500 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-danger-400 disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={handleDelete}
                 disabled={deleting}
               >
@@ -714,7 +714,7 @@ export default function GeoCrudTable<T extends { id: number }>({
               <h3 className="text-base font-semibold text-gray-800">{t['management.table.view']}</h3>
               <button
                 type="button"
-                className="cursor-pointer text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
+                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-xl leading-none text-gray-400 transition-colors duration-150 hover:text-gray-600"
                 onClick={() => setViewingRow(null)}
                 aria-label={t['management.table.close']}
               >

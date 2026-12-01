@@ -76,7 +76,7 @@ export default function SearchableSelect({
             <input
               ref={inputRef}
               type="text"
-              className="h-9 w-full rounded-md border border-gray-200 px-2.5 text-sm outline-none transition-colors duration-150 focus:border-primary-500"
+              className="h-11 w-full rounded-md border border-gray-200 px-2.5 text-sm outline-none transition-colors duration-150 focus:border-primary-500"
               placeholder={searchPlaceholder}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -93,7 +93,7 @@ export default function SearchableSelect({
                 <li key={option.value}>
                   <button
                     type="button"
-                    className={`block w-full cursor-pointer px-3 py-2 text-left text-sm transition-colors duration-150 hover:bg-primary-50 hover:text-primary-600 ${
+                    className={`flex min-h-11 w-full cursor-pointer items-center px-3 text-left text-sm transition-colors duration-150 hover:bg-primary-50 hover:text-primary-600 ${
                       option.value === value ? 'bg-primary-50 font-medium text-primary-600' : 'text-gray-700'
                     }`}
                     onClick={() => {
