@@ -11,6 +11,7 @@ import {
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
 import { getCommonStrings } from '@ttla/i18n'
+import { inputClass } from './styles'
 
 const t = getCommonStrings('en')
 
@@ -143,27 +144,49 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
       {error && <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
 
       <form onSubmit={handleSaveConfig} className="space-y-3 rounded-md bg-white p-4 shadow-sm">
-        <label className="block text-sm">
+        <label className="flex flex-col gap-1.5 text-sm">
           {t['management.teacherTraining.passMark']}
-          <input type="number" min={0} max={100} value={passMark} onChange={(event) => setPassMark(event.target.value)} />
+          <input
+            type="number"
+            min={0}
+            max={100}
+            className={inputClass}
+            value={passMark}
+            onChange={(event) => setPassMark(event.target.value)}
+          />
         </label>
-        <label className="block text-sm">
+        <label className="flex flex-col gap-1.5 text-sm">
           {t['management.teacherTraining.timeLimit']}
-          <input type="number" min={1} value={timeLimit} onChange={(event) => setTimeLimit(event.target.value)} />
+          <input
+            type="number"
+            min={1}
+            className={inputClass}
+            value={timeLimit}
+            onChange={(event) => setTimeLimit(event.target.value)}
+          />
         </label>
-        <label className="block text-sm">
+        <label className="flex flex-col gap-1.5 text-sm">
           {t['management.teacherTraining.maxAttempts']}
-          <input type="number" min={1} value={maxAttempts} onChange={(event) => setMaxAttempts(event.target.value)} />
+          <input
+            type="number"
+            min={1}
+            className={inputClass}
+            value={maxAttempts}
+            onChange={(event) => setMaxAttempts(event.target.value)}
+          />
         </label>
-        <div className="flex gap-2">
-          <button type="submit" className="rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white"
+          >
             {t['management.table.save']}
           </button>
           {exam && exam.status === 'draft' && (
             <button
               type="button"
               onClick={handlePublish}
-              className="rounded-md bg-secondary-500 px-4 py-2 text-sm font-semibold text-white"
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-secondary-500 px-4 py-2 text-sm font-semibold text-white"
             >
               {t['management.teacherTraining.publishExam']}
             </button>
@@ -175,9 +198,13 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
         <h3 className="mb-2 font-semibold text-primary-800">{t['management.teacherTraining.questions']}</h3>
         <ul className="space-y-2">
           {(exam?.questions ?? []).map((question: TeacherTrainingExamQuestion) => (
-            <li key={question.id} className="flex items-center justify-between text-sm">
-              <span>{question.question_text}</span>
-              <button type="button" onClick={() => handleDeleteQuestion(question.id)} className="text-danger-600">
+            <li key={question.id} className="flex items-center justify-between gap-2 text-sm">
+              <span className="min-w-0 flex-1 break-words">{question.question_text}</span>
+              <button
+                type="button"
+                onClick={() => handleDeleteQuestion(question.id)}
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-danger-600"
+              >
                 {t['management.table.delete']}
               </button>
             </li>
@@ -186,14 +213,16 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
 
         <form onSubmit={handleAddQuestion} className="mt-4 space-y-2">
           <input
+            className={`${inputClass} w-full`}
             value={questionText}
             onChange={(event) => setQuestionText(event.target.value)}
             placeholder={t['management.teacherTraining.questionText']}
             required
           />
           {options.map((option, index) => (
-            <div key={index} className="flex items-center gap-2">
+            <div key={index} className="flex flex-wrap items-center gap-2">
               <input
+                className={`${inputClass} min-w-0 flex-1`}
                 value={option.option_text}
                 onChange={(event) => updateOption(index, 'option_text', event.target.value)}
                 placeholder={`Option ${index + 1}`}
@@ -207,7 +236,11 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
                 {t['management.teacherTraining.correct']}
               </label>
               {options.length > 2 && (
-                <button type="button" onClick={() => removeOption(index)} className="text-xs text-danger-600">
+                <button
+                  type="button"
+                  onClick={() => removeOption(index)}
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-xs text-danger-600"
+                >
                   {t['management.table.delete']}
                 </button>
               )}
@@ -216,7 +249,7 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
           <button
             type="button"
             onClick={() => setOptions((previous) => [...previous, { option_text: '', is_correct: false }])}
-            className="text-sm text-primary-700 underline"
+            className="inline-flex min-h-11 items-center text-sm text-primary-700 underline"
           >
             {t['management.teacherTraining.addOption']}
           </button>
@@ -224,7 +257,7 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
           <button
             type="submit"
             disabled={filledOptionCount < 2}
-            className="block rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="flex min-h-11 w-full items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {t['management.teacherTraining.addQuestion']}
           </button>

@@ -10,6 +10,7 @@ import {
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
 import { getCommonStrings } from '@ttla/i18n'
+import { inputClass } from './styles'
 
 const t = getCommonStrings('en')
 
@@ -120,6 +121,7 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
           </label>
         </div>
         <input
+          className={`${inputClass} w-full`}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder={t['management.teacherTraining.videoTitle']}
@@ -127,6 +129,7 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
         />
         {sourceType === 'youtube' ? (
           <input
+            className={`${inputClass} w-full`}
             value={youtubeVideoId}
             onChange={(event) => setYoutubeVideoId(event.target.value)}
             placeholder="YouTube video ID"
@@ -138,21 +141,27 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
             accept="video/mp4,video/quicktime,video/webm"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             required
+            className="h-11 w-full text-sm"
           />
         )}
         {/* Required for both source types: without a duration the backend can
             never mark the video completed, so the exam never unlocks. */}
-        <label className="block text-sm text-primary-700">
+        <label className="flex flex-col gap-1.5 text-sm text-primary-700">
           {t['management.teacherTraining.durationMinutes']}
           <input
             type="number"
             min={1}
+            className={inputClass}
             value={durationMinutes}
             onChange={(event) => setDurationMinutes(event.target.value)}
             required
           />
         </label>
-        <button type="submit" disabled={submitting} className="rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white"
+        >
           {t['management.teacherTraining.addVideo']}
         </button>
       </form>
@@ -160,17 +169,25 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
       <ul className="space-y-4">
         {videos.map((video) => (
           <li key={video.id} className="rounded-md bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-primary-800">{video.title}</span>
-              <button type="button" onClick={() => handleDeleteVideo(video.id)} className="text-sm text-danger-600">
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 flex-1 break-words font-semibold text-primary-800">{video.title}</span>
+              <button
+                type="button"
+                onClick={() => handleDeleteVideo(video.id)}
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-sm text-danger-600"
+              >
                 {t['management.table.delete']}
               </button>
             </div>
             <ul className="mt-2 space-y-1">
               {(video.materials ?? []).map((material) => (
-                <li key={material.id} className="flex items-center justify-between text-sm text-primary-600">
-                  <span>{material.title ?? material.original_filename}</span>
-                  <button type="button" onClick={() => handleDeleteMaterial(material.id)} className="text-danger-600">
+                <li key={material.id} className="flex items-center justify-between gap-2 text-sm text-primary-600">
+                  <span className="min-w-0 flex-1 break-words">{material.title ?? material.original_filename}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteMaterial(material.id)}
+                    className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-danger-600"
+                  >
                     {t['management.table.delete']}
                   </button>
                 </li>
@@ -179,7 +196,7 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
             <input
               type="file"
               accept="application/pdf"
-              className="mt-2 text-sm"
+              className="mt-2 h-11 w-full text-sm"
               onChange={(event) => {
                 const selected = event.target.files?.[0]
                 if (selected) handleUploadMaterial(video.id, selected)
