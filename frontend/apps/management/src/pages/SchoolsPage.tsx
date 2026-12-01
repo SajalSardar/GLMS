@@ -109,13 +109,13 @@ function SchoolFormFields({
       <GeoField label={t['management.fields.logo']}>
         <div className="flex items-center gap-3">
           {displayUrl ? (
-            <img src={displayUrl} alt="" className="h-12 w-12 rounded-full object-cover" />
+            <img src={displayUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
           ) : (
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-400">
               <span className="material-symbols-outlined !text-xl">school</span>
             </span>
           )}
-          <label htmlFor={fileInputId} className={`${buttonNeutral} text-xs`}>
+          <label htmlFor={fileInputId} className={`${buttonNeutral} shrink-0 text-xs`}>
             {t['management.fields.chooseFile']}
           </label>
           <input
@@ -125,7 +125,7 @@ function SchoolFormFields({
             className="sr-only"
             onChange={handleFileChange}
           />
-          <span className="truncate text-xs text-gray-500">
+          <span className="min-w-0 flex-1 truncate text-xs text-gray-500">
             {logoFile ? logoFile.name : t['management.fields.noFileChosen']}
           </span>
         </div>
