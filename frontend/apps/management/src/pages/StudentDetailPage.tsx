@@ -178,7 +178,7 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 border-b-2 px-1 pb-2.5 text-sm font-medium transition-colors duration-150 ${
+      className={`inline-flex min-h-11 items-center gap-1.5 border-b-2 px-1 pb-2.5 text-sm font-medium transition-colors duration-150 ${
         active ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'
       }`}
     >
@@ -602,7 +602,7 @@ function GuardianDraftsEditor({
             </span>
             <button
               type="button"
-              className="cursor-pointer leading-none text-gray-400 transition-colors duration-150 hover:text-danger-500"
+              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-400 transition-colors duration-150 hover:text-danger-500"
               onClick={() => removeDraft(draft.id)}
               aria-label={t['management.studentDetail.detach']}
             >
@@ -707,7 +707,7 @@ function GuardianRow({
       {onRequestDetach && (
         <button
           type="button"
-          className="cursor-pointer leading-none text-gray-400 transition-colors duration-150 hover:text-danger-500"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-400 transition-colors duration-150 hover:text-danger-500"
           onClick={() => onRequestDetach(guardian.id)}
           aria-label={t['management.studentDetail.detach']}
         >
@@ -752,7 +752,7 @@ function EditableGuardianCard({
         </span>
         <button
           type="button"
-          className="cursor-pointer leading-none text-gray-400 transition-colors duration-150 hover:text-danger-500"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-400 transition-colors duration-150 hover:text-danger-500"
           onClick={onRequestDetach}
           aria-label={t['management.studentDetail.detach']}
         >
@@ -965,7 +965,7 @@ function GuardiansList({
           detachingId === guardian.id ? (
             <div
               key={guardian.id}
-              className="flex items-center justify-between gap-3 rounded-md border border-danger-100 bg-danger-50 px-4 py-3 sm:col-span-2"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger-100 bg-danger-50 px-4 py-3 sm:col-span-2"
             >
               <span className="text-sm text-danger-600">{t['management.studentDetail.confirmDetach']}</span>
               <div className="flex gap-2">
@@ -974,7 +974,7 @@ function GuardiansList({
                 </button>
                 <button
                   type="button"
-                  className="cursor-pointer rounded-md bg-danger-500 px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-danger-400"
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-danger-500 px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-danger-400"
                   onClick={() => handleDetach(guardian.id)}
                   disabled={submitting}
                 >
