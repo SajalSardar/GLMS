@@ -23,13 +23,24 @@ class TeacherTrainingExamAttemptController extends Controller
         abort_if(! $teacher instanceof TeacherUser, 403);
         abort_if(! $teacher_training_exam->isTakeableBy($teacher), 403);
 
-        $attemptNumber = $teacher_training_exam->attempts()->where('teacher_user_id', $teacher->id)->count() + 1;
-
         // One transaction so a failure part-way through the snapshot loop
         // cannot leave an attempt row behind with only some of the exam's
         // questions attached — which would be graded against an incomplete
         // question set and still consume one of the teacher's attempts.
-        [$attempt, $questions] = DB::transaction(function () use ($teacher, $teacher_training_exam, $attemptNumber) {
+        //
+        // attemptNumber is computed inside the transaction under
+        // lockForUpdate() rather than beforehand: two concurrent start()
+        // calls for the same teacher+exam (double-click, double tab) would
+        // otherwise both read the same count and collide on
+        // tt_exam_attempt_unique. The locking SELECT takes a gap lock on
+        // this teacher+exam's slice of the unique index, serializing the
+        // second call behind the first's commit.
+        [$attempt, $questions] = DB::transaction(function () use ($teacher, $teacher_training_exam) {
+            $attemptNumber = $teacher_training_exam->attempts()
+                ->where('teacher_user_id', $teacher->id)
+                ->lockForUpdate()
+                ->count() + 1;
+
             $attempt = TeacherTrainingExamAttempt::create([
                 'teacher_training_exam_id' => $teacher_training_exam->id,
                 'teacher_user_id' => $teacher->id,
