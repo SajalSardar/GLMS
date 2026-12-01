@@ -7,6 +7,7 @@ use App\Models\TeacherTrainingCertificate;
 use App\Models\TeacherTrainingCourse;
 use App\Models\TeacherTrainingCourseLevel;
 use App\Models\TeacherTrainingExam;
+use App\Models\TeacherTrainingExamAttempt;
 use App\Models\TeacherTrainingExamOption;
 use App\Models\TeacherTrainingExamQuestion;
 use App\Models\TeacherUser;
@@ -53,6 +54,29 @@ class TeacherTrainingExamAttemptControllerTest extends TestCase
 
         $this->assertDatabaseHas('teacher_training_exam_attempts', [
             'teacher_training_exam_id' => $exam->id, 'teacher_user_id' => $teacher->id, 'attempt_number' => 1,
+        ]);
+    }
+
+    public function test_start_never_reissues_a_soft_deleted_attempts_number(): void
+    {
+        $level = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $level->id, 'title' => 'Course']);
+        $exam = TeacherTrainingExam::create(['teacher_training_course_id' => $course->id, 'status' => 'published']);
+        TeacherTrainingExamQuestion::create(['teacher_training_exam_id' => $exam->id, 'question_text' => 'Q', 'marks' => 1]);
+        $teacher = $this->makeTeacher();
+
+        $firstAttemptId = $this->actingAs($teacher, 'sanctum')
+            ->postJson("/api/v1/teacher-training-exams/{$exam->id}/attempts")
+            ->json('data.id');
+
+        TeacherTrainingExamAttempt::find($firstAttemptId)->delete();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->postJson("/api/v1/teacher-training-exams/{$exam->id}/attempts")
+            ->assertCreated();
+
+        $this->assertDatabaseHas('teacher_training_exam_attempts', [
+            'teacher_training_exam_id' => $exam->id, 'teacher_user_id' => $teacher->id, 'attempt_number' => 2,
         ]);
     }
 

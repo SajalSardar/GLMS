@@ -31,15 +31,24 @@ class TeacherTrainingExamAttemptController extends Controller
         // attemptNumber is computed inside the transaction under
         // lockForUpdate() rather than beforehand: two concurrent start()
         // calls for the same teacher+exam (double-click, double tab) would
-        // otherwise both read the same count and collide on
+        // otherwise both read the same number and collide on
         // tt_exam_attempt_unique. The locking SELECT takes a gap lock on
         // this teacher+exam's slice of the unique index, serializing the
         // second call behind the first's commit.
+        //
+        // withTrashed()->max() rather than count(): a soft-deleted attempt
+        // still occupies its attempt_number in that same unique index, so
+        // basing the next number on a count of only the active rows can
+        // hand out a number that collides with a trashed one. Taking the
+        // max across all rows ever created, trashed included, permanently
+        // retires a soft-deleted attempt's number instead of reissuing it.
         [$attempt, $questions] = DB::transaction(function () use ($teacher, $teacher_training_exam) {
-            $attemptNumber = $teacher_training_exam->attempts()
+            $highestAttemptNumber = $teacher_training_exam->attempts()
+                ->withTrashed()
                 ->where('teacher_user_id', $teacher->id)
                 ->lockForUpdate()
-                ->count() + 1;
+                ->max('attempt_number');
+            $attemptNumber = ($highestAttemptNumber ?? 0) + 1;
 
             $attempt = TeacherTrainingExamAttempt::create([
                 'teacher_training_exam_id' => $teacher_training_exam->id,
