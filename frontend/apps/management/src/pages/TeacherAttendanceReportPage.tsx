@@ -296,7 +296,7 @@ export default function TeacherAttendanceReportPage() {
   const todayString = new Date().toISOString().slice(0, 10)
 
   return (
-    <section className="px-4 py-6 print:px-0 print:py-0 lg:px-6">
+    <section>
       <style>{`
         @media print {
           @page { size: A4 landscape; margin: 10mm; }
@@ -410,7 +410,7 @@ export default function TeacherAttendanceReportPage() {
                                   })
                               : undefined
                           }
-                          className={`px-2 py-2 text-center print:cursor-default ${isCorrectable ? 'cursor-pointer hover:bg-primary-50' : ''}`}
+                          className={`h-11 px-2 py-2 text-center print:cursor-default ${isCorrectable ? 'cursor-pointer hover:bg-primary-50' : ''}`}
                         >
                           {status ? (
                             <span className={`font-semibold ${REPORT_COLOR[status]}`}>{REPORT_LETTER[status]}</span>

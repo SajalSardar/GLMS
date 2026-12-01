@@ -342,13 +342,15 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                 <ul className="flex flex-col gap-1.5">
                   {availableQuestions.length === 0 && <p className="text-sm text-gray-500">{t['management.table.empty']}</p>}
                   {availableQuestions.map((question) => (
-                    <li key={question.id} className="flex items-center gap-2 text-sm text-gray-700">
-                      <input
-                        type="checkbox"
-                        checked={attachedIds.includes(question.id)}
-                        onChange={(event) => toggleAttached(question, event.target.checked)}
-                      />
-                      {question.question_text}
+                    <li key={question.id}>
+                      <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={attachedIds.includes(question.id)}
+                          onChange={(event) => toggleAttached(question, event.target.checked)}
+                        />
+                        {question.question_text}
+                      </label>
                     </li>
                   ))}
                 </ul>
@@ -373,23 +375,25 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                 <p className="mb-2 text-xs text-gray-500">{t['management.exams.randomChaptersHint']}</p>
                 <ul className="flex flex-col gap-1.5">
                   {chapters.map((chapter) => (
-                    <li key={chapter.id} className="flex items-center gap-2 text-sm text-gray-700">
-                      <input
-                        type="checkbox"
-                        checked={selectedChapterIds.includes(chapter.id)}
-                        onChange={(event) =>
-                          setSelectedChapterIds((prev) =>
-                            event.target.checked ? [...prev, chapter.id] : prev.filter((id) => id !== chapter.id),
-                          )
-                        }
-                      />
-                      {chapter.name}
+                    <li key={chapter.id}>
+                      <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={selectedChapterIds.includes(chapter.id)}
+                          onChange={(event) =>
+                            setSelectedChapterIds((prev) =>
+                              event.target.checked ? [...prev, chapter.id] : prev.filter((id) => id !== chapter.id),
+                            )
+                          }
+                        />
+                        {chapter.name}
+                      </label>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button type="button" className={buttonNeutral} onClick={saveChapters} disabled={saving}>
                   {saving ? t['management.table.saving'] : t['management.exams.saveChapters']}
                 </button>

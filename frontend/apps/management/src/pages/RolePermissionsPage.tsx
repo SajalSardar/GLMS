@@ -116,7 +116,7 @@ export default function RolePermissionsPage() {
             <h3 className="mb-2 text-sm font-semibold text-gray-700 capitalize">{resource.replace(/_/g, ' ')}</h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
               {group.map((permission) => (
-                <label key={permission.id} className="flex items-center gap-2 text-sm text-gray-700">
+                <label key={permission.id} className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
                   <input
                     type="checkbox"
                     checked={selected.has(permission.name)}

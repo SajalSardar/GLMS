@@ -390,7 +390,7 @@ function AdoptedClassesPanel({
                   <div className="rounded-md border border-gray-100 bg-gray-50 p-3">
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                       {allSubjects.map((subject) => (
-                        <label key={subject.id} className="flex items-center gap-2 text-sm text-gray-700">
+                        <label key={subject.id} className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
                           <input
                             type="checkbox"
                             checked={checkedSubjectIds.has(subject.id)}
@@ -750,7 +750,7 @@ function AddHierarchyModal({
               <GeoField label={t['management.fields.daysOfWeek']} required error={fieldErrors.days_of_week}>
                 <div className="flex flex-wrap gap-3">
                   {DAYS_OF_WEEK.map((day) => (
-                    <label key={day} className="flex items-center gap-1.5 text-sm text-gray-700">
+                    <label key={day} className="flex min-h-11 items-center gap-1.5 text-sm text-gray-700">
                       <input type="checkbox" checked={days.includes(day)} onChange={() => toggleDay(day)} />
                       {dayLabels[day]}
                     </label>
@@ -790,7 +790,7 @@ function AddHierarchyModal({
             </>
           )}
 
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} />
             {t['management.fields.isActive']}
           </label>

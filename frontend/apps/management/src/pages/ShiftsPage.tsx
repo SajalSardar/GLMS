@@ -263,7 +263,7 @@ export default function ShiftsPage() {
             <GeoField label={t['management.fields.daysOfWeek']} required error={fieldErrors.days_of_week}>
               <div className="flex flex-wrap gap-3">
                 {DAYS_OF_WEEK.map((day) => (
-                  <label key={day} className="flex items-center gap-1.5 text-sm text-gray-700">
+                  <label key={day} className="flex min-h-11 items-center gap-1.5 text-sm text-gray-700">
                     <input
                       type="checkbox"
                       checked={selectedDays.includes(day)}
@@ -303,7 +303,7 @@ export default function ShiftsPage() {
               />
             </GeoField>
 
-            <label className="flex items-center gap-2 text-sm text-gray-700">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
               <input
                 type="checkbox"
                 checked={values.is_active === 'true'}

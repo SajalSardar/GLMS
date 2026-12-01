@@ -112,10 +112,10 @@ export default function TeacherTrainingVideosTab({ courseId }: { courseId: numbe
 
       <form onSubmit={handleAddVideo} className="space-y-3 rounded-md bg-white p-4 shadow-sm">
         <div className="flex gap-4">
-          <label className="flex items-center gap-1 text-sm">
+          <label className="flex min-h-11 items-center gap-1 text-sm">
             <input type="radio" checked={sourceType === 'youtube'} onChange={() => setSourceType('youtube')} /> YouTube
           </label>
-          <label className="flex items-center gap-1 text-sm">
+          <label className="flex min-h-11 items-center gap-1 text-sm">
             <input type="radio" checked={sourceType === 'upload'} onChange={() => setSourceType('upload')} />{' '}
             {t['management.teacherTraining.uploadFile']}
           </label>

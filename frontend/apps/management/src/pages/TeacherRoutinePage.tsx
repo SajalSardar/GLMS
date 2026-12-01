@@ -207,7 +207,7 @@ export default function TeacherRoutinePage() {
   const shiftName = first?.shift ? (first.shift.bn_name ?? first.shift.name) : ''
 
   return (
-    <section className="px-4 py-6 print:px-0 print:py-0 lg:px-6">
+    <section>
       <style>{`
         @media print {
           @page { size: A4 landscape; margin: 10mm; }

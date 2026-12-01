@@ -342,7 +342,7 @@ export default function PromoteStudentsPage() {
               </select>
             </label>
 
-            <label className="flex items-center gap-2 text-sm text-gray-700">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={overrideCapacity} onChange={(event) => setOverrideCapacity(event.target.checked)} />
               {t['management.promoteStudents.overrideCapacity']}
             </label>

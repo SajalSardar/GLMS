@@ -36,11 +36,11 @@ export default function TeacherTrainingCourseDetailPage() {
   }
 
   if (!course) {
-    return <p className="px-4 py-6">{t['management.table.loading']}</p>
+    return <p>{t['management.table.loading']}</p>
   }
 
   return (
-    <section className="px-4 py-6 lg:px-6">
+    <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-2xl font-bold text-primary-800">{course.title}</h1>

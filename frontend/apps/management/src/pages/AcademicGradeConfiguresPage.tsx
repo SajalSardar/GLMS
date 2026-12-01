@@ -116,7 +116,7 @@ export default function AcademicGradeConfiguresPage() {
             />
           </GeoField>
 
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
             <input
               type="checkbox"
               checked={values.is_active === 'true'}

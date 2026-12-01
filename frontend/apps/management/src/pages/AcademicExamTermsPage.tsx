@@ -91,7 +91,7 @@ export default function AcademicExamTermsPage() {
             />
           </GeoField>
 
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
             <input
               type="checkbox"
               checked={values.is_annual === 'true'}
@@ -102,7 +102,7 @@ export default function AcademicExamTermsPage() {
 
           {fieldErrors.is_annual && <p className="text-sm text-danger-600">{fieldErrors.is_annual}</p>}
 
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
             <input
               type="checkbox"
               checked={values.is_active === 'true'}

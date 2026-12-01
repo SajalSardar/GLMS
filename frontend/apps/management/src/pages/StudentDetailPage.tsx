@@ -652,7 +652,7 @@ function GuardianDraftsEditor({
                 </option>
               ))}
             </select>
-            <label className="flex items-center gap-2 text-sm text-gray-700">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
               <input
                 type="radio"
                 name="primary-guardian"
@@ -802,7 +802,7 @@ function EditableGuardianCard({
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
           <input
             type="checkbox"
             checked={edit.is_primary}
@@ -1453,7 +1453,7 @@ export default function StudentDetailPage() {
       )}
 
       {!isCreate && !loading && !loadError && student && (
-        <div className="flex gap-6 border-b border-gray-200">
+        <div className="flex flex-wrap gap-6 border-b border-gray-200">
           <TabButton
             active={activeTab === 'student'}
             onClick={() => setActiveTab('student')}

@@ -223,7 +223,7 @@ function OptionsEditor({
       <GeoField label={t['management.examQuestions.options']} error={fieldErrors.options}>
         <div className="flex flex-col gap-2">
           {[1, 2].map((index) => (
-            <label key={index} className="flex items-center gap-2 text-sm text-gray-700">
+            <label key={index} className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
               <input
                 type="radio"
                 checked={Number(values.correct_indices) === index}

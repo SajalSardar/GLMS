@@ -227,7 +227,7 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
                 onChange={(event) => updateOption(index, 'option_text', event.target.value)}
                 placeholder={`Option ${index + 1}`}
               />
-              <label className="flex items-center gap-1 text-xs">
+              <label className="flex min-h-11 items-center gap-1 text-xs">
                 <input
                   type="checkbox"
                   checked={option.is_correct}

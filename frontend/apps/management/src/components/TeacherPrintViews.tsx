@@ -122,7 +122,7 @@ function FormSection({ title, children }: { title: string; children: ReactNode }
 function Field({ label, value, full }: { label: string; value: string; full?: boolean }) {
   return (
     <div className={full ? 'sm:col-span-2' : undefined}>
-      <p className="text-[11px] text-gray-500">{label}</p>
+      <p className="text-xs text-gray-500">{label}</p>
       <p className="text-sm font-medium text-gray-800">{value}</p>
     </div>
   )
@@ -133,19 +133,21 @@ export function TeacherAdmissionFormView({ teacher, profile }: { teacher: Teache
 
   return (
     <div className="flex w-full max-w-2xl flex-col">
-      <div className="flex items-start justify-between gap-6 border-b border-gray-200 pb-4">
+      <div className="flex flex-wrap items-start gap-4 border-b border-gray-200 pb-4 sm:justify-between sm:gap-6">
         <div className="flex items-center gap-3">
           {school?.logo_url && <img src={school.logo_url} alt="" className="h-14 w-14 object-contain" />}
-          <div>
+          <div className="min-w-0">
             <p className="text-base font-semibold text-gray-900">{school?.name ?? '—'}</p>
             <p className="text-lg font-bold text-primary-700">{t['management.idCard.teacherFormTitle']}</p>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-xs text-gray-500">
               {t['management.idCard.generatedOn']}: {TODAY_ISO}
             </p>
           </div>
         </div>
 
-        {profile?.photo_path && <img src={profile.photo_path} alt="" className="h-24 w-20 rounded-sm object-cover" />}
+        {profile?.photo_path && (
+          <img src={profile.photo_path} alt="" className="h-24 w-20 shrink-0 rounded-sm object-cover" />
+        )}
       </div>
 
       <FormSection title={t['management.idCard.accountSection']}>
