@@ -184,7 +184,7 @@ export default function PublishResultsPage() {
       <h1 className="text-2xl font-bold text-gray-900">{t['management.publishResults.title']}</h1>
 
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-white p-4 shadow-sm">
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.attendance.selectSchool']}</span>
           <SearchableSelect
             className={`${inputClass} min-w-[14rem]`}
@@ -200,7 +200,7 @@ export default function PublishResultsPage() {
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.attendance.selectAcademicYear']}</span>
           <select
             className={`${inputClass} min-w-[9rem]`}
@@ -249,7 +249,7 @@ export default function PublishResultsPage() {
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <button
                         type="button"
-                        className="cursor-pointer leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
+                        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
                         onClick={() => setSelectedSection(section)}
                         aria-label={t['management.table.view']}
                       >
@@ -279,7 +279,7 @@ export default function PublishResultsPage() {
                 key={term.id}
                 type="button"
                 onClick={() => setAcademicExamTermId(term.id)}
-                className={`cursor-pointer rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
+                className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
                   academicExamTermId === term.id
                     ? 'border-primary-500 bg-primary-500 text-white'
                     : 'border-gray-200 bg-white text-gray-700 hover:border-primary-300'
@@ -362,7 +362,7 @@ export default function PublishResultsPage() {
 
               <div className="mt-4">
                 {grid.is_published ? (
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="rounded-full bg-success-50 px-3 py-1.5 text-sm font-medium text-success-600">
                       {t['management.publishResults.alreadyPublished']}
                     </span>

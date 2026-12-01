@@ -144,7 +144,10 @@ function RecentStudentsCard({ students }: { students: DashboardSummary['recent_s
     <DashboardCard
       title={t['management.dashboard.recentAdmissions']}
       action={
-        <Link to="/dashboard/students" className="text-sm font-medium text-primary-500 hover:text-primary-600">
+        <Link
+          to="/dashboard/students"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary-500 hover:text-primary-600"
+        >
           {t['management.dashboard.viewAll']}
         </Link>
       }

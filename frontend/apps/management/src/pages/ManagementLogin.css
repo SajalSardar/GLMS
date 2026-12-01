@@ -85,6 +85,7 @@
 
 .mgmt-card__input {
   width: 100%;
+  min-height: 2.75rem;
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--mgmt-border);
   border-radius: 0.6rem;
@@ -92,6 +93,7 @@
   font-family: inherit;
   background: #fff;
   color: var(--mgmt-ink);
+  box-sizing: border-box;
 }
 
 .mgmt-card__input:focus {
@@ -113,8 +115,8 @@
 .mgmt-card__eye {
   flex-shrink: 0;
   display: inline-flex;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   align-items: center;
   justify-content: center;
   border: 1px solid var(--mgmt-border);
@@ -139,8 +141,11 @@
 }
 
 .mgmt-card__submit {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
+  min-height: 2.75rem;
   margin-top: 1.4rem;
   padding: 0.75rem;
   border: none;
@@ -152,6 +157,7 @@
   cursor: pointer;
   text-align: center;
   transition: background-color 0.15s ease;
+  box-sizing: border-box;
 }
 
 .mgmt-card__submit:hover:not(:disabled) {

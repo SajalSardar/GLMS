@@ -200,7 +200,7 @@ export default function PromoteStudentsPage() {
       <h1 className="text-2xl font-bold text-gray-900">{t['management.promoteStudents.title']}</h1>
 
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-white p-4 shadow-sm">
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.attendance.selectSchool']}</span>
           <SearchableSelect
             className={`${inputClass} min-w-[14rem]`}
@@ -213,7 +213,7 @@ export default function PromoteStudentsPage() {
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.promoteStudents.selectSection']}</span>
           <select
             className={`${inputClass} min-w-[12rem]`}
@@ -229,7 +229,7 @@ export default function PromoteStudentsPage() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.attendance.selectAcademicYear']}</span>
           <select
             className={`${inputClass} min-w-[9rem]`}
@@ -284,7 +284,7 @@ export default function PromoteStudentsPage() {
                           <button
                             type="button"
                             onClick={() => setActions((previous) => ({ ...previous, [row.student_profile_id]: true }))}
-                            className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                            className={`inline-flex min-h-11 items-center justify-center rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${
                               promote ? 'border-success-500 bg-success-50 text-success-600' : 'border-gray-200 text-gray-500 hover:border-primary-300'
                             }`}
                           >
@@ -293,7 +293,7 @@ export default function PromoteStudentsPage() {
                           <button
                             type="button"
                             onClick={() => setActions((previous) => ({ ...previous, [row.student_profile_id]: false }))}
-                            className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                            className={`inline-flex min-h-11 items-center justify-center rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${
                               !promote ? 'border-danger-500 bg-danger-50 text-danger-600' : 'border-gray-200 text-gray-500 hover:border-primary-300'
                             }`}
                           >
@@ -309,7 +309,7 @@ export default function PromoteStudentsPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-white p-4 shadow-sm">
-            <label className="flex flex-col gap-1.5 text-sm">
+            <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
               <span className="font-medium text-gray-700">{t['management.promoteStudents.selectTargetClass']}</span>
               <select
                 className={`${inputClass} min-w-[10rem]`}
@@ -325,7 +325,7 @@ export default function PromoteStudentsPage() {
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5 text-sm">
+            <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
               <span className="font-medium text-gray-700">{t['management.promoteStudents.selectTargetSection']}</span>
               <select
                 className={`${inputClass} min-w-[12rem]`}

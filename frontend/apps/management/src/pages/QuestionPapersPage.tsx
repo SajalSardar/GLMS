@@ -112,7 +112,7 @@ function PrintableQuestionPaper({ paper }: { paper: QuestionPaper }) {
                     dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.question_text ?? '') }}
                   />
                   {item.question_type === 'mcq' && item.options && (
-                    <ol className="mt-1 ml-5 grid grid-cols-2 gap-x-4 list-none">
+                    <ol className="mt-1 ml-5 grid grid-cols-1 gap-x-4 sm:grid-cols-2 list-none">
                       {item.options.map((option, index) => (
                         <li key={index}>
                           {optionLetter(index, english)}) {option}
@@ -201,7 +201,7 @@ export default function QuestionPapersPage() {
                     <button
                       type="button"
                       onClick={() => handlePrint(paper)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-400"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-400"
                     >
                       <span className="material-symbols-outlined !text-[16px] leading-none">print</span>
                       {t['management.questionPapers.print']}
@@ -219,7 +219,7 @@ export default function QuestionPapersPage() {
           <button
             type="button"
             onClick={() => setPrintingPaper(null)}
-            className="mt-4 cursor-pointer rounded-md border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:border-primary-500 print:hidden"
+            className="mt-4 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:border-primary-500 print:hidden"
           >
             ×
           </button>
