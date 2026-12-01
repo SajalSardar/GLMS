@@ -97,7 +97,7 @@ function AttendanceTrendCard({ trend }: { trend: DashboardSummary['attendance_tr
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-gray-100)" />
               <XAxis dataKey="label" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
               <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} allowDecimals={false} />
-              <Tooltip formatter={(value: number) => [value, t['management.dashboard.present']]} />
+              <Tooltip formatter={(value) => [value, t['management.dashboard.present']]} />
               <Area type="monotone" dataKey="present" stroke="var(--color-success-500)" fill="url(#presentFill)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
