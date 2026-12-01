@@ -261,7 +261,7 @@ export default function BooksPage() {
       render: (row) => (
         <button
           type="button"
-          className="cursor-pointer font-medium text-primary-600 hover:underline"
+          className="inline-flex min-h-11 cursor-pointer items-center font-medium text-primary-600 hover:underline"
           onClick={() => navigate(`/dashboard/class-materials/books/${row.id}/chapters`)}
         >
           {t['management.books.manageChapters']}
@@ -413,10 +413,12 @@ export default function BooksPage() {
   
                 {values.pdf_original_filename ? (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm text-gray-600">{values.pdf_original_filename}</span>
+                    <span className="min-w-0 flex-1 break-words text-sm text-gray-600">
+                      {values.pdf_original_filename}
+                    </span>
                     <button
                       type="button"
-                      className={buttonNeutral}
+                      className={`${buttonNeutral} shrink-0`}
                       disabled={pdfBusy}
                       onClick={async () => {
                         if (!token) return
@@ -440,12 +442,12 @@ export default function BooksPage() {
                   <p className="text-sm text-gray-500">{t['management.books.noPdfYet']}</p>
                 )}
   
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col items-start gap-3">
                   <input
                     type="file"
                     accept="application/pdf"
                     onChange={(event) => setPdfFile(event.target.files?.[0] ?? null)}
-                    className="text-sm text-gray-600"
+                    className="h-11 w-full text-sm"
                   />
                   <button
                     type="button"
@@ -496,7 +498,7 @@ export default function BooksPage() {
           <button
             type="button"
             disabled={!row.has_available_pdf}
-            className={`leading-none transition-colors duration-150 ${
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center leading-none transition-colors duration-150 ${
               row.has_available_pdf
                 ? 'cursor-pointer text-gray-500 hover:text-primary-500'
                 : 'cursor-not-allowed text-gray-300'

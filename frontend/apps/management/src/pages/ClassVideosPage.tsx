@@ -577,7 +577,7 @@ export default function ClassVideosPage() {
       rowActions={(row) => (
         <button
           type="button"
-          className="cursor-pointer leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center leading-none text-gray-500 transition-colors duration-150 hover:text-primary-500"
           onClick={() => openVideo(row)}
           aria-label={t['management.classVideos.viewVideo']}
           title={t['management.classVideos.viewVideo']}

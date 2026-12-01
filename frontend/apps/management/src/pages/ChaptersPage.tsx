@@ -43,7 +43,7 @@ export default function ChaptersPage() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           className={`${buttonNeutral} inline-flex items-center gap-1.5`}
@@ -52,7 +52,7 @@ export default function ChaptersPage() {
           <span className="material-symbols-outlined !text-[18px] leading-none">arrow_back</span>
           {t['management.chapters.backToBooks']}
         </button>
-        <p className="text-sm text-gray-500">
+        <p className="min-w-0 text-sm text-gray-500">
           {t['management.chapters.forBook']}: <span className="font-medium text-gray-800">{book?.name ?? '—'}</span>
         </p>
       </div>
