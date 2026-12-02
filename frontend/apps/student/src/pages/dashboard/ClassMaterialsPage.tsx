@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getChapterMaterialDownloadLink, listMyChapterMaterials, type ChapterMaterial, type Subject } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
+import { pickLocalized, type Locale } from '@ttla/i18n'
 import Pagination from './components/Pagination'
 import SearchableSelect from './components/SearchableSelect'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
@@ -19,11 +20,11 @@ function formatDate(isoString: string): string {
   return new Date(isoString).toLocaleDateString()
 }
 
-function chapterLabel(material: ChapterMaterial): string {
+function chapterLabel(material: ChapterMaterial, locale: Locale): string {
   const chapter = material.chapter
   if (!chapter) return ''
   const number = chapter.bn_chapter_number ?? chapter.chapter_number ?? ''
-  return `${number} ${chapter.bn_name ?? chapter.name}`.trim()
+  return `${number} ${pickLocalized(locale, chapter.name, chapter.bn_name)}`.trim()
 }
 
 function InfoAlert({ message }: { message: string }) {
@@ -51,7 +52,7 @@ function InfoAlert({ message }: { message: string }) {
 }
 
 export default function ClassMaterialsPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { studentProfileId, isGuardian } = useActiveStudentProfile()
 
@@ -152,7 +153,7 @@ export default function ClassMaterialsPage() {
               noMatchesLabel={t['management.table.noMatches']}
               options={[
                 { value: '', label: t['student.classMaterials.allSubjects'] },
-                ...subjects.map((subject) => ({ value: String(subject.id), label: subject.bn_name ?? subject.name })),
+                ...subjects.map((subject) => ({ value: String(subject.id), label: pickLocalized(locale, subject.name, subject.bn_name) })),
               ]}
             />
           </div>
@@ -192,9 +193,9 @@ export default function ClassMaterialsPage() {
                       <span className="block font-medium text-primary-900">{material.title}</span>
                       {meta && <span className="block text-xs text-primary-500">{meta}</span>}
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{chapterLabel(material)}</td>
+                    <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{chapterLabel(material, locale)}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">
-                      {subject ? (subject.bn_name ?? subject.name) : ''}
+                      {subject ? pickLocalized(locale, subject.name, subject.bn_name) : ''}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span className="rounded-sm bg-success-50 px-2 py-0.5 text-xs font-medium text-success-600">
