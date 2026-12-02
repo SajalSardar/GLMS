@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getBook, getBookPdfLinks, listChapters, type Book, type Chapter } from '@ttla/api-client'
+import { pickLocalized } from '@ttla/i18n'
 import { useLocale } from '../lib/locale'
 
 export default function BookDetailPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { id } = useParams<{ id: string }>()
   const bookId = Number(id)
 
@@ -132,15 +133,15 @@ export default function BookDetailPage() {
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-primary-800">{book.bn_name ?? book.name}</h1>
+            <h1 className="text-2xl font-bold text-primary-800">{pickLocalized(locale, book.name, book.bn_name)}</h1>
             {book.subject && (
               <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700">
-                {book.subject.bn_name ?? book.subject.name}
+                {pickLocalized(locale, book.subject.name, book.subject.bn_name)}
               </span>
             )}
             {book.class_version && (
               <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700">
-                {book.class_version.bn_name ?? book.class_version.name}
+                {pickLocalized(locale, book.class_version.name, book.class_version.bn_name)}
               </span>
             )}
             {book.academic_year && (
@@ -190,7 +191,7 @@ export default function BookDetailPage() {
               key={chapter.id}
               className="rounded-md border border-primary-100 px-4 py-3 text-sm text-primary-800"
             >
-              {chapter.bn_chapter_number ?? chapter.chapter_number ?? ''} {chapter.bn_name ?? chapter.name}
+              {chapter.bn_chapter_number ?? chapter.chapter_number ?? ''} {pickLocalized(locale, chapter.name, chapter.bn_name)}
             </li>
           ))}
         </ol>
