@@ -306,6 +306,7 @@ class AttendanceController extends Controller
                 'date' => $cursor->toDateString(),
                 'status' => $record?->status,
                 'holiday_name' => $holiday?->name,
+                'holiday_bn_name' => $holiday?->bn_name,
             ];
         }
 

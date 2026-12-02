@@ -2491,6 +2491,7 @@ export interface MyAttendanceDay {
   date: string
   status: AttendanceStatus | null
   holiday_name: string | null
+  holiday_bn_name: string | null
 }
 
 export interface MyAttendance {

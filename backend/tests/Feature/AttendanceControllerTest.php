@@ -236,6 +236,20 @@ class AttendanceControllerTest extends TestCase
         $this->assertSame('absent', $day23['status']);
     }
 
+    public function test_student_sees_the_holidays_bangla_name_on_their_own_attendance(): void
+    {
+        Holiday::create(['type' => 'weekly', 'day_of_week' => 'sunday', 'name' => 'Weekend', 'bn_name' => 'সাপ্তাহিক ছুটি']);
+
+        $student = $this->studentInSection();
+
+        $response = $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/attendances/mine?year=2026&month=11')
+            ->assertOk();
+
+        $sunday22 = collect($response->json('data.days'))->firstWhere('date', '2026-11-22');
+        $this->assertSame('সাপ্তাহিক ছুটি', $sunday22['holiday_bn_name']);
+    }
+
     public function test_a_guardian_can_view_their_linked_childs_monthly_attendance(): void
     {
         $classTeacher = $this->teacherActorWithPermissions(['attendances.view', 'attendances.update'], $this->school->id, $this->school->district_id);
