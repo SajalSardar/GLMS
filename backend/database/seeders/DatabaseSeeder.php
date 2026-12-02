@@ -50,6 +50,7 @@ class DatabaseSeeder extends Seeder
             AcademicExamResultsDemoSeeder::class,
             AcademicQuestionDemoSeeder::class,
             AttendanceDemoSeeder::class,
+            TeacherTrainingDemoSeeder::class,
         ]);
     }
 }

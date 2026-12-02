@@ -6,10 +6,13 @@ import { getCommonStrings } from '@ttla/i18n'
 import TeacherTrainingVideosTab from '../components/TeacherTrainingVideosTab'
 import TeacherTrainingExamTab from '../components/TeacherTrainingExamTab'
 import TeacherTrainingProgressTab from '../components/TeacherTrainingProgressTab'
+import { buttonPrimary } from '../components/styles'
 
 const t = getCommonStrings('en')
 
 type Tab = 'videos' | 'exam' | 'progress'
+
+const TAB_ICONS: Record<Tab, string> = { videos: '🎬', exam: '📝', progress: '📊' }
 
 export default function TeacherTrainingCourseDetailPage() {
   const { courseId } = useParams<{ courseId: string }>()
@@ -36,38 +39,50 @@ export default function TeacherTrainingCourseDetailPage() {
   }
 
   if (!course) {
-    return <p>{t['management.table.loading']}</p>
+    return <p className="px-4 py-6">{t['management.table.loading']}</p>
   }
 
   return (
-    <section>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="px-4 py-6 lg:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-5 shadow-sm">
         <div className="min-w-0 flex-1">
-          <h1 className="break-words text-2xl font-bold text-primary-800">{course.title}</h1>
-          <p className="text-sm text-primary-600">
-            {course.level?.name} · {course.status}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="break-words text-2xl font-bold text-gray-900">{course.title}</h1>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                course.status === 'published' ? 'bg-success-50 text-success-600' : 'bg-gray-100 text-gray-500'
+              }`}
+            >
+              {course.status === 'published'
+                ? t['management.teacherTraining.statusPublished']
+                : t['management.teacherTraining.statusDraft']}
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-gray-500">{course.level?.name}</p>
         </div>
         {course.status === 'draft' && (
           <button
             type="button"
             onClick={handlePublish}
             disabled={publishing}
-            className="min-h-11 shrink-0 rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-50"
+            className={`shrink-0 ${buttonPrimary}`}
           >
             {t['management.teacherTraining.publishCourse']}
           </button>
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 border-b border-primary-100">
+      <div className="mt-4 flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
         {(['videos', 'exam', 'progress'] as Tab[]).map((value) => (
           <button
             key={value}
             type="button"
             onClick={() => setTab(value)}
-            className={`inline-flex min-h-11 items-center justify-center px-4 py-2 text-sm font-semibold ${tab === value ? 'border-b-2 border-primary-500 text-primary-800' : 'text-primary-500'}`}
+            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md py-2 text-sm font-semibold transition-colors ${
+              tab === value ? 'bg-white text-primary-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+            }`}
           >
+            <span aria-hidden>{TAB_ICONS[value]}</span>
             {t[`management.teacherTraining.tab.${value}` as keyof typeof t]}
           </button>
         ))}

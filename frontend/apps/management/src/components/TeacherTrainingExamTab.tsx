@@ -11,7 +11,7 @@ import {
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
 import { getCommonStrings } from '@ttla/i18n'
-import { inputClass } from './styles'
+import { buttonNeutral, buttonPrimary, inputClass } from './styles'
 
 const t = getCommonStrings('en')
 
@@ -29,6 +29,13 @@ function messageFromApiError(error: unknown, fallback: string): string {
   return fallback
 }
 
+function emptyOptions(): OptionDraft[] {
+  return [
+    { option_text: '', is_correct: false },
+    { option_text: '', is_correct: false },
+  ]
+}
+
 export default function TeacherTrainingExamTab({ courseId }: { courseId: number }) {
   const { token } = useAuth()
   const [exam, setExam] = useState<TeacherTrainingExam | null>(null)
@@ -36,10 +43,9 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
   const [timeLimit, setTimeLimit] = useState('')
   const [maxAttempts, setMaxAttempts] = useState('')
   const [questionText, setQuestionText] = useState('')
-  const [options, setOptions] = useState<OptionDraft[]>([
-    { option_text: '', is_correct: false },
-    { option_text: '', is_correct: false },
-  ])
+  const [options, setOptions] = useState<OptionDraft[]>(emptyOptions())
+  const [savingConfig, setSavingConfig] = useState(false)
+  const [addingQuestion, setAddingQuestion] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [questionError, setQuestionError] = useState<string | null>(null)
 
@@ -64,6 +70,7 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
     event.preventDefault()
     if (!token) return
     setError(null)
+    setSavingConfig(true)
     updateTeacherTrainingExam(
       courseId,
       {
@@ -75,6 +82,7 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
     )
       .then(reload)
       .catch((caught) => setError(messageFromApiError(caught, t['management.teacherTraining.saveError'])))
+      .finally(() => setSavingConfig(false))
   }
 
   function handlePublish() {
@@ -93,9 +101,9 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
     setOptions((previous) => previous.filter((_, i) => i !== index))
   }
 
-  function handleAddQuestion(event: FormEvent) {
+  async function handleAddQuestion(event: FormEvent) {
     event.preventDefault()
-    if (!token || !exam) return
+    if (!token) return
 
     setQuestionError(null)
 
@@ -110,23 +118,42 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
       return
     }
 
-    createTeacherTrainingExamQuestion(
-      {
-        teacher_training_exam_id: exam.id,
-        question_text: questionText,
-        options: filledOptions,
-      },
-      token
-    )
-      .then(() => {
-        setQuestionText('')
-        setOptions([
-          { option_text: '', is_correct: false },
-          { option_text: '', is_correct: false },
-        ])
-        reload()
-      })
-      .catch((caught) => setQuestionError(messageFromApiError(caught, t['management.teacherTraining.saveError'])))
+    setAddingQuestion(true)
+
+    try {
+      // A freshly created course has no exam row yet — one is only ever
+      // created by submitting the settings form above. Without this, adding
+      // a question before ever touching that form was a silent no-op (the
+      // early-return this replaced): auto-create it here with whatever
+      // config is currently on screen (the same defaults shown above) so
+      // the button always works.
+      let currentExam = exam
+      if (!currentExam) {
+        const result = await updateTeacherTrainingExam(
+          courseId,
+          {
+            pass_mark_percent: Number(passMark),
+            time_limit_minutes: timeLimit ? Number(timeLimit) : null,
+            max_attempts: maxAttempts ? Number(maxAttempts) : null,
+          },
+          token
+        )
+        currentExam = result.data
+      }
+
+      await createTeacherTrainingExamQuestion(
+        { teacher_training_exam_id: currentExam.id, question_text: questionText, options: filledOptions },
+        token
+      )
+
+      setQuestionText('')
+      setOptions(emptyOptions())
+      reload()
+    } catch (caught) {
+      setQuestionError(messageFromApiError(caught, t['management.teacherTraining.saveError']))
+    } finally {
+      setAddingQuestion(false)
+    }
   }
 
   function handleDeleteQuestion(id: number) {
@@ -143,124 +170,167 @@ export default function TeacherTrainingExamTab({ courseId }: { courseId: number 
     <div className="space-y-6">
       {error && <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{error}</p>}
 
-      <form onSubmit={handleSaveConfig} className="space-y-3 rounded-md bg-white p-4 shadow-sm">
-        <label className="flex flex-col gap-1.5 text-sm">
+      <form onSubmit={handleSaveConfig} className="space-y-3 rounded-lg bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold text-gray-800">{t['management.teacherTraining.tab.exam']}</h3>
+          {exam && (
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                exam.status === 'published' ? 'bg-success-50 text-success-600' : 'bg-gray-100 text-gray-500'
+              }`}
+            >
+              {exam.status === 'published'
+                ? t['management.teacherTraining.statusPublished']
+                : t['management.teacherTraining.statusDraft']}
+            </span>
+          )}
+        </div>
+        <label className="block text-sm text-gray-600">
           {t['management.teacherTraining.passMark']}
           <input
             type="number"
             min={0}
             max={100}
-            className={inputClass}
             value={passMark}
             onChange={(event) => setPassMark(event.target.value)}
+            className={`mt-1 w-full ${inputClass}`}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="block text-sm text-gray-600">
           {t['management.teacherTraining.timeLimit']}
           <input
             type="number"
             min={1}
-            className={inputClass}
             value={timeLimit}
             onChange={(event) => setTimeLimit(event.target.value)}
+            className={`mt-1 w-full ${inputClass}`}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="block text-sm text-gray-600">
           {t['management.teacherTraining.maxAttempts']}
           <input
             type="number"
             min={1}
-            className={inputClass}
             value={maxAttempts}
             onChange={(event) => setMaxAttempts(event.target.value)}
+            className={`mt-1 w-full ${inputClass}`}
           />
         </label>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="submit"
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white"
-          >
+          <button type="submit" disabled={savingConfig} className={buttonPrimary}>
             {t['management.table.save']}
           </button>
           {exam && exam.status === 'draft' && (
-            <button
-              type="button"
-              onClick={handlePublish}
-              className="inline-flex min-h-11 items-center justify-center rounded-md bg-secondary-500 px-4 py-2 text-sm font-semibold text-white"
-            >
+            <button type="button" onClick={handlePublish} className={buttonNeutral}>
               {t['management.teacherTraining.publishExam']}
             </button>
           )}
         </div>
       </form>
 
-      <div className="rounded-md bg-white p-4 shadow-sm">
-        <h3 className="mb-2 font-semibold text-primary-800">{t['management.teacherTraining.questions']}</h3>
-        <ul className="space-y-2">
-          {(exam?.questions ?? []).map((question: TeacherTrainingExamQuestion) => (
-            <li key={question.id} className="flex items-center justify-between gap-2 text-sm">
-              <span className="min-w-0 flex-1 break-words">{question.question_text}</span>
-              <button
-                type="button"
-                onClick={() => handleDeleteQuestion(question.id)}
-                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-danger-600"
-              >
-                {t['management.table.delete']}
-              </button>
-            </li>
-          ))}
-        </ul>
+      <div className="rounded-lg bg-white p-5 shadow-sm">
+        <h3 className="mb-3 font-semibold text-gray-800">{t['management.teacherTraining.questions']}</h3>
 
-        <form onSubmit={handleAddQuestion} className="mt-4 space-y-2">
+        {(exam?.questions ?? []).length === 0 ? (
+          <p className="rounded-md bg-gray-50 p-3 text-center text-sm text-gray-400">
+            {t['management.teacherTraining.noQuestionsYet']}
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {(exam?.questions ?? []).map((question: TeacherTrainingExamQuestion) => (
+              <li key={question.id} className="rounded-md border border-gray-100 p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="min-w-0 flex-1 break-words text-sm font-medium text-gray-800">
+                    {question.question_text}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteQuestion(question.id)}
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center text-xs text-danger-600 hover:underline"
+                  >
+                    {t['management.table.delete']}
+                  </button>
+                </div>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {(question.options ?? []).map((option) => (
+                    <li
+                      key={option.id}
+                      className={`max-w-full break-words rounded-full px-2.5 py-0.5 text-xs ${
+                        option.is_correct ? 'bg-success-50 font-medium text-success-600' : 'bg-gray-100 text-gray-500'
+                      }`}
+                    >
+                      {option.is_correct && '✓ '}
+                      {option.option_text}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <form onSubmit={handleAddQuestion} className="mt-4 space-y-2 border-t border-gray-100 pt-4">
           <input
-            className={`${inputClass} w-full`}
             value={questionText}
             onChange={(event) => setQuestionText(event.target.value)}
             placeholder={t['management.teacherTraining.questionText']}
+            className={`w-full ${inputClass}`}
             required
           />
-          {options.map((option, index) => (
-            <div key={index} className="flex flex-wrap items-center gap-2">
-              <input
-                className={`${inputClass} min-w-0 flex-1`}
-                value={option.option_text}
-                onChange={(event) => updateOption(index, 'option_text', event.target.value)}
-                placeholder={`Option ${index + 1}`}
-              />
-              <label className="flex min-h-11 items-center gap-1 text-xs">
+          <div className="space-y-2">
+            {options.map((option, index) => (
+              <div key={index} className="flex flex-wrap items-center gap-2">
                 <input
-                  type="checkbox"
-                  checked={option.is_correct}
-                  onChange={(event) => updateOption(index, 'is_correct', event.target.checked)}
+                  value={option.option_text}
+                  onChange={(event) => updateOption(index, 'option_text', event.target.value)}
+                  placeholder={`Option ${index + 1}`}
+                  className={`min-w-0 flex-1 ${inputClass}`}
                 />
-                {t['management.teacherTraining.correct']}
-              </label>
-              {options.length > 2 && (
-                <button
-                  type="button"
-                  onClick={() => removeOption(index)}
-                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-xs text-danger-600"
+                <label
+                  className={`flex min-h-11 items-center gap-1 rounded-md px-2 py-2 text-xs font-medium ${
+                    option.is_correct ? 'bg-success-50 text-success-600' : 'text-gray-500'
+                  }`}
                 >
-                  {t['management.table.delete']}
-                </button>
-              )}
-            </div>
-          ))}
+                  <input
+                    type="checkbox"
+                    checked={option.is_correct}
+                    onChange={(event) => updateOption(index, 'is_correct', event.target.checked)}
+                  />
+                  {t['management.teacherTraining.correct']}
+                </label>
+                {options.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => removeOption(index)}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 py-1 text-xs text-gray-400 hover:text-danger-600"
+                    aria-label={t['management.table.delete']}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => setOptions((previous) => [...previous, { option_text: '', is_correct: false }])}
-            className="inline-flex min-h-11 items-center text-sm text-primary-700 underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary-600 hover:underline"
           >
-            {t['management.teacherTraining.addOption']}
+            + {t['management.teacherTraining.addOption']}
           </button>
           {questionError && <p className="text-sm text-danger-600">{questionError}</p>}
-          <button
-            type="submit"
-            disabled={filledOptionCount < 2}
-            className="flex min-h-11 w-full items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            {t['management.teacherTraining.addQuestion']}
-          </button>
+          <div>
+            <button
+              type="submit"
+              disabled={filledOptionCount < 2 || addingQuestion}
+              className={buttonPrimary}
+            >
+              {t['management.teacherTraining.addQuestion']}
+            </button>
+            {filledOptionCount < 2 && (
+              <p className="mt-1 text-xs text-gray-400">{t['management.teacherTraining.needTwoOptions']}</p>
+            )}
+          </div>
         </form>
       </div>
     </div>
