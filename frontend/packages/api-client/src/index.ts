@@ -2231,6 +2231,7 @@ export function detachGuardianFromStudent(studentProfileId: number, guardianId: 
 export interface StudentDashboardExam {
   exam_id: number
   exam_name: string
+  exam_bn_name: string | null
   attempts_used: number
   max_attempts: number | null
   best_score: number | null
@@ -2241,6 +2242,7 @@ export interface StudentDashboardExam {
 export interface StudentDashboardChapter {
   chapter_id: number
   chapter_name: string
+  chapter_bn_name: string | null
   video_total: number
   materials_total: number
   materials_accessed: number
@@ -2249,6 +2251,7 @@ export interface StudentDashboardChapter {
 export interface StudentDashboardSubject {
   subject_id: number
   subject_name: string
+  subject_bn_name: string | null
   chapters: StudentDashboardChapter[]
   exams: StudentDashboardExam[]
 }

@@ -63,7 +63,7 @@ class StudentDashboardBuilder
             ->orderBy('book_id')
             ->orderBy('order_index')
             ->orderBy('name')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'bn_name']);
 
         $chapterIds = $chapters->pluck('id');
 
@@ -96,6 +96,7 @@ class StudentDashboardBuilder
             return [
                 'chapter_id' => $chapter->id,
                 'chapter_name' => $chapter->name,
+                'chapter_bn_name' => $chapter->bn_name,
                 'video_total' => $chapterVideos->count(),
                 'materials_total' => $chapterMaterials->count(),
                 'materials_accessed' => $chapterMaterials->filter(fn ($material) => $accessedMaterialIds->contains($material->id))->count(),
@@ -112,7 +113,7 @@ class StudentDashboardBuilder
             // the rollup forever — mirrors ExamController::index().
             ->where('is_practice', false)
             ->orderBy('name')
-            ->get(['id', 'name', 'max_attempts']);
+            ->get(['id', 'name', 'bn_name', 'max_attempts']);
 
         $attempts = ExamAttempt::query()
             ->whereIn('exam_id', $exams->pluck('id'))
@@ -130,6 +131,7 @@ class StudentDashboardBuilder
             return [
                 'exam_id' => $exam->id,
                 'exam_name' => $exam->name,
+                'exam_bn_name' => $exam->bn_name,
                 'attempts_used' => $examAttempts->count(),
                 'max_attempts' => $exam->max_attempts,
                 'best_score' => $best?->score,
@@ -143,6 +145,7 @@ class StudentDashboardBuilder
         return [
             'subject_id' => $subject->id,
             'subject_name' => $subject->name,
+            'subject_bn_name' => $subject->bn_name,
             'chapters' => $chapterRollups,
             'exams' => $examRollups,
         ];

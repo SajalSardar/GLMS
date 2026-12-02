@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\AcademicYear;
+use App\Models\Book;
+use App\Models\Chapter;
 use App\Models\ClassVersion;
 use App\Models\District;
 use App\Models\Division;
@@ -152,6 +154,44 @@ class StudentDashboardControllerTest extends TestCase
 
         $this->assertContains($teacherExam->id, $examIds);
         $this->assertNotContains($practiceExam->id, $examIds);
+    }
+
+    public function test_the_dashboard_includes_bangla_name_siblings(): void
+    {
+        $this->subject->update(['bn_name' => 'গণিত']);
+        $this->version->subjects()->attach($this->subject->id);
+
+        $book = Book::create([
+            'class_version_id' => $this->version->id,
+            'subject_id' => $this->subject->id,
+            'name' => 'Mathematics Book',
+        ]);
+        Chapter::create([
+            'book_id' => $book->id,
+            'name' => 'Whole Numbers',
+            'bn_name' => 'পূর্ণ সংখ্যা',
+        ]);
+
+        Exam::create([
+            'class_version_id' => $this->version->id,
+            'subject_id' => $this->subject->id,
+            'academic_year_id' => $this->academicYear->id,
+            'school_id' => $this->school->id,
+            'district_id' => $this->school->district_id,
+            'name' => 'Midterm',
+            'bn_name' => 'মধ্যবর্তী পরীক্ষা',
+            'selection_mode' => 'fixed',
+            'marks_per_question' => 1,
+            'status' => 'published',
+        ]);
+
+        $response = $this->actingAs($this->studentUser, 'sanctum')
+            ->getJson("/api/v1/student-profiles/{$this->profile->id}/dashboard")
+            ->assertOk();
+
+        $response->assertJsonPath('data.subjects.0.subject_bn_name', 'গণিত');
+        $response->assertJsonPath('data.subjects.0.chapters.0.chapter_bn_name', 'পূর্ণ সংখ্যা');
+        $response->assertJsonPath('data.subjects.0.exams.0.exam_bn_name', 'মধ্যবর্তী পরীক্ষা');
     }
 
     public function test_a_student_with_no_section_gets_an_empty_dashboard_not_an_error(): void
