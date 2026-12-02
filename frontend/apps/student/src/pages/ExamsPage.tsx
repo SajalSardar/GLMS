@@ -11,6 +11,7 @@ import {
   type Subject,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
+import { pickLocalized, type Locale } from '@ttla/i18n'
 import {
   allClasses,
   chaptersForClassAndSubject,
@@ -108,9 +109,9 @@ function initialSelectionFromState(state: unknown): InitialSelection | null {
 // the chosen class — this is a global/national practice exam, not scoped to
 // the student's own school, so the label intentionally omits which school a
 // chapter came from (unlike e.g. VideoPlaylistPage's version chip).
-function chapterLabel(entry: ChapterWithBook): string {
-  const chapterName = entry.chapter.bn_name ?? entry.chapter.name
-  const bookName = entry.book.bn_name ?? entry.book.name
+function chapterLabel(entry: ChapterWithBook, locale: Locale): string {
+  const chapterName = pickLocalized(locale, entry.chapter.name, entry.chapter.bn_name)
+  const bookName = pickLocalized(locale, entry.book.name, entry.book.bn_name)
 
   return `${chapterName} — ${bookName}`
 }
@@ -122,7 +123,7 @@ function chapterLabel(entry: ChapterWithBook): string {
 // — the two contexts' designs are not meant to match.
 export default function ExamsPage() {
   const { token, userId } = useAuth()
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -351,7 +352,7 @@ export default function ExamsPage() {
       <div className="mt-4 flex flex-wrap gap-3">
         {ownClassLocked ? (
           <span className="inline-flex h-11 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
-            {t['student.practiceExam.yourClass'].replace('{class}', ownClass ? (ownClass.bn_name ?? ownClass.name) : '')}
+            {t['student.practiceExam.yourClass'].replace('{class}', ownClass ? pickLocalized(locale, ownClass.name, ownClass.bn_name) : '')}
           </span>
         ) : (
           <select
@@ -362,7 +363,7 @@ export default function ExamsPage() {
             <option value="">{t['student.practiceExam.allClasses']}</option>
             {classes.map((schoolClass) => (
               <option key={schoolClass.id} value={schoolClass.id}>
-                {schoolClass.bn_name ?? schoolClass.name}
+                {pickLocalized(locale, schoolClass.name, schoolClass.bn_name)}
               </option>
             ))}
           </select>
@@ -377,7 +378,7 @@ export default function ExamsPage() {
           <option value="">{t['student.practiceExam.allSubjects']}</option>
           {subjects.map((subject) => (
             <option key={subject.id} value={subject.id}>
-              {subject.bn_name ?? subject.name}
+              {pickLocalized(locale, subject.name, subject.bn_name)}
             </option>
           ))}
         </select>
@@ -409,7 +410,7 @@ export default function ExamsPage() {
                   checked={checkedChapterIds.has(entry.chapter.id)}
                   onChange={(event) => toggleChapter(entry.chapter.id, event.target.checked)}
                 />
-                {chapterLabel(entry)}
+                {chapterLabel(entry, locale)}
               </label>
             ))}
           </div>
@@ -454,7 +455,7 @@ export default function ExamsPage() {
                   // chapter(s) it was built from (comma-joined when several
                   // were picked), so this is the real chapter name — not a
                   // synthetic label.
-                  const chapterName = attempt.exam ? (attempt.exam.bn_name ?? attempt.exam.name) : ''
+                  const chapterName = attempt.exam ? pickLocalized(locale, attempt.exam.name, attempt.exam.bn_name) : ''
 
                   return (
                     <tr key={attempt.id}>

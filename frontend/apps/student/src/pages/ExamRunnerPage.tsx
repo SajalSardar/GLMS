@@ -20,7 +20,7 @@ import {
   type PracticeExamConfig,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import type { CommonStrings } from '@ttla/i18n'
+import { pickLocalized, type CommonStrings, type Locale } from '@ttla/i18n'
 import { useLocale } from '../lib/locale'
 
 // Same design as ExamsPage.tsx's own WarningAlert — kept local rather than
@@ -178,8 +178,8 @@ function totalExamMinutes(exam: Exam): number {
 // both practice and teacher-created exams show their real name the same
 // way — the setup card's type badge (see the 'setup' render below)
 // already communicates which kind this is.
-function examTitle(exam: Exam): string {
-  return exam.bn_name ?? exam.name
+function examTitle(exam: Exam, locale: Locale): string {
+  return pickLocalized(locale, exam.name, exam.bn_name)
 }
 
 function formatClock(totalSeconds: number): string {
@@ -277,7 +277,7 @@ export default function ExamRunnerPage() {
   const { id } = useParams<{ id: string }>()
   const examId = Number(id)
   const { token } = useAuth()
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
 
   const [status, setStatus] = useState<RunnerStatus>('setup')
   // The setup screen's own exam-preview fetch (name only, for the "Start"
@@ -512,7 +512,7 @@ export default function ExamRunnerPage() {
           <p className="text-sm text-primary-600">{t['student.exams.loading']}</p>
         ) : !token && !examPreview.is_practice ? (
           <div className="w-full max-w-md rounded-2xl border border-primary-100 bg-white p-8 text-center shadow-sm">
-            <h1 className="text-2xl font-bold text-primary-800">{examTitle(examPreview)}</h1>
+            <h1 className="text-2xl font-bold text-primary-800">{examTitle(examPreview, locale)}</h1>
             <p className="mt-4 text-sm text-danger-600">{t['student.exams.loginRequired']}</p>
             <Link
               to="/login"
@@ -526,7 +526,7 @@ export default function ExamRunnerPage() {
             <span className="inline-block rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700">
               {examPreview.is_practice ? t['student.nav.exams'] : t['student.nav.classExams']}
             </span>
-            <h1 className="mt-3 text-xl font-bold text-primary-800">{examTitle(examPreview)}</h1>
+            <h1 className="mt-3 text-xl font-bold text-primary-800">{examTitle(examPreview, locale)}</h1>
             <p className="mt-1 text-sm text-primary-600">
               {examPreview.is_practice ? t['student.exams.practiceExamNote'] : t['student.exams.classExamNote']}
             </p>
