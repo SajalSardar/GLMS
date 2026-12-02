@@ -4,6 +4,7 @@ import { type SchoolClass, type Subject } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
 import { allClasses, allClassVersions, allSubjects, classSubjectPairsWithVideos, ownClassId } from '../../lib/resolveContent'
 import { useLocale } from '../../lib/locale'
+import { pickLocalized, type Locale } from '@ttla/i18n'
 import SearchableSelect from './components/SearchableSelect'
 
 type CardTone = 'primary' | 'secondary'
@@ -54,11 +55,13 @@ function SubjectCard({
   tone,
   startLabel,
   onStart,
+  locale,
 }: {
   entry: SubjectCardEntry
   tone: CardTone
   startLabel: string
   onStart: () => void
+  locale: Locale
 }) {
   return (
     <div
@@ -67,7 +70,7 @@ function SubjectCard({
       <div className={`flex h-12 w-12 items-center justify-center rounded-full ${TONE_CLASSES[tone].iconBg}`}>
         <BookIcon />
       </div>
-      <p className="font-semibold text-primary-800">{entry.subject.bn_name ?? entry.subject.name}</p>
+      <p className="font-semibold text-primary-800">{pickLocalized(locale, entry.subject.name, entry.subject.bn_name)}</p>
       <p className="text-xs text-primary-500">
         {entry.versionName ? `${entry.className} - ${entry.versionName}` : entry.className}
       </p>
@@ -89,7 +92,7 @@ function SubjectCard({
 // native-<select> style. Kept separate rather than a shared component with
 // style branches, since the two contexts intentionally look nothing alike.
 export default function VideoLecturePage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token, userId } = useAuth()
   const navigate = useNavigate()
 
@@ -144,9 +147,9 @@ export default function VideoLecturePage() {
             if (!schoolClass || !subject) return null
 
             const version = pair.versionIds.length === 1 ? versionsById.get(pair.versionIds[0]) : undefined
-            const versionName = version ? (version.bn_name ?? version.name) : null
+            const versionName = version ? pickLocalized(locale, version.name, version.bn_name) : null
 
-            return { classId: pair.classId, className: schoolClass.bn_name ?? schoolClass.name, versionName, subject }
+            return { classId: pair.classId, className: pickLocalized(locale, schoolClass.name, schoolClass.bn_name), versionName, subject }
           })
           .filter((entry): entry is SubjectCardEntry => entry !== null)
 
@@ -177,7 +180,7 @@ export default function VideoLecturePage() {
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
         {ownClassLocked ? (
           <span className="inline-flex h-11 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
-            {t['student.videoLecture.yourClass'].replace('{class}', ownClass ? (ownClass.bn_name ?? ownClass.name) : '')}
+            {t['student.videoLecture.yourClass'].replace('{class}', ownClass ? pickLocalized(locale, ownClass.name, ownClass.bn_name) : '')}
           </span>
         ) : (
           <div className="w-full sm:w-56">
@@ -191,7 +194,7 @@ export default function VideoLecturePage() {
                 { value: '', label: t['student.videoLecture.allClasses'] },
                 ...classes.map((schoolClass) => ({
                   value: String(schoolClass.id),
-                  label: schoolClass.bn_name ?? schoolClass.name,
+                  label: pickLocalized(locale, schoolClass.name, schoolClass.bn_name),
                 })),
               ]}
             />
@@ -214,6 +217,7 @@ export default function VideoLecturePage() {
               tone={index % 2 === 0 ? 'primary' : 'secondary'}
               startLabel={t['student.videoLecture.start']}
               onStart={() => navigate(`/video-lecture/${entry.classId}/${entry.subject.id}`)}
+              locale={locale}
             />
           ))}
         </div>

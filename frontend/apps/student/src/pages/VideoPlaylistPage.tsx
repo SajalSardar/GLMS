@@ -16,6 +16,7 @@ import {
   type ChapterWithVideoCount,
 } from '../lib/resolveContent'
 import { useLocale } from '../lib/locale'
+import { pickLocalized, type Locale } from '@ttla/i18n'
 
 // Same pattern as BooksPage.tsx/VideoLecturePage.tsx — see the comment
 // there for why a translated `fallback` is used instead of the raw
@@ -36,14 +37,14 @@ function formatDuration(seconds: number | null): string {
   return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`
 }
 
-function chapterTitle(entry: ChapterWithVideoCount): string {
+function chapterTitle(entry: ChapterWithVideoCount, locale: Locale): string {
   const number = entry.chapter.bn_chapter_number ?? entry.chapter.chapter_number ?? ''
-  const name = entry.chapter.bn_name ?? entry.chapter.name
+  const name = pickLocalized(locale, entry.chapter.name, entry.chapter.bn_name)
   return `${number} ${name}`.trim()
 }
 
 export default function VideoPlaylistPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const navigate = useNavigate()
   const { classId: classIdParam, subjectId: subjectIdParam, chapterId: chapterIdParam } = useParams<{
     classId: string
@@ -179,13 +180,13 @@ export default function VideoPlaylistPage() {
   const selectedVideo = videos.find((video) => video.id === selectedVideoId) ?? null
   const selectedClass = classes.find((schoolClass) => schoolClass.id === classId)
   const selectedSubject = subjects.find((subject) => subject.id === subjectId)
-  const className = selectedClass ? (selectedClass.bn_name ?? selectedClass.name) : ''
-  const subjectName = selectedSubject ? (selectedSubject.bn_name ?? selectedSubject.name) : ''
+  const className = selectedClass ? pickLocalized(locale, selectedClass.name, selectedClass.bn_name) : ''
+  const subjectName = selectedSubject ? pickLocalized(locale, selectedSubject.name, selectedSubject.bn_name) : ''
 
   const versionsById = new Map(versions.map((version) => [version.id, version]))
   const selectedChapterEntry = chapters.find((entry) => entry.chapter.id === chapterId)
   const selectedVersion = selectedChapterEntry ? versionsById.get(selectedChapterEntry.book.class_version_id) : undefined
-  const versionName = selectedVersion ? (selectedVersion.bn_name ?? selectedVersion.name) : ''
+  const versionName = selectedVersion ? pickLocalized(locale, selectedVersion.name, selectedVersion.bn_name) : ''
 
   const breadcrumb = [className, subjectName, versionName].filter(Boolean).join(' : ')
 
@@ -231,7 +232,7 @@ export default function VideoPlaylistPage() {
                     : 'text-primary-800 hover:bg-primary-50'
                 }`}
               >
-                {chapterTitle(entry)}
+                {chapterTitle(entry, locale)}
               </button>
             ))}
           </nav>
