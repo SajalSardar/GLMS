@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listHolidays, type Holiday } from '@ttla/api-client'
+import { pickLocalized } from '@ttla/i18n'
 import { useLocale } from '../../lib/locale'
 import Pagination from './components/Pagination'
 
@@ -35,7 +36,7 @@ function InfoAlert({ message }: { message: string }) {
 // the management portal's Holiday Calendar page), every other actor
 // (including a logged-in student) only ever views it.
 export default function HolidayCalendarPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
 
   const [loading, setLoading] = useState(true)
   const [holidays, setHolidays] = useState<Holiday[]>([])
@@ -117,7 +118,7 @@ export default function HolidayCalendarPage() {
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{dayOrDateLabel(holiday)}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
-                      <span className="font-medium text-primary-900">{holiday.bn_name ?? holiday.name}</span>
+                      <span className="font-medium text-primary-900">{pickLocalized(locale, holiday.name, holiday.bn_name)}</span>
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{typeLabel(holiday)}</td>
                   </tr>

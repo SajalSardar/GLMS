@@ -9,6 +9,7 @@ import {
   type DashboardSummary,
   type MyAttendanceDay,
 } from '@ttla/api-client'
+import { pickLocalized, type Locale } from '@ttla/i18n'
 import { useAuth } from '@ttla/auth'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
@@ -55,10 +56,12 @@ function AttendanceTrendStrip({
   days,
   statusLabel,
   noDataLabel,
+  locale,
 }: {
   days: MyAttendanceDay[]
   statusLabel: Record<AttendanceStatus, string>
   noDataLabel: string
+  locale: Locale
 }) {
   const statusDot: Record<AttendanceStatus, string> = {
     present: 'bg-success-500',
@@ -101,7 +104,7 @@ function AttendanceTrendStrip({
           ) : (
             <>
               <span className="h-3 w-3 rounded-full bg-primary-200" />
-              <span className="text-xs text-primary-400">{day.holiday_name ?? '—'}</span>
+              <span className="text-xs text-primary-400">{pickLocalized(locale, day.holiday_name, day.holiday_bn_name) || '—'}</span>
             </>
           )}
         </div>
@@ -114,10 +117,12 @@ function UpcomingHolidaysCard({
   holidays,
   title,
   noHolidaysLabel,
+  locale,
 }: {
   holidays: DashboardSummary['upcoming_holidays']
   title: string
   noHolidaysLabel: string
+  locale: Locale
 }) {
   if (holidays === null) return null
 
@@ -133,7 +138,7 @@ function UpcomingHolidaysCard({
                 <span className="material-symbols-outlined !text-[20px]">event_busy</span>
               </div>
               <div>
-                <span className="block text-sm font-medium text-primary-900">{holiday.name}</span>
+                <span className="block text-sm font-medium text-primary-900">{pickLocalized(locale, holiday.name, holiday.bn_name)}</span>
                 <span className="block text-xs text-primary-600">
                   {holiday.start_date === holiday.end_date
                     ? formatShortDate(holiday.start_date)
@@ -177,7 +182,7 @@ function MaterialsNotice({ count }: { count: number }) {
 }
 
 export default function DashboardHomePage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { name, token } = useAuth()
   const { studentProfileId, isGuardian } = useActiveStudentProfile()
 
@@ -272,7 +277,7 @@ export default function DashboardHomePage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <DashboardCard title={t['student.dashboard.attendanceTrend']}>
-            <AttendanceTrendStrip days={attendanceDays} statusLabel={statusLabel} noDataLabel={t['student.dashboard.noAttendanceData']} />
+            <AttendanceTrendStrip days={attendanceDays} statusLabel={statusLabel} noDataLabel={t['student.dashboard.noAttendanceData']} locale={locale} />
           </DashboardCard>
         </div>
         <div className="lg:col-span-2">
@@ -280,6 +285,7 @@ export default function DashboardHomePage() {
             holidays={summary?.upcoming_holidays ?? null}
             title={t['student.dashboard.upcomingHolidays']}
             noHolidaysLabel={t['student.dashboard.noUpcomingHolidays']}
+            locale={locale}
           />
         </div>
       </div>
