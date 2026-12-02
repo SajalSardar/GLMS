@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@ttla/auth'
+import { pickLocalized } from '@ttla/i18n'
 import { ownStudentDashboard } from '../../lib/resolveContent'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
@@ -48,7 +49,7 @@ function InfoAlert({ message }: { message: string }) {
 }
 
 export default function ClassExamsPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { studentProfileId, isGuardian } = useActiveStudentProfile()
   const navigate = useNavigate()
@@ -85,14 +86,18 @@ export default function ClassExamsPage() {
         const taken: TakenExamRow[] = []
 
         for (const subject of dashboard.subjects) {
+          const subjectName = pickLocalized(locale, subject.subject_name, subject.subject_bn_name)
+
           for (const exam of subject.exams) {
+            const examName = pickLocalized(locale, exam.exam_name, exam.exam_bn_name)
+
             if (exam.attempts_used === 0) {
-              untaken.push({ examId: exam.exam_id, examName: exam.exam_name, subjectName: subject.subject_name })
+              untaken.push({ examId: exam.exam_id, examName, subjectName })
             } else {
               taken.push({
                 examId: exam.exam_id,
-                examName: exam.exam_name,
-                subjectName: subject.subject_name,
+                examName,
+                subjectName,
                 bestScore: exam.best_score,
                 totalPossibleMarks: exam.total_possible_marks,
                 passed: exam.passed,
@@ -117,7 +122,7 @@ export default function ClassExamsPage() {
     return () => {
       active = false
     }
-  }, [token, studentProfileId])
+  }, [token, studentProfileId, locale])
 
   const untakenTotalPages = Math.max(1, Math.ceil(untakenExams.length / PAGE_SIZE))
   const untakenCurrentPage = Math.min(untakenPage, untakenTotalPages)

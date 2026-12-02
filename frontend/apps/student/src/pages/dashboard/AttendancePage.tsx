@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getMyAttendance, type AttendanceStatus, type MyAttendance } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
+import { pickLocalized } from '@ttla/i18n'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
 
@@ -49,7 +50,7 @@ const STATUS_BOX: Record<AttendanceStatus, string> = {
 export default function AttendancePage() {
   const { token } = useAuth()
   const { studentProfileId, isGuardian } = useActiveStudentProfile()
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
 
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
@@ -100,7 +101,9 @@ export default function AttendancePage() {
 
   const days = attendance?.days ?? []
   const leadingBlanks = days.length > 0 ? parseLocalDate(days[0].date).getDay() : 0
-  const cells: Array<{ date: string; status: AttendanceStatus | null; holiday_name: string | null } | null> = [
+  const cells: Array<
+    { date: string; status: AttendanceStatus | null; holiday_name: string | null; holiday_bn_name: string | null } | null
+  > = [
     ...Array.from({ length: leadingBlanks }, () => null),
     ...days,
   ]
@@ -177,30 +180,32 @@ export default function AttendancePage() {
                   </div>
                 ))}
 
-                {cells.map((cell, index) =>
-                  cell === null ? (
-                    <div key={`blank-${index}`} className="aspect-square" />
-                  ) : (
+                {cells.map((cell, index) => {
+                  if (cell === null) return <div key={`blank-${index}`} className="aspect-square" />
+
+                  const holidayName = cell.holiday_name ? pickLocalized(locale, cell.holiday_name, cell.holiday_bn_name) : null
+
+                  return (
                     <div
                       key={cell.date}
-                      title={cell.holiday_name ?? undefined}
+                      title={holidayName ?? undefined}
                       className={`flex aspect-square flex-col items-center justify-center overflow-hidden rounded-md border px-0.5 text-xs font-semibold ${
                         cell.status
                           ? STATUS_BOX[cell.status]
-                          : cell.holiday_name
+                          : holidayName
                             ? 'border-gray-200 bg-gray-50 text-gray-600'
                             : 'border-gray-100 font-medium text-gray-400'
                       }`}
                     >
                       <span>{Number(cell.date.slice(-2))}</span>
-                      {cell.holiday_name && !cell.status && (
+                      {holidayName && !cell.status && (
                         <span className="line-clamp-1 w-full text-center text-xs leading-tight font-normal text-ellipsis">
-                          {cell.holiday_name}
+                          {holidayName}
                         </span>
                       )}
                     </div>
-                  ),
-                )}
+                  )
+                })}
               </div>
             </div>
 
