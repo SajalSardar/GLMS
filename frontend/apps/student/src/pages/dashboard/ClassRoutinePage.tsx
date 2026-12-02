@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getSchool, listMyClassRoutines, type ClassRoutine, type School } from '@ttla/api-client'
+import { pickLocalized } from '@ttla/i18n'
 import { useAuth } from '@ttla/auth'
 import type { CommonStrings } from '@ttla/i18n'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
@@ -92,7 +93,7 @@ function buildColumns(routines: ClassRoutine[]): { columns: Column[]; periodTime
 // class_version tuple by ClassRoutineController::mine(), so there's no
 // class/section picker here: there's nothing to pick.
 export default function ClassRoutinePage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { studentProfileId, isGuardian } = useActiveStudentProfile()
 
@@ -150,11 +151,11 @@ export default function ClassRoutinePage() {
   const { columns, periodTimes } = buildColumns(routines)
 
   const first = routines[0]
-  const className = first?.class ? (first.class.bn_name ?? first.class.name) : ''
+  const className = first?.class ? pickLocalized(locale, first.class.name, first.class.bn_name) : ''
   const academicYearName = first?.academic_year?.name ?? ''
-  const versionName = first?.class_version ? (first.class_version.bn_name ?? first.class_version.name) : ''
-  const shiftName = first?.shift ? (first.shift.bn_name ?? first.shift.name) : ''
-  const sectionName = first?.section ? (first.section.bn_name ?? first.section.name) : ''
+  const versionName = first?.class_version ? pickLocalized(locale, first.class_version.name, first.class_version.bn_name) : ''
+  const shiftName = first?.shift ? pickLocalized(locale, first.shift.name, first.shift.bn_name) : ''
+  const sectionName = first?.section ? pickLocalized(locale, first.section.name, first.section.bn_name) : ''
 
   return (
     <section className="px-4 py-6 print:px-0 print:py-0 lg:px-6">
@@ -255,7 +256,7 @@ export default function ClassRoutinePage() {
                         {entry && (
                           <>
                             <div className="font-medium text-primary-900">
-                              {entry.subject ? (entry.subject.bn_name ?? entry.subject.name) : ''}
+                              {entry.subject ? pickLocalized(locale, entry.subject.name, entry.subject.bn_name) : ''}
                             </div>
                             {entry.teacher && <div className="text-xs text-gray-500">{entry.teacher.name}</div>}
                             {entry.classroom && <div className="text-xs text-gray-500">{entry.classroom.name}</div>}
