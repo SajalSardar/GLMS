@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type Book, type SchoolClass, type Subject } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
+import { pickLocalized } from '@ttla/i18n'
 import { allClasses, currentYearBooks, ownClassId, subjectsForClass } from '../../lib/resolveContent'
 import { useLocale } from '../../lib/locale'
 import Pagination from './components/Pagination'
@@ -39,7 +40,7 @@ function InfoAlert({ message }: { message: string }) {
 // separate component rather than a shared one with style branches, since
 // the two contexts intentionally look nothing alike.
 export default function BooksPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token, userId } = useAuth()
 
   const [classes, setClasses] = useState<SchoolClass[]>([])
@@ -174,7 +175,7 @@ export default function BooksPage() {
 
         {ownClassLocked ? (
           <span className="inline-flex h-11 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
-            {t['student.books.yourClass'].replace('{class}', ownClass ? (ownClass.bn_name ?? ownClass.name) : '')}
+            {t['student.books.yourClass'].replace('{class}', ownClass ? pickLocalized(locale, ownClass.name, ownClass.bn_name) : '')}
           </span>
         ) : (
           <div className="w-full sm:w-56">
@@ -191,7 +192,7 @@ export default function BooksPage() {
                 { value: '', label: t['student.books.allClasses'] },
                 ...classes.map((schoolClass) => ({
                   value: String(schoolClass.id),
-                  label: schoolClass.bn_name ?? schoolClass.name,
+                  label: pickLocalized(locale, schoolClass.name, schoolClass.bn_name),
                 })),
               ]}
             />
@@ -211,7 +212,7 @@ export default function BooksPage() {
             disabled={!classId}
             options={[
               { value: '', label: t['student.books.allSubjects'] },
-              ...subjects.map((subject) => ({ value: String(subject.id), label: subject.bn_name ?? subject.name })),
+              ...subjects.map((subject) => ({ value: String(subject.id), label: pickLocalized(locale, subject.name, subject.bn_name) })),
             ]}
           />
         </div>
@@ -245,13 +246,13 @@ export default function BooksPage() {
                         {(currentPage - 1) * PAGE_SIZE + index + 1}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
-                        <span className="font-medium text-primary-900">{book.bn_name ?? book.name}</span>
+                        <span className="font-medium text-primary-900">{pickLocalized(locale, book.name, book.bn_name)}</span>
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">
-                        {schoolClass ? (schoolClass.bn_name ?? schoolClass.name) : ''}
+                        {schoolClass ? pickLocalized(locale, schoolClass.name, schoolClass.bn_name) : ''}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">
-                        {book.class_version ? (book.class_version.bn_name ?? book.class_version.name) : ''}
+                        {book.class_version ? pickLocalized(locale, book.class_version.name, book.class_version.bn_name) : ''}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{book.academic_year?.name ?? ''}</td>
                       <td className="px-5 py-3.5 whitespace-nowrap">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type Book, type SchoolClass, type Subject } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
+import { pickLocalized } from '@ttla/i18n'
 import { allClasses, currentYearBooks, ownClassId, subjectsForClass } from '../lib/resolveContent'
 import { useLocale } from '../lib/locale'
 
@@ -37,7 +38,7 @@ function InfoAlert({ message }: { message: string }) {
 // from the dashboard's management-portal-styled pages/dashboard/BooksPage.tsx
 // — the two contexts' designs are not meant to match.
 export default function BooksPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token, userId } = useAuth()
 
   const [classes, setClasses] = useState<SchoolClass[]>([])
@@ -161,7 +162,7 @@ export default function BooksPage() {
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {ownClassLocked ? (
           <span className="inline-flex h-11 items-center rounded-md bg-primary-50 px-3 text-sm font-semibold text-primary-700">
-            {t['student.books.yourClass'].replace('{class}', ownClass ? (ownClass.bn_name ?? ownClass.name) : '')}
+            {t['student.books.yourClass'].replace('{class}', ownClass ? pickLocalized(locale, ownClass.name, ownClass.bn_name) : '')}
           </span>
         ) : (
           <select
@@ -175,7 +176,7 @@ export default function BooksPage() {
             <option value="">{t['student.books.allClasses']}</option>
             {classes.map((schoolClass) => (
               <option key={schoolClass.id} value={schoolClass.id}>
-                {schoolClass.bn_name ?? schoolClass.name}
+                {pickLocalized(locale, schoolClass.name, schoolClass.bn_name)}
               </option>
             ))}
           </select>
@@ -193,7 +194,7 @@ export default function BooksPage() {
           <option value="">{t['student.books.allSubjects']}</option>
           {subjects.map((subject) => (
             <option key={subject.id} value={subject.id}>
-              {subject.bn_name ?? subject.name}
+              {pickLocalized(locale, subject.name, subject.bn_name)}
             </option>
           ))}
         </select>
@@ -244,13 +245,13 @@ export default function BooksPage() {
                   return (
                     <tr key={book.id}>
                       <td className="border-b border-gray-100 px-5 py-4 whitespace-nowrap">
-                        <span className="font-medium text-primary-900">{book.bn_name ?? book.name}</span>
+                        <span className="font-medium text-primary-900">{pickLocalized(locale, book.name, book.bn_name)}</span>
                       </td>
                       <td className="border-b border-gray-100 px-5 py-4 whitespace-nowrap text-gray-500">
-                        {schoolClass ? (schoolClass.bn_name ?? schoolClass.name) : ''}
+                        {schoolClass ? pickLocalized(locale, schoolClass.name, schoolClass.bn_name) : ''}
                       </td>
                       <td className="border-b border-gray-100 px-5 py-4 whitespace-nowrap text-gray-500">
-                        {book.class_version ? (book.class_version.bn_name ?? book.class_version.name) : ''}
+                        {book.class_version ? pickLocalized(locale, book.class_version.name, book.class_version.bn_name) : ''}
                       </td>
                       <td className="border-b border-gray-100 px-5 py-4 whitespace-nowrap text-gray-500">
                         {book.academic_year?.name ?? ''}
