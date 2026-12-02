@@ -2951,8 +2951,25 @@ export interface AcademicExamMarksheetSubject {
   passed: boolean
 }
 
+export interface AcademicExamMarksheetHeader {
+  school_name: string | null
+  school_bn_name: string | null
+  class_name: string | null
+  class_bn_name: string | null
+  section_name: string | null
+  section_bn_name: string | null
+  shift_name: string | null
+  shift_bn_name: string | null
+  version_name: string | null
+  version_bn_name: string | null
+  student_name: string | null
+  student_bn_name: string | null
+  roll_number: string | null
+}
+
 export interface AcademicExamMarksheet {
   student_profile_id: number
+  header: AcademicExamMarksheetHeader
   subjects: AcademicExamMarksheetSubject[]
   gpa: number
   result: 'pass' | 'fail'

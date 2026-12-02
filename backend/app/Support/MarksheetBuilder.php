@@ -28,6 +28,15 @@ class MarksheetBuilder
     /**
      * @return array{
      *   student_profile_id: int,
+     *   header: array{
+     *     school_name:?string, school_bn_name:?string,
+     *     class_name:?string, class_bn_name:?string,
+     *     section_name:?string, section_bn_name:?string,
+     *     shift_name:?string, shift_bn_name:?string,
+     *     version_name:?string, version_bn_name:?string,
+     *     student_name:?string, student_bn_name:?string,
+     *     roll_number:?string,
+     *   },
      *   subjects: list<array{subject_id:int, subject_name:string,
      *     cq:?int, cq_full:?int, mcq:?int, mcq_full:?int,
      *     practical:?int, practical_full:?int,
@@ -62,6 +71,7 @@ class MarksheetBuilder
 
         return [
             'student_profile_id' => $profile->id,
+            'header' => $this->header($profile, $term->id, $academicYearId),
             'subjects' => $subjects->values()->all(),
             'gpa' => $gpa,
             'result' => $result,
@@ -69,6 +79,48 @@ class MarksheetBuilder
             'section_total_students' => $sectionTotal,
             'class_position' => $classPosition,
             'class_total_students' => $classTotal,
+        ];
+    }
+
+    /**
+     * The marksheet's letterhead data — school/class/section/shift/version
+     * plus the student's own name/roll — resolved against the HISTORICAL
+     * exam section (examClassAndSection()), same as every other figure on
+     * this marksheet, so a promotion/transfer never changes what an
+     * already-published marksheet says about where the exam was sat.
+     *
+     * @return array{school_name:?string, school_bn_name:?string,
+     *   class_name:?string, class_bn_name:?string,
+     *   section_name:?string, section_bn_name:?string,
+     *   shift_name:?string, shift_bn_name:?string,
+     *   version_name:?string, version_bn_name:?string,
+     *   student_name:?string, student_bn_name:?string,
+     *   roll_number:?string}
+     */
+    private function header(StudentProfile $profile, int $termId, int $academicYearId): array
+    {
+        [, $examSectionId] = $this->examClassAndSection($profile, $termId, $academicYearId);
+
+        $section = $examSectionId !== null
+            ? Section::with(['shift.classVersion.schoolClass', 'shift.school'])->find($examSectionId)
+            : null;
+        $shift = $section?->shift;
+        $classVersion = $shift?->classVersion;
+
+        return [
+            'school_name' => $shift?->school?->name,
+            'school_bn_name' => $shift?->school?->bn_name,
+            'class_name' => $classVersion?->schoolClass?->name,
+            'class_bn_name' => $classVersion?->schoolClass?->bn_name,
+            'section_name' => $section?->name,
+            'section_bn_name' => $section?->bn_name,
+            'shift_name' => $shift?->name,
+            'shift_bn_name' => $shift?->bn_name,
+            'version_name' => $classVersion?->name,
+            'version_bn_name' => $classVersion?->bn_name,
+            'student_name' => $profile->user?->name,
+            'student_bn_name' => $profile->user?->bn_name,
+            'roll_number' => $profile->roll_number,
         ];
     }
 

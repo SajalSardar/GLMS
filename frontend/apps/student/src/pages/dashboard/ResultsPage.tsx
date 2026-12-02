@@ -143,6 +143,43 @@ export default function ResultsPage() {
 
           {!loadingMarksheet && marksheet && marksheet.subjects.length > 0 && (
             <div className="mt-4 rounded-md bg-white p-6 shadow-sm print:mt-0 print:rounded-none print:p-0 print:shadow-none">
+              {(() => {
+                const header = marksheet.header
+                const schoolName = header.school_bn_name ?? header.school_name ?? ''
+                const className = header.class_bn_name ?? header.class_name ?? ''
+                const sectionName = header.section_bn_name ?? header.section_name ?? ''
+                const shiftName = header.shift_bn_name ?? header.shift_name ?? ''
+                const versionName = header.version_bn_name ?? header.version_name ?? ''
+                const studentName = header.student_bn_name ?? header.student_name ?? ''
+                const rollNumber = header.roll_number ?? ''
+
+                return (
+                  <div className="mb-4 border-b border-gray-100 pb-4 text-center">
+                    <p className="text-lg font-bold text-primary-900">{schoolName}</p>
+                    <p className="mt-1 text-sm font-medium text-primary-700">
+                      {[className, versionName, shiftName, sectionName].filter(Boolean).join(' • ')}
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm text-gray-700">
+                      {studentName && (
+                        <span>
+                          <span className="font-medium text-gray-500">{t['student.results.studentLabel']}:</span> {studentName}
+                        </span>
+                      )}
+                      {className && (
+                        <span>
+                          <span className="font-medium text-gray-500">{t['student.results.classLabel']}:</span> {className}
+                        </span>
+                      )}
+                      {rollNumber && (
+                        <span>
+                          <span className="font-medium text-gray-500">{t['student.results.rollLabel']}:</span> {rollNumber}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
+              })()}
+
               <div className="overflow-x-auto rounded-md border border-gray-100">
                 <table className="w-full min-w-[32rem] text-sm">
                   <thead className="bg-primary-50 text-xs font-medium tracking-wide text-gray-500 uppercase">
