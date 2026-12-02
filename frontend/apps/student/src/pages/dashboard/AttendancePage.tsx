@@ -113,15 +113,16 @@ export default function AttendancePage() {
   // otherwise crowd out the one-off government holidays this list exists
   // to surface — 3+ occurrences in one month is treated as recurring and
   // shown once, without its dates; anything rarer keeps its date(s).
-  const holidaysByName = new Map<string, Date[]>()
+  const holidaysByName = new Map<string, { dates: Date[]; bnName: string | null }>()
   for (const day of days) {
     if (!day.holiday_name) continue
-    const dates = holidaysByName.get(day.holiday_name) ?? []
-    dates.push(parseLocalDate(day.date))
-    holidaysByName.set(day.holiday_name, dates)
+    const entry = holidaysByName.get(day.holiday_name) ?? { dates: [], bnName: day.holiday_bn_name }
+    entry.dates.push(parseLocalDate(day.date))
+    holidaysByName.set(day.holiday_name, entry)
   }
-  const holidayGroups = [...holidaysByName.entries()].map(([name, dates]) => ({
+  const holidayGroups = [...holidaysByName.entries()].map(([name, { dates, bnName }]) => ({
     name,
+    bnName,
     dates,
     recurring: dates.length > 2,
   }))
@@ -221,7 +222,7 @@ export default function AttendancePage() {
                         {!group.recurring && (
                           <span className="mr-1 font-medium text-gray-500">{group.dates.map((date) => date.getDate()).join(', ')}</span>
                         )}
-                        <span>{group.name}</span>
+                        <span>{pickLocalized(locale, group.name, group.bnName)}</span>
                         {group.recurring && <span className="ml-1 text-xs text-gray-400">({t['student.attendance.recurringHoliday']})</span>}
                       </span>
                     </li>
