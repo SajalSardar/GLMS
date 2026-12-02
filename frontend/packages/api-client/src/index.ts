@@ -2941,6 +2941,7 @@ export function unpublishAcademicExamResults(
 export interface AcademicExamMarksheetSubject {
   subject_id: number
   subject_name: string
+  subject_name_en: string
   cq: number | null
   cq_full: number | null
   mcq: number | null
@@ -2951,6 +2952,7 @@ export interface AcademicExamMarksheetSubject {
   total_full: number
   percent: number
   grade_name: string | null
+  grade_name_en: string | null
   grade_point: number | null
   passed: boolean
 }

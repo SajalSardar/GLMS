@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AcademicExamMark;
 use App\Models\AcademicExamPublication;
 use App\Models\AcademicExamTerm;
+use App\Models\AcademicGradeConfigure;
 use App\Models\AcademicSubjectMarkConfigure;
 use App\Models\AcademicYear;
 use App\Models\ClassVersion;
@@ -145,6 +146,28 @@ class AcademicExamMarkMineControllerTest extends TestCase
             ->assertJsonPath('data.subjects.0.cq', 90)
             ->assertJsonPath('data.section_position', 1)
             ->assertJsonPath('data.section_total_students', 1);
+    }
+
+    public function test_mine_includes_english_only_subject_and_grade_name_siblings(): void
+    {
+        $this->subject->update(['bn_name' => 'গণিত']);
+        AcademicGradeConfigure::create([
+            'min_percent' => 80,
+            'max_percent' => 100,
+            'grade_name' => 'A+',
+            'bn_grade_name' => 'এ প্লাস',
+            'grade_point' => 5,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson("/api/v1/academic-exam-marks/mine?academic_exam_term_id={$this->publishedTerm->id}&academic_year_id={$this->year->id}")
+            ->assertOk()
+            ->assertJsonPath('data.subjects.0.subject_name', 'গণিত')
+            ->assertJsonPath('data.subjects.0.subject_name_en', 'Mathematics')
+            ->assertJsonPath('data.subjects.0.grade_name', 'এ প্লাস')
+            ->assertJsonPath('data.subjects.0.grade_name_en', 'A+');
     }
 
     public function test_mine_404s_for_an_unpublished_term(): void

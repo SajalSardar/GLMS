@@ -188,10 +188,10 @@ class MarksheetBuilder
      * what actually keeps that state from being reachable in practice.
      *
      * @return Collection<int, array{subject_id:int, subject_name:string,
-     *   cq:?int, cq_full:?int, mcq:?int, mcq_full:?int,
+     *   subject_name_en:string, cq:?int, cq_full:?int, mcq:?int, mcq_full:?int,
      *   practical:?int, practical_full:?int,
      *   total_obtained:int, total_full:int, percent:float,
-     *   grade_name:?string, grade_point:?float, passed:bool}>
+     *   grade_name:?string, grade_name_en:?string, grade_point:?float, passed:bool}>
      */
     private function subjectResults(StudentProfile $profile, int $termId, int $academicYearId): Collection
     {
@@ -259,6 +259,7 @@ class MarksheetBuilder
                 return [
                     'subject_id' => $mark->subject_id,
                     'subject_name' => $mark->subject?->bn_name ?? $mark->subject?->name ?? '',
+                    'subject_name_en' => $mark->subject?->name ?? '',
                     'cq' => $mark->cq_marks_obtained,
                     'cq_full' => $configure->cq_full_marks,
                     'mcq' => $mark->mcq_marks_obtained,
@@ -269,6 +270,7 @@ class MarksheetBuilder
                     'total_full' => $totalFull,
                     'percent' => $percent,
                     'grade_name' => $grade?->bn_grade_name ?? $grade?->grade_name,
+                    'grade_name_en' => $grade?->grade_name,
                     'grade_point' => $grade !== null ? (float) $grade->grade_point : null,
                     'passed' => $passed,
                 ];
