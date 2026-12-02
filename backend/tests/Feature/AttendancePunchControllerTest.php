@@ -450,7 +450,7 @@ class AttendancePunchControllerTest extends TestCase
 
         $this->assertDatabaseHas('attendances', [
             'student_profile_id' => $this->studentProfileA->id,
-            'date' => '2026-12-01 00:00:00',
+            'date' => '2026-12-01',
             'status' => 'present',
         ]);
     }

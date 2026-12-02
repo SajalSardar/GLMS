@@ -29,7 +29,19 @@ class TeacherAttendance extends Model
     protected function casts(): array
     {
         return [
-            'date' => 'date',
+            // Explicit Y-m-d format, not the bare 'date' cast: Eloquent's
+            // write path for a bare 'date' cast still serializes through
+            // the connection grammar's full datetime format ('Y-m-d
+            // H:i:s'), so a bare cast stores e.g. "2026-11-30 00:00:00"
+            // despite the column being a DATE column. That value sorts
+            // lexicographically AFTER the date-only string "2026-11-30",
+            // so report()'s/mine()'s whereBetween('date', [...->toDateString()])
+            // upper-bound check silently excludes a row dated on the last
+            // day of the queried range (same bug, same fix, as Attendance).
+            // Forcing the Y-m-d format makes Eloquent write (and the DB
+            // store) a plain date string matching every date-only
+            // comparison already used against this column elsewhere.
+            'date' => 'date:Y-m-d',
             'check_in_at' => 'datetime',
             'check_out_at' => 'datetime',
         ];
