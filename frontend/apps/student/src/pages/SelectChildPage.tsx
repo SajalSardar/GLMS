@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { listMyChildren, type StudentProfile } from '@ttla/api-client'
+import { pickLocalized } from '@ttla/i18n'
 import { useAuth } from '@ttla/auth'
 import { useLocale } from '../lib/locale'
 import { useGuardianChild } from '../lib/guardianChild'
@@ -13,7 +14,7 @@ import { useGuardianChild } from '../lib/guardianChild'
 export default function SelectChildPage() {
   const { token, role, clearToken } = useAuth()
   const { setSelectedChildId } = useGuardianChild()
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const navigate = useNavigate()
 
   const [children, setChildren] = useState<StudentProfile[] | null>(null)
@@ -71,7 +72,9 @@ export default function SelectChildPage() {
               onClick={() => selectChild(child)}
               className="cursor-pointer rounded-lg border border-primary-100 bg-white p-5 text-left shadow-sm transition-colors hover:border-primary-500"
             >
-              <span className="block text-base font-semibold text-primary-900">{child.user?.name ?? child.student_id}</span>
+              <span className="block text-base font-semibold text-primary-900">
+                {pickLocalized(locale, child.user?.name, child.user?.bn_name) || child.student_id}
+              </span>
               <span className="mt-1 block text-sm text-primary-600">
                 {child.class?.name ?? ''}
                 {child.section?.name ? ` · ${child.section.name}` : ''}

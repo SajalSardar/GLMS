@@ -252,6 +252,21 @@ class GuardianControllerTest extends TestCase
         $this->assertTrue($ids->contains($profileB->id));
     }
 
+    public function test_my_children_includes_each_childs_bn_name(): void
+    {
+        $guardianUser = GuardianUser::factory()->create();
+        $guardian = Guardian::create(['user_id' => $guardianUser->id, 'name' => 'Guardian', 'phone' => '0100000031']);
+
+        $child = StudentUser::factory()->create(['bn_name' => 'শিশু']);
+        $profile = StudentProfile::create(['user_id' => $child->id, 'roll_number' => '1']);
+        $guardian->students()->attach($profile->id, ['relation' => 'father', 'is_primary' => true]);
+
+        $this->actingAs($guardianUser, 'sanctum')
+            ->getJson('/api/v1/guardians/me/children')
+            ->assertOk()
+            ->assertJsonPath('data.0.user.bn_name', 'শিশু');
+    }
+
     public function test_my_children_is_empty_for_a_guardian_with_no_profile(): void
     {
         $guardianUser = GuardianUser::factory()->create();

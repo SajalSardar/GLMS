@@ -21,6 +21,7 @@ class UserResource extends JsonResource
             'updated_by_type' => $this->updated_by_type,
             'updated_by_id' => $this->updated_by_id,
             'name' => $this->name,
+            'bn_name' => $this->bn_name,
             'email' => $this->email,
             'phone' => $this->phone,
             'role' => $this->whenLoaded('role', fn () => [

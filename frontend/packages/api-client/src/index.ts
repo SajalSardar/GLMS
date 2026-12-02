@@ -2139,7 +2139,7 @@ export interface StudentProfile {
   present_address: string | null
   permanent_address: string | null
   photo_path: string | null
-  user?: { id: number; name: string; email: string | null; phone: string | null } | null
+  user?: { id: number; name: string; bn_name: string | null; email: string | null; phone: string | null } | null
   school?: School | null
   district?: District | null
   class?: SchoolClass | null
