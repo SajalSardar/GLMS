@@ -5,6 +5,7 @@ import {
   type AcademicExamMarksheet,
   type MyAcademicExamResultTerm,
 } from '@ttla/api-client'
+import { pickLocalized } from '@ttla/i18n'
 import { useAuth } from '@ttla/auth'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
@@ -15,7 +16,7 @@ import { useLocale } from '../../lib/locale'
 export default function ResultsPage() {
   const { token } = useAuth()
   const { studentProfileId, isGuardian } = useActiveStudentProfile()
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
 
   const [loadingTerms, setLoadingTerms] = useState(true)
   const [terms, setTerms] = useState<MyAcademicExamResultTerm[]>([])
@@ -145,12 +146,12 @@ export default function ResultsPage() {
             <div className="mt-4 rounded-md bg-white p-6 shadow-sm print:mt-0 print:rounded-none print:p-0 print:shadow-none">
               {(() => {
                 const header = marksheet.header
-                const schoolName = header.school_bn_name ?? header.school_name ?? ''
-                const className = header.class_bn_name ?? header.class_name ?? ''
-                const sectionName = header.section_bn_name ?? header.section_name ?? ''
-                const shiftName = header.shift_bn_name ?? header.shift_name ?? ''
-                const versionName = header.version_bn_name ?? header.version_name ?? ''
-                const studentName = header.student_bn_name ?? header.student_name ?? ''
+                const schoolName = pickLocalized(locale, header.school_name, header.school_bn_name)
+                const className = pickLocalized(locale, header.class_name, header.class_bn_name)
+                const sectionName = pickLocalized(locale, header.section_name, header.section_bn_name)
+                const shiftName = pickLocalized(locale, header.shift_name, header.shift_bn_name)
+                const versionName = pickLocalized(locale, header.version_name, header.version_bn_name)
+                const studentName = pickLocalized(locale, header.student_name, header.student_bn_name)
                 const rollNumber = header.roll_number ?? ''
 
                 return (
@@ -195,14 +196,18 @@ export default function ResultsPage() {
                   <tbody>
                     {marksheet.subjects.map((subject) => (
                       <tr key={subject.subject_id} className="border-t border-gray-100">
-                        <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-900">{subject.subject_name}</td>
+                        <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-900">
+                          {locale === 'en' ? subject.subject_name_en : subject.subject_name}
+                        </td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.cq ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.mcq ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.practical ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">
                           {subject.total_obtained} / {subject.total_full}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.grade_name ?? '—'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-gray-600">
+                          {(locale === 'en' ? subject.grade_name_en : subject.grade_name) ?? '—'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
