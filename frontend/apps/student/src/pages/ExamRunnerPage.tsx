@@ -637,7 +637,7 @@ export default function ExamRunnerPage() {
             return (
               <div key={question.id} className="rounded-lg border border-primary-100 p-4">
                 <p className="font-semibold text-primary-800">
-                  {index + 1}. {question.bn_question_text ?? question.question_text}
+                  {index + 1}. {pickLocalized(locale, question.question_text, question.bn_question_text)}
                 </p>
                 <div className="mt-3 flex flex-col gap-2">
                   {question.options.map((option) => (
@@ -652,7 +652,7 @@ export default function ExamRunnerPage() {
                         onChange={(event) => handleOptionChange(question, option.id, event.target.checked)}
                         className="h-4 w-4 flex-shrink-0"
                       />
-                      {option.option_text}
+                      {pickLocalized(locale, option.option_text, option.bn_option_text)}
                     </label>
                   ))}
                 </div>

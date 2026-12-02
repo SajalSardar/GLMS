@@ -251,14 +251,14 @@ export default function VideoPlaylistPage() {
                     key={selectedVideo.id}
                     className="h-full w-full"
                     src={selectedVideo.embed_url}
-                    title={selectedVideo.bn_title ?? selectedVideo.title}
+                    title={pickLocalized(locale, selectedVideo.title, selectedVideo.bn_title)}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
                 </div>
 
                 <div className="mt-4">
-                  <h1 className="text-xl font-bold text-primary-800">{selectedVideo.bn_title ?? selectedVideo.title}</h1>
+                  <h1 className="text-xl font-bold text-primary-800">{pickLocalized(locale, selectedVideo.title, selectedVideo.bn_title)}</h1>
                   {selectedVideo.instructor_name && (
                     <p className="mt-1 text-sm text-primary-600">
                       {t['student.videoLecture.instructor']}: {selectedVideo.instructor_name}
@@ -285,7 +285,7 @@ export default function VideoPlaylistPage() {
                         : 'border-primary-100 text-primary-800 hover:border-primary-300'
                     }`}
                   >
-                    <p className="font-semibold">{video.bn_title ?? video.title}</p>
+                    <p className="font-semibold">{pickLocalized(locale, video.title, video.bn_title)}</p>
                     <p className="mt-1 text-xs text-primary-500">
                       {formatDuration(video.duration_seconds)}
                       {video.instructor_name ? ` · ${video.instructor_name}` : ''}

@@ -1337,6 +1337,14 @@ export function deleteQuestion(id: number, token: string): Promise<void> {
 export interface ExamQuestionOption {
   id: number
   option_text: string
+  // Present for the manual/fixed_random (ExamQuestionResource ->
+  // QuestionResource -> QuestionOptionResource) and per_attempt_random
+  // (QuestionResource via GuestExamAttemptController::randomDraw) paths —
+  // both serialize real QuestionOption rows, which carry it. Absent for a
+  // TRACKED attempt's questions (ExamAttemptResource builds its own
+  // options array and never includes it) — pickLocalized() already falls
+  // back to option_text when this is missing, so that path is unaffected.
+  bn_option_text?: string | null
   is_correct: boolean | null
 }
 

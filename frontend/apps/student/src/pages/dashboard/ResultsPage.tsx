@@ -196,8 +196,13 @@ export default function ResultsPage() {
                   <tbody>
                     {marksheet.subjects.map((subject) => (
                       <tr key={subject.subject_id} className="border-t border-gray-100">
+                        {/* Not pickLocalized: subject_name/subject_name_en are each already
+                            fully resolved for one language (subject_name is Bangla-preferred,
+                            subject_name_en is always plain English), not a raw name/bn_name
+                            pair — pickLocalized(locale, subject.subject_name, subject.subject_name_en)
+                            would show Bangla even in English mode. */}
                         <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-900">
-                          {locale === 'en' ? subject.subject_name_en : subject.subject_name}
+                          {(locale === 'en' ? subject.subject_name_en : subject.subject_name) || subject.subject_name}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.cq ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.mcq ?? '—'}</td>
