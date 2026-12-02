@@ -48,7 +48,7 @@ function LanguageSwitcher({
           locale === 'bn' ? 'bg-primary-500 text-white' : 'text-primary-700 hover:bg-primary-50'
         }`}
       >
-        বাং
+        BN
       </button>
       <button
         type="button"

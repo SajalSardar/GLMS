@@ -9,7 +9,7 @@ function isLocale(value: string | null): value is Locale {
 
 function getStoredLocale(): Locale {
   const stored = localStorage.getItem(LOCALE_STORAGE_KEY)
-  return isLocale(stored) ? stored : 'bn'
+  return isLocale(stored) ? stored : 'en'
 }
 
 function storeLocale(locale: Locale): void {
@@ -25,9 +25,9 @@ export interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue | null>(null)
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  // Default is 'bn' (not getCommonStrings()'s own 'en' default) to match
-  // this app's pre-existing behavior: every page hardcoded getCommonStrings('bn')
-  // before this provider existed.
+  // Default is 'en' — first-time visitors with no stored preference see
+  // English; switching to Bangla (and bilingual database content following
+  // it) is an explicit opt-in via the header's language switcher.
   const [locale, setLocaleState] = useState<Locale>(() => getStoredLocale())
 
   const setLocale = useCallback((next: Locale) => {
