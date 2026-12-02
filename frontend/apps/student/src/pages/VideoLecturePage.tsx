@@ -161,7 +161,7 @@ export default function VideoLecturePage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [locale])
 
   const visibleEntries = classFilter === null ? allEntries : allEntries.filter((entry) => entry.classId === classFilter)
   const ownClass = ownClassLocked && classFilter !== null ? classesById.get(classFilter) : undefined
