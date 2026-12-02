@@ -172,15 +172,18 @@ export default function ExamsPage() {
   const [error, setError] = useState<string | null>(null)
 
   const [pastAttempts, setPastAttempts] = useState<ExamAttempt[]>([])
+  const [pastAttemptsLoading, setPastAttemptsLoading] = useState(true)
   const [pastAttemptsPage, setPastAttemptsPage] = useState(1)
 
   useEffect(() => {
     if (!token || (isGuardian && !studentProfileId)) {
       setPastAttempts([])
+      setPastAttemptsLoading(false)
       return
     }
 
     let active = true
+    setPastAttemptsLoading(true)
 
     // Deliberately not cached (unlike ownClassId()/allClasses() above) —
     // submitting a new practice exam should show up here on the very next
@@ -192,6 +195,9 @@ export default function ExamsPage() {
       })
       .catch(() => {
         if (active) setPastAttempts([])
+      })
+      .finally(() => {
+        if (active) setPastAttemptsLoading(false)
       })
 
     return () => {
@@ -444,6 +450,10 @@ export default function ExamsPage() {
         </>
       )}
       </>
+      )}
+
+      {isGuardian && !pastAttemptsLoading && pastAttempts.length === 0 && (
+        <InfoAlert message={t['student.practiceExam.emptyGuardian']} />
       )}
 
       {pastAttempts.length > 0 && (

@@ -140,6 +140,10 @@ export default function ClassExamsPage() {
          action belongs to the student alone. */}
       {!loading && !noClass && !isGuardian && untakenExams.length === 0 && <InfoAlert message={t['student.classExams.empty']} />}
 
+      {!loading && !noClass && isGuardian && takenExams.length === 0 && (
+        <InfoAlert message={t['student.classExams.emptyGuardian']} />
+      )}
+
       {!loading && !noClass && !isGuardian && untakenExams.length > 0 && (
         <>
           <div className="mt-6 overflow-x-auto rounded-md bg-white shadow-sm">
