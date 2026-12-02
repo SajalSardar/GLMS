@@ -223,11 +223,15 @@ export default function DashboardHomePage() {
 
   const quickLinks: QuickLink[] = [
     { to: '/books', title: t['student.dashboard.booksTitle'], desc: t['student.dashboard.booksDesc'] },
-    {
-      to: '/video-lecture',
-      title: t['student.dashboard.videoLectureTitle'],
-      desc: t['student.dashboard.videoLectureDesc'],
-    },
+    ...(isGuardian
+      ? []
+      : [
+          {
+            to: '/video-lecture',
+            title: t['student.dashboard.videoLectureTitle'],
+            desc: t['student.dashboard.videoLectureDesc'],
+          },
+        ]),
     { to: '/exams', title: t['student.dashboard.examsTitle'], desc: t['student.dashboard.examsDesc'] },
   ]
 

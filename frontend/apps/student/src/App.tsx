@@ -65,6 +65,14 @@ function ExamsRoute() {
   return token ? <DashboardExamsPage /> : <ExamsPage />
 }
 
+// Video lectures are hidden from guardians entirely (no sidebar/dashboard
+// link to them) — this catches a guardian navigating straight to the URL
+// instead of relying on there being no link to click.
+function RequireNotGuardian() {
+  const { role } = useAuth()
+  return role === 'parent_guardian' ? <Navigate to="/dashboard" replace /> : <Outlet />
+}
+
 function App() {
   return (
     <LocaleProvider>
@@ -92,8 +100,10 @@ function App() {
                 </Route>
                 <Route path="books" element={<BooksRoute />} />
                 <Route path="books/:id" element={<BookDetailPage />} />
-                <Route path="video-lecture" element={<VideoLectureRoute />} />
-                <Route path="video-lecture/:classId/:subjectId/:chapterId?" element={<VideoPlaylistPage />} />
+                <Route element={<RequireNotGuardian />}>
+                  <Route path="video-lecture" element={<VideoLectureRoute />} />
+                  <Route path="video-lecture/:classId/:subjectId/:chapterId?" element={<VideoPlaylistPage />} />
+                </Route>
                 <Route path="exams" element={<ExamsRoute />} />
                 <Route path="exams/:id" element={<ExamRunnerPage />} />
                 <Route path="exams/:id/certificate" element={<CertificatePage />} />

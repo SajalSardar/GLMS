@@ -60,11 +60,13 @@ export default function StudentAppShell() {
   const { token, name, role, clearToken } = useAuth()
   const { t, locale, setLocale } = useLocale()
 
+  const isGuardian = role === 'parent_guardian'
+
   const navItems: SidebarItem[] = [
     { to: '/dashboard', label: t['student.nav.home'], icon: 'dashboard', end: true },
     { to: '/books', label: t['student.nav.books'], icon: 'menu_book' },
     { to: '/class-materials', label: t['student.nav.classMaterials'], icon: 'folder_open' },
-    { to: '/video-lecture', label: t['student.nav.videoLecture'], icon: 'smart_display' },
+    ...(isGuardian ? [] : [{ to: '/video-lecture', label: t['student.nav.videoLecture'], icon: 'smart_display' }]),
     { to: '/class-routine', label: t['student.nav.classRoutine'], icon: 'calendar_month' },
     { to: '/attendance', label: t['student.nav.attendance'], icon: 'fact_check' },
     { to: '/results', label: t['student.nav.results'], icon: 'school' },
@@ -97,7 +99,7 @@ export default function StudentAppShell() {
       mainClassName="flex-1"
       headerExtra={
         <div className="flex flex-wrap items-center gap-2">
-          {role === 'parent_guardian' && <GuardianChildSwitcher label={t['student.guardian.switchChild']} />}
+          {isGuardian && <GuardianChildSwitcher label={t['student.guardian.switchChild']} />}
           <LanguageSwitcher locale={locale} setLocale={setLocale} ariaLabel={t['student.nav.languageSwitcher']} />
         </div>
       }
