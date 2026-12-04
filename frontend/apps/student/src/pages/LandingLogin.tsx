@@ -203,18 +203,18 @@ export default function LandingLogin() {
           <div className="grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
             <div className="flex flex-col items-center gap-1">
               <img src="/stat-1.png" alt="" className="h-8 w-8" />
-              <strong className="mt-2 text-[1.6rem] text-primary-700 font-display">{t['landing.stats.classesValue']}</strong>
-              <span className="text-[0.75rem] text-[color:var(--color-muted)]">{t['landing.stats.classesLabel']}</span>
+              <strong className="mt-2 text-[1.6rem] text-primary-700 font-display">{t['landing.stats.studentsValue']}</strong>
+              <span className="text-[0.75rem] text-[color:var(--color-muted)]">{t['landing.stats.studentsLabel']}</span>
             </div>
             <div className="flex flex-col items-center gap-1">
               <img src="/stat-2.png" alt="" className="h-8 w-8" />
-              <strong className="mt-2 text-[1.6rem] text-primary-700 font-display">{t['landing.stats.subjectsValue']}</strong>
-              <span className="text-[0.75rem] text-[color:var(--color-muted)]">{t['landing.stats.subjectsLabel']}</span>
+              <strong className="mt-2 text-[1.6rem] text-primary-700 font-display">{t['landing.stats.publicationsValue']}</strong>
+              <span className="text-[0.75rem] text-[color:var(--color-muted)]">{t['landing.stats.publicationsLabel']}</span>
             </div>
             <div className="flex flex-col items-center gap-1">
               <img src="/stat-3.png" alt="" className="h-8 w-8" />
-              <strong className="mt-2 text-[1.6rem] text-primary-700 font-display">{t['landing.stats.portalsValue']}</strong>
-              <span className="text-[0.75rem] text-[color:var(--color-muted)]">{t['landing.stats.portalsLabel']}</span>
+              <strong className="mt-2 text-[1.6rem] text-primary-700 font-display">{t['landing.stats.questionsValue']}</strong>
+              <span className="text-[0.75rem] text-[color:var(--color-muted)]">{t['landing.stats.questionsLabel']}</span>
             </div>
           </div>
         </div>
