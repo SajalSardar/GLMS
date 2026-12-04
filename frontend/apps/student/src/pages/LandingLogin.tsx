@@ -138,32 +138,34 @@ export default function LandingLogin() {
         </div>
       </section>
 
-      <section className="mx-auto flex max-w-[76rem] flex-col gap-8 px-5 py-12 lg:flex-row lg:items-center" id="classes">
-        <div className="lg:flex-[0_0_18rem]">
-          <h2 className="text-left text-[1.6rem] font-display">{t['landing.classes.heading']}</h2>
-          <p className="mt-3 max-w-[34ch] text-[color:var(--color-muted)]">{t['landing.classes.body']}</p>
-          <Link
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-[0.6rem] bg-primary-500 px-[1.4rem] py-[0.65rem] text-[0.9rem] font-semibold text-white"
-            to="/login"
-          >
-            {t['landing.cta.button']}
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] lg:flex-1">
-          {CLASS_LEVELS.map((level) => (
+      <section className="bg-[#f1f1f1] px-5 py-12" id="classes">
+        <div className="mx-auto flex max-w-[76rem] flex-col gap-8 lg:flex-row lg:items-center">
+          <div className="lg:flex-[0_0_18rem]">
+            <h2 className="text-left text-[1.6rem] font-display">{t['landing.classes.heading']}</h2>
+            <p className="mt-3 max-w-[34ch] text-[color:var(--color-muted)]">{t['landing.classes.body']}</p>
             <Link
+              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-[0.6rem] bg-primary-500 px-[1.4rem] py-[0.65rem] text-[0.9rem] font-semibold text-white"
               to="/login"
-              className={`block rounded-2xl px-[1.1rem] py-5 text-center text-white transition hover:-translate-y-1 ${level.gradient}`}
-              key={level.label}
             >
-              <p className="text-[1.1rem] font-semibold font-display">{level.label}</p>
-              <p className="text-[0.8rem] opacity-[0.85]">{level.range}</p>
-              <img src={level.image} alt="" className="mx-auto mt-2 h-[4.6rem] rounded object-contain" />
-              <span className={`mt-2 block rounded-full bg-white py-1.5 text-[0.78rem] font-semibold ${level.pillText}`}>
-                {t['landing.classes.cta']}
-              </span>
+              {t['landing.cta.button']}
             </Link>
-          ))}
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] lg:flex-1">
+            {CLASS_LEVELS.map((level) => (
+              <Link
+                to="/login"
+                className={`block rounded-2xl px-[1.1rem] py-5 text-center text-white transition hover:-translate-y-1 ${level.gradient}`}
+                key={level.label}
+              >
+                <p className="text-[1.1rem] font-semibold font-display">{level.label}</p>
+                <p className="text-[0.8rem] opacity-[0.85]">{level.range}</p>
+                <img src={level.image} alt="" className="mx-auto mt-2 h-[4.6rem] rounded object-contain" />
+                <span className={`mt-2 block rounded-full bg-white py-1.5 text-[0.78rem] font-semibold ${level.pillText}`}>
+                  {t['landing.classes.cta']}
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
