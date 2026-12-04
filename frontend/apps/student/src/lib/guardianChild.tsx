@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useAuth } from '@ttla/auth'
+import { useAuth } from '@nep/auth'
 
-const SELECTED_CHILD_STORAGE_KEY = 'ttla.student.selectedChildId'
+const SELECTED_CHILD_STORAGE_KEY = 'nep.student.selectedChildId'
 
 function getStoredChildId(): number | null {
   const raw = localStorage.getItem(SELECTED_CHILD_STORAGE_KEY)
@@ -16,7 +16,7 @@ export interface GuardianChildContextValue {
 const GuardianChildContext = createContext<GuardianChildContextValue | null>(null)
 
 // Which of a guardian's linked children the dashboard is currently
-// scoped to — student-portal-local (not part of the shared @ttla/auth
+// scoped to — student-portal-local (not part of the shared @nep/auth
 // package, which the teacher/management apps also use and have no
 // concept of "child selection" at all). Cleared automatically when the
 // session's own token goes away, so a stale child selection never

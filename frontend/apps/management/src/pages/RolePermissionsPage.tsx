@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ApiError, getRole, listPermissions, updateRolePermissions, type Permission, type Role } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { ApiError, getRole, listPermissions, updateRolePermissions, type Permission, type Role } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 import { buttonNeutral, buttonPrimary } from '../components/styles'
 import { useToast, ToastViewport } from '../components/Toast'
 

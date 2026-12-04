@@ -12,8 +12,8 @@ import {
   type AttendanceRosterRow,
   type AttendanceSection,
   type AttendanceStatus,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useToast, ToastViewport } from '../components/Toast'
 import { useLocale } from '../lib/locale'
 

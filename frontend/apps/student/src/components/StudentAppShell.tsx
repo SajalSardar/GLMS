@@ -1,7 +1,7 @@
-import { logout as apiLogout } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import type { Locale } from '@ttla/i18n'
-import { AppShell, type SidebarItem } from '@ttla/ui'
+import { logout as apiLogout } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import type { Locale } from '@nep/i18n'
+import { AppShell, type SidebarItem } from '@nep/ui'
 import { useLocale } from '../lib/locale'
 import GuardianChildSwitcher from './GuardianChildSwitcher'
 

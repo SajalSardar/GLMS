@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ApiError, teacherLogin } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { ApiError, teacherLogin } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 import './TeacherLogin.css'
 

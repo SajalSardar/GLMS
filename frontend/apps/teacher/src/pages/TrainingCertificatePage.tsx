@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { ApiError, getTeacherTrainingCertificate, type TeacherTrainingCertificate } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { ApiError, getTeacherTrainingCertificate, type TeacherTrainingCertificate } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 
 function messageFromApiError(error: unknown, fallback: string): string {

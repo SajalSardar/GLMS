@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { listMyTeacherTrainingCourses, type TeacherTrainingMyCourse } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { listMyTeacherTrainingCourses, type TeacherTrainingMyCourse } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
-import { pickLocalized } from '@ttla/i18n'
+import { pickLocalized } from '@nep/i18n'
 
 export default function MyTrainingCoursesPage() {
   const { t, locale } = useLocale()

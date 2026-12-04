@@ -1,6 +1,6 @@
-import { listPermissions, type Permission } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { listPermissions, type Permission } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 import GeoCrudTable, { toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
 
 const t = getCommonStrings('en')

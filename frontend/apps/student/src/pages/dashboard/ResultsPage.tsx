@@ -4,9 +4,9 @@ import {
   listMyAcademicExamResultTerms,
   type AcademicExamMarksheet,
   type MyAcademicExamResultTerm,
-} from '@ttla/api-client'
-import { pickLocalized } from '@ttla/i18n'
-import { useAuth } from '@ttla/auth'
+} from '@nep/api-client'
+import { pickLocalized } from '@nep/i18n'
+import { useAuth } from '@nep/auth'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
 

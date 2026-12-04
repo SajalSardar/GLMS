@@ -7,8 +7,8 @@ import {
   type TeacherColleague,
   type TeacherLeaveApplication,
   type TeacherLeaveApplicationStatus,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 import DatePickerField from '../components/DatePickerField'
 import Pagination from '../components/Pagination'

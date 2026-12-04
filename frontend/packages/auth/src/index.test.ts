@@ -192,13 +192,13 @@ describe('permissions storage', () => {
   })
 
   it('returns an empty array when localStorage contains invalid JSON', () => {
-    localStorage.setItem('ttla.authPermissions', 'not valid json')
+    localStorage.setItem('nep.authPermissions', 'not valid json')
 
     expect(getStoredPermissions()).toEqual([])
   })
 
   it('returns an empty array when localStorage contains non-array JSON', () => {
-    localStorage.setItem('ttla.authPermissions', '{"key": "value"}')
+    localStorage.setItem('nep.authPermissions', '{"key": "value"}')
 
     expect(getStoredPermissions()).toEqual([])
   })

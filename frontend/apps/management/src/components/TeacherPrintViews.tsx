@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { TeacherProfile, TeacherUser } from '@ttla/api-client'
-import { getCommonStrings } from '@ttla/i18n'
+import type { TeacherProfile, TeacherUser } from '@nep/api-client'
+import { getCommonStrings } from '@nep/i18n'
 
 const t = getCommonStrings('en')
 

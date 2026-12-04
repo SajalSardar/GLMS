@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import { getCommonStrings, type CommonStrings, type Locale } from '@ttla/i18n'
+import { getCommonStrings, type CommonStrings, type Locale } from '@nep/i18n'
 
-const LOCALE_STORAGE_KEY = 'ttla.teacherLocale'
+const LOCALE_STORAGE_KEY = 'nep.teacherLocale'
 
 function isLocale(value: string | null): value is Locale {
   return value === 'en' || value === 'bn'

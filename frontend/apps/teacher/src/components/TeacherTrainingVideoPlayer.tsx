@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { saveTeacherTrainingVideoProgress, type TeacherTrainingMyCourseVideo } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { saveTeacherTrainingVideoProgress, type TeacherTrainingMyCourseVideo } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 
 declare global {
   interface Window {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { listHolidays, type Holiday } from '@ttla/api-client'
-import { pickLocalized } from '@ttla/i18n'
-import type { CommonStrings } from '@ttla/i18n'
+import { listHolidays, type Holiday } from '@nep/api-client'
+import { pickLocalized } from '@nep/i18n'
+import type { CommonStrings } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 import Pagination from '../components/Pagination'
 

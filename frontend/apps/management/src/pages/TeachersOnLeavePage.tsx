@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { listTeacherLeaveApplications, type TeacherLeaveApplication } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { listTeacherLeaveApplications, type TeacherLeaveApplication } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 
 const t = getCommonStrings('en')
 

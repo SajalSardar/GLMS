@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { getSchool, listMyClassRoutines, type ClassRoutine, type School } from '@ttla/api-client'
-import { pickLocalized } from '@ttla/i18n'
-import { useAuth } from '@ttla/auth'
-import type { CommonStrings } from '@ttla/i18n'
+import { getSchool, listMyClassRoutines, type ClassRoutine, type School } from '@nep/api-client'
+import { pickLocalized } from '@nep/i18n'
+import { useAuth } from '@nep/auth'
+import type { CommonStrings } from '@nep/i18n'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
 

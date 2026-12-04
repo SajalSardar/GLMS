@@ -20,8 +20,8 @@ import {
   type ExamSelectionMode,
   type Question,
   type QuestionDifficulty,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import DateTimePickerField from '../components/DateTimePickerField'
 import { useToast, ToastViewport } from '../components/Toast'
 import { useLocale } from '../lib/locale'

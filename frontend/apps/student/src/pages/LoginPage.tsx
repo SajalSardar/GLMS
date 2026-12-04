@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { guardianLogin, studentLogin } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { guardianLogin, studentLogin } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 
 type IconName = 'eyeOpen' | 'eyeClosed'

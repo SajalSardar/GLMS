@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { getCommonStrings } from '@ttla/i18n'
+import { getCommonStrings } from '@nep/i18n'
 import { buttonPrimary } from './styles'
 
 const t = getCommonStrings('en')

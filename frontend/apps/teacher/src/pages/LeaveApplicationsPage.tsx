@@ -5,9 +5,9 @@ import {
   reviewLeaveApplication,
   type StudentLeaveApplication,
   type StudentLeaveApplicationStatus,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { pickLocalized, type CommonStrings } from '@ttla/i18n'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { pickLocalized, type CommonStrings } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 import Pagination from '../components/Pagination'
 

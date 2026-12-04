@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getBook, getBookPdfLinks, listChapters, type Book, type Chapter } from '@ttla/api-client'
-import { pickLocalized } from '@ttla/i18n'
+import { getBook, getBookPdfLinks, listChapters, type Book, type Chapter } from '@nep/api-client'
+import { pickLocalized } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 
 export default function BookDetailPage() {

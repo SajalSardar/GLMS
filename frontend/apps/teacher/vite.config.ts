@@ -18,10 +18,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Teacher Portal — TTLA Platform',
+        name: 'Teacher Portal — National Education Portal',
         short_name: 'Teacher Portal',
-        description:
-          'Teacher dashboard for the Teacher Training & Learning Analytics Platform',
+        description: 'Teacher dashboard for the National Education Portal',
         theme_color: '#1e293b',
         background_color: '#ffffff',
         display: 'standalone',

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { getSchool, listMyClassRoutines, type ClassRoutine, type School } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { pickLocalized } from '@ttla/i18n'
-import type { CommonStrings, Locale } from '@ttla/i18n'
+import { getSchool, listMyClassRoutines, type ClassRoutine, type School } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { pickLocalized } from '@nep/i18n'
+import type { CommonStrings, Locale } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 
 const DAY_ORDER = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday']

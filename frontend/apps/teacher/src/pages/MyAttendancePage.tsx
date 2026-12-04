@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { getMyTeacherAttendance, type AttendanceStatus, type MyTeacherAttendance } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { getMyTeacherAttendance, type AttendanceStatus, type MyTeacherAttendance } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 
 const MONTH_NAMES = Array.from({ length: 12 }, (_, index) => new Date(2023, index, 1).toLocaleDateString('en-US', { month: 'long' }))

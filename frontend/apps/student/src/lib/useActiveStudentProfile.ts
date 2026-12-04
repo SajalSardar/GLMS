@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '@ttla/auth'
+import { useAuth } from '@nep/auth'
 import { ownStudentProfileId } from './resolveContent'
 import { useGuardianChild } from './guardianChild'
 
@@ -15,7 +15,7 @@ export interface ActiveStudentProfile {
 // Which student profile a dashboard page's data should be scoped to — the
 // signed-in student's own profile, or (for a guardian session) the child
 // currently selected via the post-login picker. Every page that fetches
-// "my" data should read this instead of @ttla/auth's userId directly,
+// "my" data should read this instead of @nep/auth's userId directly,
 // since for a guardian session userId is the GUARDIAN's own id, not a
 // student's.
 export function useActiveStudentProfile(): ActiveStudentProfile {

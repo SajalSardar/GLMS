@@ -1,5 +1,5 @@
 {
-  "name": "@ttla/app-student",
+  "name": "@nep/app-student",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,10 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ttla/api-client": "*",
-    "@ttla/auth": "*",
-    "@ttla/i18n": "*",
-    "@ttla/ui": "*",
+    "@nep/api-client": "*",
+    "@nep/auth": "*",
+    "@nep/i18n": "*",
+    "@nep/ui": "*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.4"

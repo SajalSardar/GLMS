@@ -15,7 +15,7 @@ import {
   type SchoolClass,
   type StudentDashboard,
   type Subject,
-} from '@ttla/api-client'
+} from '@nep/api-client'
 
 // The full, unfiltered national class/subject lists — cached for the same
 // reason as allBooks()/allClassVersions() below. Several pages

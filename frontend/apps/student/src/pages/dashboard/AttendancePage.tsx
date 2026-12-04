@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { getMyAttendance, type AttendanceStatus, type MyAttendance } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { pickLocalized } from '@ttla/i18n'
+import { getMyAttendance, type AttendanceStatus, type MyAttendance } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { pickLocalized } from '@nep/i18n'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
 

@@ -1,5 +1,5 @@
 import { type DragEvent, useId, useRef, useState } from 'react'
-import { getCommonStrings } from '@ttla/i18n'
+import { getCommonStrings } from '@nep/i18n'
 
 const t = getCommonStrings('en')
 

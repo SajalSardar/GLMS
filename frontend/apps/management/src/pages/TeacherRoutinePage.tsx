@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { getSchool, listClassRoutines, listSchools, listTeacherUsers, type ClassRoutine, type School, type TeacherUser } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { getSchool, listClassRoutines, listSchools, listTeacherUsers, type ClassRoutine, type School, type TeacherUser } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 import SearchableSelect from '../components/SearchableSelect'
 import { inputClass } from '../components/styles'
 

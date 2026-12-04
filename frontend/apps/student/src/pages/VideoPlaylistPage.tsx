@@ -7,7 +7,7 @@ import {
   type ClassVersion,
   type SchoolClass,
   type Subject,
-} from '@ttla/api-client'
+} from '@nep/api-client'
 import {
   allClasses,
   chaptersWithVideosForClassAndSubject,
@@ -16,7 +16,7 @@ import {
   type ChapterWithVideoCount,
 } from '../lib/resolveContent'
 import { useLocale } from '../lib/locale'
-import { pickLocalized, type Locale } from '@ttla/i18n'
+import { pickLocalized, type Locale } from '@nep/i18n'
 
 // Same pattern as BooksPage.tsx/VideoLecturePage.tsx — see the comment
 // there for why a translated `fallback` is used instead of the raw

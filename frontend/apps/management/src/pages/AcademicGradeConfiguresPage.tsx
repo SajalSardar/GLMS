@@ -4,8 +4,8 @@ import {
   listAcademicGradeConfigures,
   updateAcademicGradeConfigure,
   type AcademicGradeConfigure,
-} from '@ttla/api-client'
-import { getCommonStrings } from '@ttla/i18n'
+} from '@nep/api-client'
+import { getCommonStrings } from '@nep/i18n'
 import GeoCrudTable, { GeoField, type GeoColumn } from '../components/GeoCrudTable'
 import { inputClass } from '../components/styles'
 

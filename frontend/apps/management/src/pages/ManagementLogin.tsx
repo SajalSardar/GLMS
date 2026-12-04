@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { managementLogin } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { managementLogin } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 import './ManagementLogin.css'
 
 const t = getCommonStrings('bn')

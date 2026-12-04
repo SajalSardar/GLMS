@@ -18,9 +18,9 @@ import {
   type GuestExamAnswerInput,
   type GuestExamSubmissionResult,
   type PracticeExamConfig,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { pickLocalized, type CommonStrings, type Locale } from '@ttla/i18n'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { pickLocalized, type CommonStrings, type Locale } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 
 // Same design as ExamsPage.tsx's own WarningAlert — kept local rather than
@@ -128,7 +128,7 @@ function questionFromExamQuestionLink(link: ExamQuestionLink): ExamQuestion {
 // main reset effect below checks this flag on every mount and, if set,
 // redirects to /exams instead of showing the Start screen again.
 function examInProgressKey(examId: number): string {
-  return `ttla.examInProgress.${examId}`
+  return `nep.examInProgress.${examId}`
 }
 
 type ResultTier = 'failed' | 'pass' | 'good' | 'best'

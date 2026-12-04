@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import DOMPurify from 'dompurify'
-import { listQuestionPapers, type QuestionPaper } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { listQuestionPapers, type QuestionPaper } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 
 const t = getCommonStrings('en')
 

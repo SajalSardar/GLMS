@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { createChapter, deleteChapter, getBook, listChapters, updateChapter, type Book, type Chapter } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { createChapter, deleteChapter, getBook, listChapters, updateChapter, type Book, type Chapter } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 import GeoCrudTable, { GeoField, toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
 import { buttonNeutral, inputClass } from '../components/styles'
 

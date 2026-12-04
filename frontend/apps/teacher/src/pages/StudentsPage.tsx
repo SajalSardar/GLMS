@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { listMyStudents, type TeacherStudent, type TeacherStudentGuardian } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { listMyStudents, type TeacherStudent, type TeacherStudentGuardian } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
-import type { CommonStrings } from '@ttla/i18n'
+import type { CommonStrings } from '@nep/i18n'
 import Pagination from '../components/Pagination'
 
 const PAGE_SIZE = 20

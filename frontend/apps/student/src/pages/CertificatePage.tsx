@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { useAuth } from '@ttla/auth'
-import type { CommonStrings } from '@ttla/i18n'
+import { useAuth } from '@nep/auth'
+import type { CommonStrings } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 
 interface CertificateState {

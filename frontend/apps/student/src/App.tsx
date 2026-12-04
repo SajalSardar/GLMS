@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
-import { AuthProvider, useAuth } from '@ttla/auth'
+import { AuthProvider, useAuth } from '@nep/auth'
 import { LocaleProvider } from './lib/locale'
 import { GuardianChildProvider } from './lib/guardianChild'
 import SiteShell from './components/SiteShell'

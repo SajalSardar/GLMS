@@ -9,8 +9,8 @@ import {
   type Holiday,
   type HolidayPayload,
   type HolidayType,
-} from '@ttla/api-client'
-import { getCommonStrings } from '@ttla/i18n'
+} from '@nep/api-client'
+import { getCommonStrings } from '@nep/i18n'
 import DatePickerField from '../components/DatePickerField'
 import GeoCrudTable, { GeoField, type GeoColumn } from '../components/GeoCrudTable'
 import SearchableSelect from '../components/SearchableSelect'

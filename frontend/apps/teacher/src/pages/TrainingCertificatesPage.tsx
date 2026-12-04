@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { listMyTeacherTrainingCertificates, type TeacherTrainingCertificate } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { listMyTeacherTrainingCertificates, type TeacherTrainingCertificate } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 
 export default function TrainingCertificatesPage() {

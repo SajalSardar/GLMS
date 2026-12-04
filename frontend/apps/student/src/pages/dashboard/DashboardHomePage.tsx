@@ -8,9 +8,9 @@ import {
   type ChapterMaterial,
   type DashboardSummary,
   type MyAttendanceDay,
-} from '@ttla/api-client'
-import { pickLocalized, type Locale } from '@ttla/i18n'
-import { useAuth } from '@ttla/auth'
+} from '@nep/api-client'
+import { pickLocalized, type Locale } from '@nep/i18n'
+import { useAuth } from '@nep/auth'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
 

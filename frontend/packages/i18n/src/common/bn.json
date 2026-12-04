@@ -24,8 +24,8 @@
   "management.dashboard.studentName": "নাম",
   "management.dashboard.loadError": "ড্যাশবোর্ডের তথ্য লোড করা যায়নি।",
 
-  "landing.brand": "টিটিএলএ",
-  "landing.brandFull": "টিচার ট্রেইনিং অ্যান্ড লার্নিং অ্যানালিটিক্স প্ল্যাটফর্ম",
+  "landing.brand": "এনইপি",
+  "landing.brandFull": "জাতীয় শিক্ষা পোর্টাল",
   "landing.tagline": "শিক্ষায় গড়ি আগামী",
 
   "landing.nav.home": "হোম",
@@ -420,7 +420,7 @@
   "landing.cta.button": "এখনই শুরু করো",
 
   "landing.quote.text": "প্রতিটি শিক্ষার্থীর নিজের গতিতে শেখার অধিকার আছে। আমরা সেই লক্ষ্যেই এই প্ল্যাটফর্ম তৈরি করেছি।",
-  "landing.quote.author": "টিটিএলএ টিম",
+  "landing.quote.author": "এনইপি টিম",
 
   "landing.onboarding.heading": "কীভাবে শুরু করবে",
   "landing.onboarding.step1": "স্কুল থেকে তোমার স্টুডেন্ট আইডি নাও",
@@ -450,7 +450,7 @@
   "landing.footer.helpBody": "আইডি, পাসওয়ার্ড বা প্রবেশ সংক্রান্ত যেকোনো সমস্যায় তোমার স্কুলের সাথে যোগাযোগ করো।",
   "landing.footer.copyright": "সর্বস্বত্ব সংরক্ষিত।",
 
-  "management.brandFull": "টিচার ট্রেইনিং অ্যান্ড লার্নিং অ্যানালিটিক্স প্ল্যাটফর্ম",
+  "management.brandFull": "জাতীয় শিক্ষা পোর্টাল",
   "management.portalName": "ব্যবস্থাপনা পোর্টাল",
   "management.title": "ব্যবস্থাপনা পোর্টালে প্রবেশ করুন",
   "management.subtitle": "জাতীয়, জেলা ও স্কুল প্রশাসকদের জন্য",
@@ -948,7 +948,7 @@
   "teacher.profile.save": "সংরক্ষণ করুন",
   "teacher.profile.saving": "সংরক্ষণ করা হচ্ছে...",
 
-  "teacher.login.brandFull": "টিচার ট্রেইনিং অ্যান্ড লার্নিং অ্যানালিটিক্স প্ল্যাটফর্ম",
+  "teacher.login.brandFull": "জাতীয় শিক্ষা পোর্টাল",
   "teacher.login.portalName": "টিচার পোর্টাল",
   "teacher.login.subtitle": "তোমার ক্লাস পরিচালনা করতে সাইন ইন করো",
   "teacher.login.loginLabel": "এমপ্লয়ি আইডি, ইমেইল বা ফোন",

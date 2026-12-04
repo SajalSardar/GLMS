@@ -20,8 +20,8 @@ import {
   type SchoolClass,
   type Subject,
   type Version,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 import RichTextEditor from '../components/RichTextEditor'
 import { useToast, ToastViewport } from '../components/Toast'

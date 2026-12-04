@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ApiError, getMe, updateMe, updateMyPassword, type Me } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { ApiError, getMe, updateMe, updateMyPassword, type Me } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 import { useToast, ToastViewport } from '../components/Toast'
 

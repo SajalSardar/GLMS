@@ -24,8 +24,8 @@
   "management.dashboard.studentName": "Name",
   "management.dashboard.loadError": "Couldn't load dashboard data.",
 
-  "landing.brand": "TTLA",
-  "landing.brandFull": "Teacher Training & Learning Analytics Platform",
+  "landing.brand": "NEP",
+  "landing.brandFull": "National Education Portal",
   "landing.tagline": "Building tomorrow through education",
 
   "landing.nav.home": "Home",
@@ -344,7 +344,7 @@
   "landing.hero.illustrationCaption1": "On the right path",
   "landing.hero.illustrationCaption2": "to the right future",
 
-  "landing.login.brandFull": "Teacher Training & Learning Analytics Platform",
+  "landing.login.brandFull": "National Education Portal",
   "landing.login.portalName": "Student Portal",
   "landing.login.portalNameGuardian": "Guardian Portal",
   "landing.login.subtitle": "Use the student ID your school gave you",
@@ -420,7 +420,7 @@
   "landing.cta.button": "Start now",
 
   "landing.quote.text": "Every student has the right to learn at their own pace. That's why we built this platform.",
-  "landing.quote.author": "The TTLA team",
+  "landing.quote.author": "The NEP team",
 
   "landing.onboarding.heading": "How to get started",
   "landing.onboarding.step1": "Get your student ID from your school",
@@ -450,7 +450,7 @@
   "landing.footer.helpBody": "For anything about your ID, password or signing in, contact your school.",
   "landing.footer.copyright": "All rights reserved.",
 
-  "management.brandFull": "Teacher Training & Learning Analytics Platform",
+  "management.brandFull": "National Education Portal",
   "management.portalName": "Management Portal",
   "management.title": "Sign in to the management portal",
   "management.subtitle": "For national, district and school administrators",
@@ -948,7 +948,7 @@
   "teacher.profile.save": "Save",
   "teacher.profile.saving": "Saving...",
 
-  "teacher.login.brandFull": "Teacher Training & Learning Analytics Platform",
+  "teacher.login.brandFull": "National Education Portal",
   "teacher.login.portalName": "Teacher Portal",
   "teacher.login.subtitle": "Sign in to manage your classes",
   "teacher.login.loginLabel": "Employee ID, email, or phone",

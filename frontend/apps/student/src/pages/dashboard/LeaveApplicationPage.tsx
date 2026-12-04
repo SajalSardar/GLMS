@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ApiError, createLeaveApplication, listMyLeaveApplications, type StudentLeaveApplication, type StudentLeaveApplicationStatus } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { ApiError, createLeaveApplication, listMyLeaveApplications, type StudentLeaveApplication, type StudentLeaveApplicationStatus } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
 import { useLocale } from '../../lib/locale'
 import DatePickerField from './components/DatePickerField'

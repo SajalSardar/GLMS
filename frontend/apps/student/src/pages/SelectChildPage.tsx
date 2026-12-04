@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { listMyChildren, type StudentProfile } from '@ttla/api-client'
-import { pickLocalized } from '@ttla/i18n'
-import { useAuth } from '@ttla/auth'
+import { listMyChildren, type StudentProfile } from '@nep/api-client'
+import { pickLocalized } from '@nep/i18n'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
 import { useGuardianChild } from '../lib/guardianChild'
 

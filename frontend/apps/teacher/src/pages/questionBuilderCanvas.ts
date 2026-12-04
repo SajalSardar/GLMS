@@ -1,4 +1,4 @@
-import type { AcademicQuestionType } from '@ttla/api-client'
+import type { AcademicQuestionType } from '@nep/api-client'
 
 const MAX_INDENT_LEVEL = 5
 

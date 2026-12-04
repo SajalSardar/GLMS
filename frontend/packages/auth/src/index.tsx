@@ -7,12 +7,12 @@ import {
   type ReactNode,
 } from 'react'
 
-const TOKEN_STORAGE_KEY = 'ttla.authToken'
-const ROLE_STORAGE_KEY = 'ttla.authRole'
-const NAME_STORAGE_KEY = 'ttla.authName'
-const USER_ID_STORAGE_KEY = 'ttla.authUserId'
-const SCHOOL_ID_STORAGE_KEY = 'ttla.authSchoolId'
-const PERMISSIONS_STORAGE_KEY = 'ttla.authPermissions'
+const TOKEN_STORAGE_KEY = 'nep.authToken'
+const ROLE_STORAGE_KEY = 'nep.authRole'
+const NAME_STORAGE_KEY = 'nep.authName'
+const USER_ID_STORAGE_KEY = 'nep.authUserId'
+const SCHOOL_ID_STORAGE_KEY = 'nep.authSchoolId'
+const PERMISSIONS_STORAGE_KEY = 'nep.authPermissions'
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY)

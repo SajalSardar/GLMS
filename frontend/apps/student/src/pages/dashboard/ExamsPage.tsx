@@ -9,9 +9,9 @@ import {
   type PracticeExamConfig,
   type SchoolClass,
   type Subject,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { pickLocalized, type Locale } from '@ttla/i18n'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { pickLocalized, type Locale } from '@nep/i18n'
 import {
   allClasses,
   chaptersForClassAndSubject,

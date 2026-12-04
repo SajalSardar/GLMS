@@ -6,9 +6,9 @@ import {
   type AttendanceStatus,
   type School,
   type TeacherAttendanceReport,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 import SearchableSelect from '../components/SearchableSelect'
 import { buttonNeutral, buttonPrimary, inputClass } from '../components/styles'
 

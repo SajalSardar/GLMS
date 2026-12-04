@@ -12,9 +12,9 @@ import {
   type School,
   type TeacherProfile,
   type TeacherUser,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { getCommonStrings } from '@nep/i18n'
 import DatePickerField from '../components/DatePickerField'
 import { GeoField } from '../components/GeoCrudTable'
 import PrintModal from '../components/PrintModal'

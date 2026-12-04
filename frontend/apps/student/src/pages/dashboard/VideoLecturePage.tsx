@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { type SchoolClass, type Subject } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+import { type SchoolClass, type Subject } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { allClasses, allClassVersions, allSubjects, classSubjectPairsWithVideos, ownClassId } from '../../lib/resolveContent'
 import { useLocale } from '../../lib/locale'
-import { pickLocalized, type Locale } from '@ttla/i18n'
+import { pickLocalized, type Locale } from '@nep/i18n'
 import SearchableSelect from './components/SearchableSelect'
 
 type CardTone = 'primary' | 'secondary'

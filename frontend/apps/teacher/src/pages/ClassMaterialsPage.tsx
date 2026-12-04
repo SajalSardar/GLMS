@@ -15,9 +15,9 @@ import {
   type ChapterMaterial,
   type ChapterMaterialAssignment,
   type ChapterMaterialLinks,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { pickLocalized } from '@ttla/i18n'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { pickLocalized } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 import { useToast, ToastViewport } from '../components/Toast'
 

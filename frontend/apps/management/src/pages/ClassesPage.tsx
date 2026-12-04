@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
-import { createClass, deleteClass, listClasses, updateClass, type SchoolClass } from '@ttla/api-client'
-import { getCommonStrings } from '@ttla/i18n'
+import { createClass, deleteClass, listClasses, updateClass, type SchoolClass } from '@nep/api-client'
+import { getCommonStrings } from '@nep/i18n'
 import GeoCrudTable, { GeoField, type GeoColumn } from '../components/GeoCrudTable'
 import { inputClass } from '../components/styles'
 

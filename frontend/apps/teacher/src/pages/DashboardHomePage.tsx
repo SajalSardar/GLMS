@@ -8,9 +8,9 @@ import {
   type DashboardSummary,
   type MyTeacherAttendanceDay,
   type StudentLeaveApplication,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import { pickLocalized } from '@ttla/i18n'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import { pickLocalized } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 
 const STATUS_DOT: Record<AttendanceStatus, string> = {

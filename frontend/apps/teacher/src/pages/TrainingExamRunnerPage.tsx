@@ -9,10 +9,10 @@ import {
   type TeacherTrainingExamAttemptResult,
   type TeacherTrainingMyCourseExam,
   type TeacherTrainingStartedAttempt,
-} from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
+} from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { useLocale } from '../lib/locale'
-import { pickLocalized } from '@ttla/i18n'
+import { pickLocalized } from '@nep/i18n'
 
 type RunnerStatus = 'setup' | 'in_progress' | 'submitted'
 

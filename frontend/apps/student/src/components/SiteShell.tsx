@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { logout as apiLogout } from '@ttla/api-client'
-import { useAuth } from '@ttla/auth'
-import type { Locale } from '@ttla/i18n'
+import { logout as apiLogout } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
+import type { Locale } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 import SiteFooter from './SiteFooter'
 
