@@ -114,7 +114,12 @@ function buildHierarchyRows(
           className,
           versionName: version.name,
           shiftName: shift.name,
-          sectionName: shiftSections.length > 0 ? shiftSections.map((section) => section.name).join(', ') : '—',
+          sectionName:
+            shiftSections.length > 0
+              ? shiftSections
+                  .map((section) => (section.default_classroom ? `${section.name}-${section.default_classroom.name}` : section.name))
+                  .join(', ')
+              : '—',
         })
       }
     }
