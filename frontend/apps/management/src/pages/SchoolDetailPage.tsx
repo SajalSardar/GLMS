@@ -9,6 +9,7 @@ import {
   deleteClassSchool,
   getSchool,
   listClasses,
+  listClassrooms,
   listClassSchools,
   listClassVersions,
   listShifts,
@@ -17,6 +18,7 @@ import {
   listVersions,
   updateClassSchoolSubjects,
   DAYS_OF_WEEK,
+  type Classroom,
   type ClassSchool,
   type ClassVersion,
   type DayOfWeek,
@@ -47,6 +49,10 @@ const dayLabels: Record<DayOfWeek, string> = {
   wednesday: t['management.days.wednesday'],
   thursday: t['management.days.thursday'],
   friday: t['management.days.friday'],
+}
+
+function classroomLabel(classroom: Classroom): string {
+  return classroom.capacity != null ? `${classroom.name} • ${t['management.fields.capacity']} ${classroom.capacity}` : classroom.name
 }
 
 interface HierarchyRow {
@@ -468,6 +474,7 @@ function AddHierarchyModal({
   classVersions,
   catalogVersions,
   shifts,
+  classrooms,
   context,
   onClose,
   onCreated,
@@ -481,6 +488,10 @@ function AddHierarchyModal({
   // ClassVersion rows (used to scope the Shift/Section cascading pickers).
   catalogVersions: Version[]
   shifts: Shift[]
+  // Already scoped to this one school (fetched with schoolId below), so
+  // unlike class/version/shift it needs no further cascade filtering —
+  // a room isn't tied to a specific shift or class version.
+  classrooms: Classroom[]
   context: AddContext
   onClose: () => void
   onCreated: () => void
@@ -493,6 +504,7 @@ function AddHierarchyModal({
   const [selectedVersionId, setSelectedVersionId] = useState('')
   const [selectedShiftId, setSelectedShiftId] = useState('')
   const [selectedCatalogVersionId, setSelectedCatalogVersionId] = useState('')
+  const [selectedClassroomId, setSelectedClassroomId] = useState('')
 
   const [name, setName] = useState('')
   const [bnName, setBnName] = useState('')
@@ -588,6 +600,7 @@ function AddHierarchyModal({
             bn_name: bnName || null,
             code: code || null,
             capacity: capacity ? Number(capacity) : null,
+            default_classroom_id: selectedClassroomId ? Number(selectedClassroomId) : null,
             is_active: isActive,
           },
           token,
@@ -777,6 +790,30 @@ function AddHierarchyModal({
                 <input className={inputClass} value={code} onChange={(event) => setCode(event.target.value)} />
               </GeoField>
 
+              <GeoField label={t['management.fields.roomNumber']} error={fieldErrors.default_classroom_id}>
+                <SearchableSelect
+                  value={selectedClassroomId}
+                  onChange={(next) => {
+                    setSelectedClassroomId(next)
+
+                    // Pre-fills Capacity from the room's own capacity —
+                    // still just a default, not a lock: the field stays
+                    // editable below.
+                    const classroom = classrooms.find((candidate) => String(candidate.id) === next)
+                    if (classroom?.capacity != null) {
+                      setCapacity(String(classroom.capacity))
+                    }
+                  }}
+                  placeholder={t['management.fields.noClassTeacher']}
+                  searchPlaceholder={t['management.table.search']}
+                  noMatchesLabel={t['management.table.noMatches']}
+                  options={[
+                    { value: '', label: t['management.fields.noClassTeacher'] },
+                    ...classrooms.map((classroom) => ({ value: String(classroom.id), label: classroomLabel(classroom) })),
+                  ]}
+                />
+              </GeoField>
+
               <GeoField label={t['management.fields.capacity']} error={fieldErrors.capacity}>
                 <input
                   type="number"
@@ -822,6 +859,7 @@ export default function SchoolDetailPage() {
   const [classVersions, setClassVersions] = useState<ClassVersion[]>([])
   const [catalogVersions, setCatalogVersions] = useState<Version[]>([])
   const [shifts, setShifts] = useState<Shift[]>([])
+  const [classrooms, setClassrooms] = useState<Classroom[]>([])
   const [rows, setRows] = useState<HierarchyRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -853,14 +891,16 @@ export default function SchoolDetailPage() {
       listClassVersions({ schoolId, perPage: 500 }),
       listShifts({ schoolId, perPage: 500 }),
       listSections({ schoolId, perPage: 500 }),
+      listClassrooms({ schoolId }),
     ])
-      .then(([schoolResult, classSchoolsResult, versionsResult, shiftsResult, sectionsResult]) => {
+      .then(([schoolResult, classSchoolsResult, versionsResult, shiftsResult, sectionsResult, classroomsResult]) => {
         if (latestRequestedIdRef.current !== schoolId) return
 
         setSchool(schoolResult.data)
         setClassSchools(classSchoolsResult.data)
         setClassVersions(versionsResult.data)
         setShifts(shiftsResult.data)
+        setClassrooms(classroomsResult.data)
         setRows(
           buildHierarchyRows(classSchoolsResult.data, versionsResult.data, shiftsResult.data, sectionsResult.data),
         )
@@ -1003,6 +1043,7 @@ export default function SchoolDetailPage() {
               classVersions={classVersions}
               catalogVersions={catalogVersions}
               shifts={shifts}
+              classrooms={classrooms}
               context={addContext}
               onClose={() => setAddContext(null)}
               onCreated={() => loadSchool(school.id)}
