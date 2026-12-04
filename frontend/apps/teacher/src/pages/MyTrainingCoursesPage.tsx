@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listMyTeacherTrainingCourses, type TeacherTrainingMyCourse } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
+import { useLocale } from '../lib/locale'
+import { pickLocalized } from '@ttla/i18n'
 
 export default function MyTrainingCoursesPage() {
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const [courses, setCourses] = useState<TeacherTrainingMyCourse[]>([])
   const [loading, setLoading] = useState(true)
@@ -45,8 +45,8 @@ export default function MyTrainingCoursesPage() {
               to={`/training/${course.id}`}
               className="rounded-lg border border-gray-100 bg-white p-5 shadow-sm transition-colors hover:border-primary-400"
             >
-              <p className="font-semibold text-gray-900">{course.bn_title ?? course.title}</p>
-              <p className="mt-1 text-xs text-gray-500">{course.level.bn_name ?? course.level.name}</p>
+              <p className="font-semibold text-gray-900">{pickLocalized(locale, course.title, course.bn_title)}</p>
+              <p className="mt-1 text-xs text-gray-500">{pickLocalized(locale, course.level.name, course.level.bn_name)}</p>
               <div className="mt-3 h-2 w-full rounded-full bg-gray-100">
                 <div
                   className="h-2 rounded-full bg-primary-500"
