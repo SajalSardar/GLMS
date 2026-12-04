@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, getMyTeacherTrainingCourse, type TeacherTrainingMyCourseDetail } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { pickLocalized } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import TeacherTrainingVideoPlayer from '../components/TeacherTrainingVideoPlayer'
-
-const t = getCommonStrings('en')
 
 function messageFromApiError(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
@@ -17,6 +16,7 @@ function messageFromApiError(error: unknown, fallback: string): string {
 }
 
 export default function TrainingCourseDetailPage() {
+  const { t, locale } = useLocale()
   const { courseId } = useParams<{ courseId: string }>()
   const { token } = useAuth()
   const [course, setCourse] = useState<TeacherTrainingMyCourseDetail | null>(null)
@@ -57,7 +57,7 @@ export default function TrainingCourseDetailPage() {
 
   return (
     <section className="px-4 py-6 lg:px-6">
-      <h1 className="text-2xl font-bold text-primary-800">{course.bn_title ?? course.title}</h1>
+      <h1 className="text-2xl font-bold text-primary-800">{pickLocalized(locale, course.title, course.bn_title)}</h1>
 
       <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -101,7 +101,7 @@ export default function TrainingCourseDetailPage() {
                     video.id === activeVideoId ? 'bg-primary-100 text-primary-800' : 'text-primary-600 hover:bg-primary-50'
                   }`}
                 >
-                  <span>{video.bn_title ?? video.title}</span>
+                  <span>{pickLocalized(locale, video.title, video.bn_title)}</span>
                   {video.progress_status === 'completed' && (
                     <span className="material-symbols-outlined !text-base text-secondary-600">check_circle</span>
                   )}
