@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { type Book, type SchoolClass, type Subject } from '@nep/api-client'
+import { getBookPdfLinks, type Book, type SchoolClass, type Subject } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { pickLocalized } from '@nep/i18n'
 import { allClasses, currentYearBooks, ownClassId, subjectsForClass } from '../../lib/resolveContent'
@@ -61,6 +61,28 @@ export default function BooksPage() {
 
   const [allBooks, setAllBooks] = useState<Book[]>([])
   const [loading, setLoading] = useState(true)
+  const [pdfError, setPdfError] = useState<string | null>(null)
+
+  // Same window.open-first-then-redirect approach as BookDetailPage's own
+  // handlePreview — window.open() must happen synchronously inside the
+  // click handler, before the signed-link fetch, or the browser treats the
+  // popup as unsolicited and silently blocks it.
+  async function handlePreview(book: Book) {
+    setPdfError(null)
+    const tab = window.open('', '_blank')
+
+    try {
+      const links = await getBookPdfLinks(book.id, token ?? undefined)
+      if (tab) {
+        tab.location.href = links.preview_url
+      } else {
+        window.open(links.preview_url, '_blank')
+      }
+    } catch {
+      if (tab) tab.close()
+      setPdfError(t['student.books.pdfError'])
+    }
+  }
 
   useEffect(() => {
     allClasses()
@@ -220,6 +242,8 @@ export default function BooksPage() {
 
       {loading && <p className="mt-6 text-sm text-primary-600">{t['student.books.loading']}</p>}
 
+      {pdfError && <p className="mt-4 text-sm text-danger-600">{pdfError}</p>}
+
       {!loading && visibleBooks.length === 0 && <InfoAlert message={t['student.books.empty']} />}
 
       {!loading && visibleBooks.length > 0 && (
@@ -256,13 +280,26 @@ export default function BooksPage() {
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{book.academic_year?.name ?? ''}</td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
-                        <Link
-                          to={`/books/${book.id}`}
-                          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-primary-600 hover:text-[#EB1F27]"
-                        >
-                          <span className="material-symbols-outlined !text-[18px] leading-none">visibility</span>
-                          <span className="text-xs font-semibold">{t['student.books.viewDetails']}</span>
-                        </Link>
+                        <div className="flex items-center gap-3">
+                          {book.has_available_pdf && (
+                            <button
+                              type="button"
+                              onClick={() => handlePreview(book)}
+                              className="inline-flex min-h-11 cursor-pointer items-center text-primary-600 hover:text-[#EB1F27]"
+                              aria-label={t['student.books.preview']}
+                              title={t['student.books.preview']}
+                            >
+                              <span className="material-symbols-outlined !text-[18px] leading-none">picture_as_pdf</span>
+                            </button>
+                          )}
+                          <Link
+                            to={`/books/${book.id}`}
+                            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-primary-600 hover:text-[#EB1F27]"
+                          >
+                            <span className="material-symbols-outlined !text-[18px] leading-none">visibility</span>
+                            <span className="text-xs font-semibold">{t['student.books.viewDetails']}</span>
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   )
