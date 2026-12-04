@@ -69,16 +69,23 @@ export default function LandingLogin() {
       <section className="relative overflow-hidden bg-[url('/hero-banner.png')] bg-cover bg-center py-6 lg:py-10" id="top">
         <div className="relative mx-auto flex max-w-[76rem] flex-col gap-10 px-5 pt-8 pb-12 lg:items-start lg:pt-16 lg:pb-20">
           <div className="lg:max-w-[40rem] lg:text-left">
-            <h1 className="text-center text-[clamp(1.75rem,6vw,2.6rem)] font-bold leading-[1.22] font-display [text-shadow:0_1px_3px_rgba(255,255,255,0.9),0_0_14px_rgba(255,255,255,0.85)] lg:text-left">
-              {t['landing.hero.heading1']}
-              <br />
-              <span className="text-[color:var(--color-accent-dark)]">{t['landing.hero.heading2']}</span>
-            </h1>
-            <p className="mx-auto mt-4 max-w-[34ch] text-center text-[1.02rem] leading-[1.7] text-[color:var(--color-ink)] [text-shadow:0_1px_3px_rgba(255,255,255,0.9),0_0_14px_rgba(255,255,255,0.85)] lg:ml-0 lg:text-left">
-              {t['landing.hero.sub1']}
-              <br />
-              {t['landing.hero.sub2']}
-            </p>
+            {/* Below lg, the photo's subject sits roughly where this text
+                centers, so a translucent panel keeps the heading/subtext
+                legible regardless of what's behind it. Desktop's
+                left-aligned text already clears the photo, so the panel
+                is dropped there. */}
+            <div className="rounded-2xl bg-white/70 px-4 py-5 backdrop-blur-sm lg:rounded-none lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <h1 className="text-center text-[clamp(1.75rem,6vw,2.6rem)] font-bold leading-[1.22] font-display [text-shadow:0_1px_3px_rgba(255,255,255,0.9),0_0_14px_rgba(255,255,255,0.85)] lg:text-left">
+                {t['landing.hero.heading1']}
+                <br />
+                <span className="text-[color:var(--color-accent-dark)]">{t['landing.hero.heading2']}</span>
+              </h1>
+              <p className="mx-auto mt-4 max-w-[34ch] text-center text-[1.02rem] leading-[1.7] text-[color:var(--color-ink)] [text-shadow:0_1px_3px_rgba(255,255,255,0.9),0_0_14px_rgba(255,255,255,0.85)] lg:ml-0 lg:text-left">
+                {t['landing.hero.sub1']}
+                <br />
+                {t['landing.hero.sub2']}
+              </p>
+            </div>
 
             <div className="mt-6 flex justify-center lg:justify-start">
               <Link
