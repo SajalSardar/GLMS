@@ -14,13 +14,11 @@ import {
   type AttendanceStatus,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
 import { useToast, ToastViewport } from '../components/Toast'
+import { useLocale } from '../lib/locale'
 
-const t = getCommonStrings('en')
-
-// This app fixes the locale to 'en' (see `t` above), so generating these
-// from a fixed reference date is simpler than adding 12 more i18n keys.
+// Month names are locale-independent display strings generated from a
+// fixed reference date rather than 12 more i18n keys.
 const MONTH_NAMES = Array.from({ length: 12 }, (_, index) => new Date(2023, index, 1).toLocaleDateString('en-US', { month: 'long' }))
 
 /**
@@ -45,22 +43,10 @@ function uniqueByKey<T, K>(items: T[], keyFn: (item: T) => K | null): T[] {
 
 const STATUS_OPTIONS: AttendanceStatus[] = ['present', 'absent', 'leave']
 
-const STATUS_LABEL: Record<AttendanceStatus, string> = {
-  present: t['teacher.attendance.statusPresent'],
-  absent: t['teacher.attendance.statusAbsent'],
-  leave: t['teacher.attendance.statusLeave'],
-}
-
 const STATUS_BADGE: Record<AttendanceStatus, string> = {
   present: 'border-success-500 bg-success-50 text-success-600',
   absent: 'border-danger-500 bg-danger-50 text-danger-600',
   leave: 'border-amber-500 bg-amber-50 text-amber-700',
-}
-
-const REPORT_LETTER: Record<AttendanceStatus, string> = {
-  present: t['teacher.attendance.reportStatusP'],
-  absent: t['teacher.attendance.reportStatusA'],
-  leave: t['teacher.attendance.reportStatusL'],
 }
 
 const REPORT_COLOR: Record<AttendanceStatus, string> = {
@@ -97,6 +83,13 @@ function RosterTable({
   canEdit: boolean
   onChange: (studentProfileId: number, status: AttendanceStatus) => void
 }) {
+  const { t } = useLocale()
+  const STATUS_LABEL: Record<AttendanceStatus, string> = {
+    present: t['teacher.attendance.statusPresent'],
+    absent: t['teacher.attendance.statusAbsent'],
+    leave: t['teacher.attendance.statusLeave'],
+  }
+
   return (
     // max-h + overflow-y-auto fixes the roster's height regardless of
     // section size, instead of letting a large class push the save
@@ -159,6 +152,7 @@ function RosterModal({
   canRecord: boolean
   onClose: () => void
 }) {
+  const { t } = useLocale()
   const { token } = useAuth()
 
   const [loading, setLoading] = useState(true)
@@ -311,6 +305,7 @@ function SmartCalendar({
   selectedDate: string
   onSelect: (date: string) => void
 }) {
+  const { t } = useLocale()
   const { token } = useAuth()
 
   const [expanded, setExpanded] = useState(false)
@@ -463,6 +458,7 @@ function TakeAttendanceTab({
   sectionId: number
   onSectionChange: (sectionId: number) => void
 }) {
+  const { t } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
 
@@ -668,6 +664,7 @@ function TakeAttendanceTab({
  * concrete section still resolves to exactly one.
  */
 function useSectionCascadeFilter() {
+  const { t } = useLocale()
   const { token } = useAuth()
 
   const [loading, setLoading] = useState(true)
@@ -858,6 +855,7 @@ function useSectionCascadeFilter() {
 // endpoint, since the report already has every date × student status for
 // the month.
 function AttendanceListPage() {
+  const { t } = useLocale()
   const { token } = useAuth()
   const { filterBar, loading: loadingFilters, hasSections, section, year, month } = useSectionCascadeFilter()
 
@@ -972,6 +970,12 @@ function AttendanceListPage() {
 }
 
 function AttendanceReportPage() {
+  const { t } = useLocale()
+  const REPORT_LETTER: Record<AttendanceStatus, string> = {
+    present: t['teacher.attendance.reportStatusP'],
+    absent: t['teacher.attendance.reportStatusA'],
+    leave: t['teacher.attendance.reportStatusL'],
+  }
   const { token } = useAuth()
   const { filterBar, loading: loadingFilters, hasSections, section, year, month } = useSectionCascadeFilter()
 
@@ -1126,6 +1130,7 @@ function AttendanceReportPage() {
 // sections, so narrowing by year/class the way List/Report need to isn't
 // useful here.
 function TakeAttendancePage() {
+  const { t } = useLocale()
   const { token } = useAuth()
 
   const [loadingSections, setLoadingSections] = useState(true)
@@ -1174,6 +1179,11 @@ function TakeAttendancePage() {
 // sidebar's own Attendance submenu), not an in-page toggle, so the left
 // sidebar is the single source of truth for which view is showing.
 export default function AttendancePage({ tab }: { tab: 'take' | 'list' | 'report' }) {
+  // Called for consistency with the other eight top-level functions in
+  // this file (and so this component re-renders when the locale
+  // changes); this component has no text of its own to translate, so
+  // `t` itself is intentionally unused here.
+  useLocale()
   if (tab === 'list') return <AttendanceListPage />
   if (tab === 'report') return <AttendanceReportPage />
   return <TakeAttendancePage />
