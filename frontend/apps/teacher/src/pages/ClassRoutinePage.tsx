@@ -108,7 +108,7 @@ export default function ClassRoutinePage() {
   const [loading, setLoading] = useState(true)
   const [routines, setRoutines] = useState<ClassRoutine[]>([])
   const [school, setSchool] = useState<School | null>(null)
-  const [shiftFilter, setShiftFilter] = useState<string | null>(null)
+  const [shiftFilter, setShiftFilter] = useState<number | null>(null)
 
   useEffect(() => {
     if (!token) return
@@ -121,7 +121,7 @@ export default function ClassRoutinePage() {
         if (!active) return
         setRoutines(result.data)
         const firstWithShift = result.data.find((routine) => routine.shift_id !== null)
-        setShiftFilter((previous) => previous ?? (firstWithShift ? shiftLabel(firstWithShift, locale) : null))
+        setShiftFilter((previous) => previous ?? firstWithShift?.shift_id ?? null)
       })
       .catch(() => {
         if (active) setRoutines([])
@@ -158,13 +158,16 @@ export default function ClassRoutinePage() {
   // the routine rows themselves rather than a separate endpoint — the
   // same "derive the filter from the data already in hand" pattern as
   // the attendance filters' Academic Year/Class/Section cascade.
-  const shiftOptions = new Set<string>()
+  const shiftOptionIds = new Set<number>()
   for (const routine of routines) {
-    if (routine.shift_id !== null) shiftOptions.add(shiftLabel(routine, locale))
+    if (routine.shift_id !== null) shiftOptionIds.add(routine.shift_id)
   }
+  const shiftOptions = [...shiftOptionIds].map((id) => {
+    const routine = routines.find((r) => r.shift_id === id)!
+    return { id, label: shiftLabel(routine, locale) }
+  })
 
-  const shiftRoutines =
-    shiftFilter !== null ? routines.filter((routine) => routine.shift_id !== null && shiftLabel(routine, locale) === shiftFilter) : routines
+  const shiftRoutines = shiftFilter !== null ? routines.filter((routine) => routine.shift_id === shiftFilter) : routines
 
   const byDay = new Map<string, Map<number, ClassRoutine>>()
   for (const routine of shiftRoutines) {
@@ -191,17 +194,17 @@ export default function ClassRoutinePage() {
         <h1 className="text-2xl font-bold text-primary-700">{t['teacher.classRoutine.title']}</h1>
 
         <div className="flex items-center gap-3">
-          {shiftOptions.size > 0 && (
+          {shiftOptions.length > 0 && (
             <label className="flex items-center gap-2 text-sm">
               <span className="font-medium text-gray-700">{t['teacher.classRoutine.selectShift']}</span>
               <select
                 className="h-11 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
                 value={shiftFilter ?? ''}
-                onChange={(event) => setShiftFilter(event.target.value)}
+                onChange={(event) => setShiftFilter(event.target.value ? Number(event.target.value) : null)}
               >
-                {[...shiftOptions].map((name) => (
-                  <option key={name} value={name}>
-                    {name}
+                {shiftOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
                   </option>
                 ))}
               </select>

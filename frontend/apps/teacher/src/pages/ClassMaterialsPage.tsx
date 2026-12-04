@@ -343,7 +343,7 @@ export default function ClassMaterialsPage() {
         id: material.chapter!.book!.subject!.id,
         name: pickLocalized(locale, material.chapter!.book!.subject!.name, material.chapter!.book!.subject!.bn_name),
       })),
-    [myUploads, classFilter],
+    [myUploads, classFilter, locale],
   )
 
   const chapterFilterOptions = useMemo(
@@ -361,7 +361,7 @@ export default function ClassMaterialsPage() {
         id: material.chapter!.id,
         name: pickLocalized(locale, material.chapter!.name, material.chapter!.bn_name),
       })),
-    [myUploads, classFilter, subjectFilter],
+    [myUploads, classFilter, subjectFilter, locale],
   )
 
   const filteredUploads = useMemo(() => {
