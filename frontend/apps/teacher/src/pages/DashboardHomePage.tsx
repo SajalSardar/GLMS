@@ -10,15 +10,7 @@ import {
   type StudentLeaveApplication,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
-
-const STATUS_LABEL: Record<AttendanceStatus, string> = {
-  present: t['teacher.attendance.statusPresent'],
-  absent: t['teacher.attendance.statusAbsent'],
-  leave: t['teacher.attendance.statusLeave'],
-}
+import { useLocale } from '../lib/locale'
 
 const STATUS_DOT: Record<AttendanceStatus, string> = {
   present: 'bg-success-500',
@@ -63,6 +55,12 @@ function DashboardCard({ title, action, children }: { title: string; action?: Re
 // trend chart) — a day-by-day colored strip reads more clearly for "which
 // of the last 7 days was I present/absent/on leave."
 function AttendanceTrendStrip({ days }: { days: MyTeacherAttendanceDay[] }) {
+  const { t } = useLocale()
+  const STATUS_LABEL: Record<AttendanceStatus, string> = {
+    present: t['teacher.attendance.statusPresent'],
+    absent: t['teacher.attendance.statusAbsent'],
+    leave: t['teacher.attendance.statusLeave'],
+  }
   // `days` is the whole requested month, future dates included — slicing
   // the raw array can pick up days after today (e.g. Nov 27-30 while
   // today is Nov 26). Filter to today-or-earlier first, then take the
@@ -109,6 +107,7 @@ function AttendanceTrendStrip({ days }: { days: MyTeacherAttendanceDay[] }) {
 }
 
 function UpcomingHolidaysCard({ holidays }: { holidays: DashboardSummary['upcoming_holidays'] }) {
+  const { t } = useLocale()
   if (holidays === null) return null
 
   return (
@@ -139,6 +138,7 @@ function UpcomingHolidaysCard({ holidays }: { holidays: DashboardSummary['upcomi
 }
 
 function PendingLeaveReviewsCard({ applications }: { applications: StudentLeaveApplication[] }) {
+  const { t } = useLocale()
   return (
     <DashboardCard
       title={t['teacher.dashboard.pendingLeaveReviews']}
@@ -170,6 +170,7 @@ function PendingLeaveReviewsCard({ applications }: { applications: StudentLeaveA
 }
 
 export default function DashboardHomePage() {
+  const { t } = useLocale()
   const { name, token } = useAuth()
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [attendanceDays, setAttendanceDays] = useState<MyTeacherAttendanceDay[]>([])
