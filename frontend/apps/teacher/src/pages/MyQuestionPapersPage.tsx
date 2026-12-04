@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom'
 import DOMPurify from 'dompurify'
 import { ApiError, deleteQuestionPaper, listQuestionPapers, type QuestionPaper } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
 import { useToast, ToastViewport } from '../components/Toast'
-
-const t = getCommonStrings('en')
+import { useLocale } from '../lib/locale'
 
 // Question text is authored as rich HTML in the management portal's
 // editor — Tailwind's preflight strips default list styling, so bullet/
@@ -134,6 +132,7 @@ function PrintableQuestionPaper({ paper }: { paper: QuestionPaper }) {
 }
 
 export default function MyQuestionPapersPage() {
+  const { t } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
   const [papers, setPapers] = useState<QuestionPaper[]>([])
