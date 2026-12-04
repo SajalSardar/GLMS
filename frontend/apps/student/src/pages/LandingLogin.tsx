@@ -25,7 +25,6 @@ export default function LandingLogin() {
     { image: '/f-video.png', label: t['landing.hero.badgeVideo'] },
     { image: '/f-study.png', label: t['landing.hero.badgeMaterial'] },
     { image: '/f-exam.png', label: t['landing.hero.badgeExam'] },
-    { image: '/f-progress.png', label: t['landing.hero.badgeProgress'] },
   ]
 
   const FEATURES: Array<{ image: string; title: string; desc: string }> = [
@@ -109,7 +108,7 @@ export default function LandingLogin() {
               </Link>
             </div>
 
-            <ul className="mt-7 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4">
+            <ul className="mt-7 grid list-none grid-cols-3 gap-3 p-0">
               {HERO_BADGES.map((badge) => (
                 <li
                   key={badge.label}
