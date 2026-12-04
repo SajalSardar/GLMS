@@ -92,7 +92,7 @@ export default function LandingLogin() {
             <h1 className="text-center text-[clamp(1.75rem,6vw,2.6rem)] font-bold leading-[1.22] font-display [text-shadow:0_1px_3px_rgba(255,255,255,0.9),0_0_14px_rgba(255,255,255,0.85)] lg:text-left">
               {t['landing.hero.heading1']}
               <br />
-              {t['landing.hero.heading2']}
+              <span className="text-[color:var(--color-accent-dark)]">{t['landing.hero.heading2']}</span>
             </h1>
             <p className="mx-auto mt-4 max-w-[34ch] text-center text-[1.02rem] leading-[1.7] text-[color:var(--color-ink)] [text-shadow:0_1px_3px_rgba(255,255,255,0.9),0_0_14px_rgba(255,255,255,0.85)] lg:ml-0 lg:text-left">
               {t['landing.hero.sub1']}
@@ -100,13 +100,22 @@ export default function LandingLogin() {
               {t['landing.hero.sub2']}
             </p>
 
-            <ul className="mt-6 grid list-none grid-cols-1 justify-items-center gap-x-6 gap-y-4 p-0 sm:grid-cols-4 lg:justify-items-start">
+            <div className="mt-6 flex justify-center lg:justify-start">
+              <Link
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary-500 px-7 py-2.5 text-[0.95rem] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(20,131,59,0.6)] transition hover:-translate-y-0.5 hover:bg-[#EB1F27]"
+                to="/login"
+              >
+                {t['landing.cta.button']}
+              </Link>
+            </div>
+
+            <ul className="mt-7 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4">
               {HERO_BADGES.map((badge) => (
                 <li
                   key={badge.label}
-                  className="flex flex-col items-center gap-1 text-[0.8rem] font-medium text-[color:var(--color-ink)] [text-shadow:0_1px_3px_rgba(255,255,255,0.9),0_0_14px_rgba(255,255,255,0.85)]"
+                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/60 bg-white/55 px-2 py-3 text-center text-[0.78rem] font-medium text-[color:var(--color-ink)] shadow-[0_8px_20px_-14px_rgba(18,59,34,0.5)] backdrop-blur-sm"
                 >
-                  <img src={badge.image} alt="" className="h-12 w-12 object-contain" />
+                  <img src={badge.image} alt="" className="h-10 w-10 object-contain" />
                   {badge.label}
                 </li>
               ))}
