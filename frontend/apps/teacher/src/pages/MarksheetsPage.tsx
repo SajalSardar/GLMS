@@ -278,6 +278,37 @@ export default function MarksheetsPage() {
 
           {!loadingMarksheet && marksheet && marksheet.subjects.length > 0 && (
             <div className="mt-4 rounded-md bg-white p-6 shadow-sm print:mt-0 print:rounded-none print:p-0 print:shadow-none">
+              {(() => {
+                const header = marksheet.header
+                const headerLine = [header.class_name, header.version_name, header.shift_name, header.section_name]
+                  .filter(Boolean)
+                  .join(' • ')
+
+                return (
+                  <div className="mb-4 border-b border-gray-100 pb-4 text-center">
+                    <p className="text-lg font-bold text-primary-900">{header.school_name}</p>
+                    <p className="mt-1 text-sm font-medium text-primary-700">{headerLine}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm text-gray-700">
+                      {header.student_name && (
+                        <span>
+                          <span className="font-medium text-gray-500">{t['teacher.marksheets.colStudent']}:</span> {header.student_name}
+                        </span>
+                      )}
+                      {header.class_name && (
+                        <span>
+                          <span className="font-medium text-gray-500">{t['management.fields.class']}:</span> {header.class_name}
+                        </span>
+                      )}
+                      {header.roll_number && (
+                        <span>
+                          <span className="font-medium text-gray-500">{t['teacher.marksheets.colRoll']}:</span> {header.roll_number}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
+              })()}
+
               <div className="overflow-x-auto rounded-md border border-gray-100">
                 <table className="w-full min-w-[32rem] text-sm">
                   <thead className="bg-primary-50 text-xs font-medium tracking-wide text-gray-500 uppercase">
