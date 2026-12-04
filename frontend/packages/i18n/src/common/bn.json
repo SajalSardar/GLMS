@@ -32,7 +32,6 @@
   "landing.nav.features": "সুবিধাসমূহ",
   "landing.nav.classes": "শ্রেণি সমূহ",
   "landing.nav.subjects": "বিষয় সমূহ",
-  "landing.nav.help": "সাহায্য",
   "landing.nav.signIn": "সাইন ইন",
   "landing.nav.register": "নিবন্ধন",
 
@@ -413,10 +412,6 @@
   "landing.quote.text": "প্রতিটি শিক্ষার্থীর নিজের গতিতে শেখার অধিকার আছে। আমরা সেই লক্ষ্যেই এই প্ল্যাটফর্ম তৈরি করেছি।",
   "landing.quote.author": "এনইপি টিম",
 
-  "landing.onboarding.heading": "কীভাবে শুরু করবে",
-  "landing.onboarding.step1": "স্কুল থেকে তোমার স্টুডেন্ট আইডি নাও",
-  "landing.onboarding.step2": "আইডি ও পাসওয়ার্ড দিয়ে লগইন করো",
-  "landing.onboarding.step3": "ভিডিও, নোট ও পরীক্ষা দিয়ে পড়াশোনা শুরু করো",
 
   "landing.audience.heading": "শিক্ষার্থী, শিক্ষক ও অভিভাবকের জন্য",
   "landing.audience.studentTitle": "শিক্ষার্থীর জন্য",

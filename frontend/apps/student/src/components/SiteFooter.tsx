@@ -7,12 +7,11 @@ export default function SiteFooter() {
 
   // Absolute `/#id` targets, not bare `#id` — this footer renders on every
   // page via SiteShell, but the sections these jump to (#features/#classes/
-  // #subjects/#help) only exist on the landing page.
+  // #subjects) only exist on the landing page.
   const navLinks: Array<{ href: string; label: string }> = [
     { href: '/#features', label: t['landing.nav.features'] },
     { href: '/#classes', label: t['landing.nav.classes'] },
     { href: '/#subjects', label: t['landing.nav.subjects'] },
-    { href: '/#help', label: t['landing.nav.help'] },
   ]
 
   return (

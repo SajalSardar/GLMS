@@ -211,16 +211,7 @@ export default function LandingLogin() {
         </blockquote>
       </section>
 
-      <section className="mx-auto grid max-w-[76rem] grid-cols-1 gap-5 px-5 pt-4 pb-12 lg:grid-cols-[1fr_1.4fr_1fr] lg:items-start">
-        <div className="rounded-[1.1rem] border border-[color:var(--color-border)] bg-white px-6 py-8" id="help">
-          <h2 className="mb-7 text-left text-[1.4rem] font-display">{t['landing.onboarding.heading']}</h2>
-          <ol className="m-0 flex list-none flex-col gap-3 pl-[1.2rem] text-[0.9rem] text-[color:var(--color-muted)]">
-            <li>{t['landing.onboarding.step1']}</li>
-            <li>{t['landing.onboarding.step2']}</li>
-            <li>{t['landing.onboarding.step3']}</li>
-          </ol>
-        </div>
-
+      <section className="mx-auto grid max-w-[76rem] grid-cols-1 gap-5 px-5 pt-4 pb-12 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <div className="rounded-[1.1rem] border border-[color:var(--color-border)] bg-white px-6 py-8">
           <h2 className="mb-7 text-center text-[1.4rem] font-display">{t['landing.audience.heading']}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">

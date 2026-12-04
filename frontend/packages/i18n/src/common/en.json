@@ -32,7 +32,6 @@
   "landing.nav.features": "Features",
   "landing.nav.classes": "Classes",
   "landing.nav.subjects": "Subjects",
-  "landing.nav.help": "Help",
   "landing.nav.signIn": "Sign in",
   "landing.nav.register": "Register",
 
@@ -413,10 +412,6 @@
   "landing.quote.text": "Every student has the right to learn at their own pace. That's why we built this platform.",
   "landing.quote.author": "The NEP team",
 
-  "landing.onboarding.heading": "How to get started",
-  "landing.onboarding.step1": "Get your student ID from your school",
-  "landing.onboarding.step2": "Log in with your ID and password",
-  "landing.onboarding.step3": "Start learning with videos, notes and exams",
 
   "landing.audience.heading": "For students, teachers and guardians",
   "landing.audience.studentTitle": "For students",
