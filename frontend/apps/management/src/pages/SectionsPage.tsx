@@ -3,11 +3,13 @@ import {
   createSection,
   deleteSection,
   listClasses,
+  listClassrooms,
   listSchools,
   listShifts,
   listSections,
   listTeacherUsers,
   updateSection,
+  type Classroom,
   type School,
   type SchoolClass,
   type Section,
@@ -31,6 +33,7 @@ const initialValues = {
   capacity: '',
   is_active: 'true',
   class_teacher_id: '',
+  default_classroom_id: '',
 }
 
 const requiredFields = ['shift_id', 'name']
@@ -44,7 +47,12 @@ function toPayload(values: Record<string, string>) {
     capacity: values.capacity ? Number(values.capacity) : null,
     is_active: values.is_active === 'true',
     class_teacher_id: values.class_teacher_id ? Number(values.class_teacher_id) : null,
+    default_classroom_id: values.default_classroom_id ? Number(values.default_classroom_id) : null,
   }
+}
+
+function classroomLabel(classroom: Classroom): string {
+  return classroom.capacity != null ? `${classroom.name} • ${t['management.fields.capacity']} ${classroom.capacity}` : classroom.name
 }
 
 // Includes School and Class alongside Version and the shift's own name —
@@ -129,6 +137,7 @@ function SectionDetails({ section, schools }: { section: Section; schools: Schoo
         value={section.shift ? shiftLabel(section.shift, schools) : section.shift_id}
       />
       <DetailRow label={t['management.fields.classTeacher']} value={<PrimaryTeacherCell name={section.class_teacher?.name} />} />
+      <DetailRow label={t['management.fields.roomNumber']} value={section.default_classroom?.name ?? '—'} />
       <DetailRow label={t['management.fields.isActive']} value={<ActiveBadge isActive={section.is_active} />} />
     </div>
   )
@@ -140,6 +149,7 @@ export default function SectionsPage() {
   const [schools, setSchools] = useState<School[]>([])
   const [classes, setClasses] = useState<SchoolClass[]>([])
   const [teachers, setTeachers] = useState<TeacherUser[]>([])
+  const [classrooms, setClassrooms] = useState<Classroom[]>([])
 
   useEffect(() => {
     // Passing the token lets the backend's TenantScope narrow this to the
@@ -158,6 +168,11 @@ export default function SectionsPage() {
       .then((result) => setClasses(result.data))
       .catch(() => setClasses([]))
 
+    // Same TenantScope-via-token reasoning as shifts above.
+    listClassrooms({}, token ?? undefined)
+      .then((result) => setClassrooms(result.data))
+      .catch(() => setClassrooms([]))
+
     if (token) {
       listTeacherUsers({ perPage: 500 }, token)
         .then((result) => setTeachers(result.data))
@@ -172,19 +187,9 @@ export default function SectionsPage() {
     { key: 'code', label: t['management.fields.code'], render: (row) => row.code ?? '—' },
     { key: 'capacity', label: t['management.fields.capacity'], render: (row) => row.capacity ?? '—' },
     {
-      key: 'school',
-      label: t['management.fields.school'],
-      render: (row) => schoolNameFor(schools, row.school_id),
-    },
-    {
-      key: 'class',
-      label: t['management.fields.class'],
-      render: (row) => classLabel(row.shift),
-    },
-    {
-      key: 'class_version',
-      label: t['management.fields.classVersion'],
-      render: (row) => versionLabel(row.shift),
+      key: 'room_number',
+      label: t['management.fields.roomNumber'],
+      render: (row) => row.default_classroom?.name ?? '—',
     },
     {
       key: 'shift',
@@ -217,6 +222,7 @@ export default function SectionsPage() {
         capacity: row.capacity != null ? String(row.capacity) : '',
         is_active: String(row.is_active),
         class_teacher_id: row.class_teacher_id != null ? String(row.class_teacher_id) : '',
+        default_classroom_id: row.default_classroom_id != null ? String(row.default_classroom_id) : '',
       })}
       renderFields={(values, onChange, fieldErrors) => {
         const selectedShift = shifts.find((shift) => String(shift.id) === values.shift_id)
@@ -230,6 +236,16 @@ export default function SectionsPage() {
           ...teachers
             .filter((teacher) => !selectedShift || teacher.school?.id === selectedShift.school_id)
             .map((teacher) => ({ value: String(teacher.id), label: teacher.name })),
+        ]
+
+        // Same cross-school guard as teacherOptions above
+        // (SectionController::assertClassroomBelongsToSchool() rejects it
+        // server-side regardless).
+        const classroomOptions = [
+          { value: '', label: t['management.fields.noClassTeacher'] },
+          ...classrooms
+            .filter((classroom) => !selectedShift || classroom.school_id === selectedShift.school_id)
+            .map((classroom) => ({ value: String(classroom.id), label: classroomLabel(classroom) })),
         ]
 
         return (
@@ -258,6 +274,29 @@ export default function SectionsPage() {
               className={`${inputClass} cursor-not-allowed opacity-60`}
               value={versionLabel(selectedShift)}
               disabled
+            />
+          </GeoField>
+
+          <GeoField label={t['management.fields.roomNumber']} error={fieldErrors.default_classroom_id}>
+            <SearchableSelect
+              value={values.default_classroom_id}
+              onChange={(next) => {
+                onChange('default_classroom_id', next)
+
+                // Pre-fills Capacity from the room's own capacity — still
+                // just a default, not a lock: the field stays editable
+                // below in case the actual seat count should differ from
+                // the room's raw capacity.
+                const classroom = classrooms.find((candidate) => String(candidate.id) === next)
+                if (classroom?.capacity != null) {
+                  onChange('capacity', String(classroom.capacity))
+                }
+              }}
+              placeholder={t['management.fields.noClassTeacher']}
+              searchPlaceholder={t['management.table.search']}
+              noMatchesLabel={t['management.table.noMatches']}
+              options={classroomOptions}
+              className={!selectedShift ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
             />
           </GeoField>
 

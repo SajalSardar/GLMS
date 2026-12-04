@@ -1802,6 +1802,7 @@ export interface Section {
   // SectionResource omits email/phone here since a section may be listed
   // on a publicly readable route.
   class_teacher?: { id: number; name: string } | null
+  default_classroom?: Classroom | null
 }
 
 export interface SectionPayload {
@@ -1812,6 +1813,7 @@ export interface SectionPayload {
   capacity?: number | null
   is_active?: boolean
   class_teacher_id?: number | null
+  default_classroom_id?: number | null
 }
 
 export function listSections(
