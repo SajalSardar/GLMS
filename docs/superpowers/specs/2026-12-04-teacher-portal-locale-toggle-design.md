@@ -31,8 +31,6 @@ is a pure frontend wiring task: no backend changes.**
   Bangla-first; switching back to EN reverts both, everywhere in the portal.
 - Every hardcoded `x.bn_name ?? x.name` read in the Teacher Portal is
   replaced with `pickLocalized(locale, x.name, x.bn_name)`.
-- The one bespoke local `english: boolean` flag (`MyQuestionPapersPage.tsx`)
-  is removed and replaced by the real toggle.
 - The teacher's chosen language persists across reloads, independently of
   the Student Portal's own stored preference (separate `localStorage` key).
 
@@ -54,6 +52,17 @@ is a pure frontend wiring task: no backend changes.**
   name as two separate always-visible labeled fields (not a locale-driven
   switch), is untouched — that's a deliberate design from the prior Student
   List feature, not a locale bug.
+- `MyQuestionPapersPage.tsx`'s `english`/`isEnglishSubjectPaper()` logic is
+  **not a locale bug and must not be touched**: a printed exam paper's
+  language is deliberately tied to the subject being examined (an English
+  paper prints in English, a Bangla/Math/Science paper prints in Bangla —
+  see the function's own comment), independent of whatever language the
+  portal's chrome is currently in. Converting it to follow `locale` would
+  be a regression — a Bangla-subject paper must keep printing in Bangla
+  even when the teacher's UI is set to English. Only this page's ordinary
+  `t[...]` UI strings (toasts, buttons, column headers) get the normal
+  `useLocale()` swap; `PrintableQuestionPaper` and `isEnglishSubjectPaper`
+  are untouched.
 
 ## Design
 
@@ -176,15 +185,7 @@ direct ternary `ResultsPage.tsx` already established:
 
 No type changes needed — both fields already exist on the shared type.
 
-### 7. Remove the bespoke `english` flag
-
-`pages/MyQuestionPapersPage.tsx` has a locally-invented `english: boolean`
-prop/flag driving its own class/subject/school name resolution
-(`english ? x.name : (x.bn_name ?? x.name)`). Remove it; wire the same three
-sites to `pickLocalized(locale, x.name, x.bn_name)` using the real `locale`
-from `useLocale()`.
-
-### 8. New i18n key
+### 7. New i18n key
 
 Add `teacher.nav.languageSwitcher` to both `common/en.json` and
 `common/bn.json` (same English text as the Student Portal's
