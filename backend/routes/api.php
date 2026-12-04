@@ -92,7 +92,12 @@ Route::prefix('v1')->group(function (): void {
     // public 'signed' PDF routes below) -- book PDFs are open content, not
     // gated behind login. uploadPdf/updatePdfStatus/deletePdf stay inside
     // the auth:sanctum group below; only the read-side link stays here.
-    Route::post('/books/{book}/pdf/download-link', [BookController::class, 'pdfDownloadLink']);
+    // Throttled like this app's other public, state-minting endpoints
+    // (guest exam attempts/practice exams below) -- minting a signed URL
+    // is slightly more expensive than a plain read and now has no auth to
+    // naturally rate-limit callers.
+    Route::post('/books/{book}/pdf/download-link', [BookController::class, 'pdfDownloadLink'])
+        ->middleware('throttle:30,1');
     Route::apiResource('chapters', ChapterController::class)->only(['index', 'show']);
     // Must be registered before the apiResource's wildcard {question} show
     // route below, or "export" would be matched as a question ID and

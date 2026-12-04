@@ -12,11 +12,6 @@ class BookPolicy
         return $user->hasPermission('books.view');
     }
 
-    public function view(Authenticatable $user, Book $book): bool
-    {
-        return $user->hasPermission('books.view');
-    }
-
     public function create(Authenticatable $user): bool
     {
         return $user->hasPermission('books.create');

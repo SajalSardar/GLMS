@@ -12,6 +12,7 @@ use App\Models\Book;
 use App\Models\ClassVersion;
 use App\Models\ContentAccessLog;
 use App\Models\Subject;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -66,10 +67,21 @@ class BookController extends Controller
      */
     public function show(Request $request, Book $book): BookResource
     {
-        $actor = $request->user('sanctum');
-        abort_if($actor?->school_id && $book->classVersion?->school_id !== $actor->school_id, 404);
+        $this->assertNotCrossSchool($request->user('sanctum'), $book);
 
         return new BookResource($book->load(['classVersion.schoolClass', 'subject', 'academicYear']));
+    }
+
+    /**
+     * 404s a school-scoped actor (teacher/school_admin) reaching for a
+     * book that belongs to a different school. A guest or a national/
+     * district-level actor (no school_id of their own) always passes —
+     * see pdfDownloadLink()'s own comment for why that's not a security
+     * boundary there specifically.
+     */
+    private function assertNotCrossSchool(?Authenticatable $actor, Book $book): void
+    {
+        abort_if($actor?->school_id && $book->classVersion?->school_id !== $actor->school_id, 404);
     }
 
     /**
@@ -211,17 +223,17 @@ class BookController extends Controller
     public function pdfDownloadLink(Request $request, Book $book): JsonResponse
     {
         // Public like show() above: a guest gets the same signed link a
-        // logged-in actor would. NOT a security boundary against a
-        // determined caller — every class_versions row has a non-nullable
-        // school_id (see its migration), so there is no "unscoped" book to
-        // carve out, and simply omitting the Authorization header bypasses
-        // this check entirely. It only guards the legitimate, honest
-        // frontend client: a logged-in teacher/school_admin whose own UI
-        // would never construct a cross-school book URL doesn't
-        // accidentally get one to work if it happens anyway. Same guard as
-        // show() uses, same limitation it already has.
+        // logged-in actor would. assertNotCrossSchool() is NOT a security
+        // boundary against a determined caller here — every class_versions
+        // row has a non-nullable school_id (see its migration), so there is
+        // no "unscoped" book to carve out, and simply omitting the
+        // Authorization header bypasses it entirely. It only guards the
+        // legitimate, honest frontend client: a logged-in teacher/
+        // school_admin whose own UI would never construct a cross-school
+        // book URL doesn't accidentally get one to work if it happens
+        // anyway. Same guard as show() uses, same limitation it already has.
         $actor = $request->user('sanctum');
-        abort_if($actor?->school_id && $book->classVersion?->school_id !== $actor->school_id, 404);
+        $this->assertNotCrossSchool($actor, $book);
 
         if (! $book->hasAvailablePdf()) {
             throw ValidationException::withMessages([
