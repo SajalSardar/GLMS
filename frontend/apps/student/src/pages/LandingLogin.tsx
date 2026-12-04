@@ -32,7 +32,6 @@ export default function LandingLogin() {
     { image: '/card-2.png', title: t['landing.features.videoTitle'], desc: t['landing.features.videoDesc'] },
     { image: '/card-3.png', title: t['landing.features.materialTitle'], desc: t['landing.features.materialDesc'] },
     { image: '/card-4.png', title: t['landing.features.examTitle'], desc: t['landing.features.examDesc'] },
-    { image: '/card-5.png', title: t['landing.features.progressTitle'], desc: t['landing.features.progressDesc'] },
     { image: '/card-6.png', title: t['landing.features.anywhereTitle'], desc: t['landing.features.anywhereDesc'] },
   ]
 
@@ -123,11 +122,17 @@ export default function LandingLogin() {
         </div>
       </section>
 
-      <section className="bg-primary-50 px-5 py-12" id="features">
-        <div className="mx-auto grid max-w-[64rem] grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]">
+      <section className="mx-auto flex max-w-[76rem] flex-col gap-8 px-5 py-12 lg:flex-row lg:items-center" id="features">
+        <div className="lg:flex-[0_0_18rem]">
+          <h2 className="text-left text-[1.6rem] font-display">{t['landing.features.heading']}</h2>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] lg:flex-1">
           {FEATURES.map((feature) => (
-            <div className="rounded-2xl bg-white px-[1.1rem] py-6 text-center shadow-[0_14px_30px_-24px_rgba(20,36,32,0.25)]" key={feature.title}>
-              <img src={feature.image} alt="" className="mx-auto mb-[0.9rem] h-16 w-16 object-contain" />
+            <div
+              className="rounded-2xl border border-[color:var(--color-border)] bg-white px-[1.1rem] py-6 text-left shadow-[0_14px_30px_-24px_rgba(20,36,32,0.25)] transition hover:-translate-y-1 hover:shadow-[0_18px_34px_-20px_rgba(20,36,32,0.35)]"
+              key={feature.title}
+            >
+              <img src={feature.image} alt="" className="mb-[0.9rem] h-16 w-16 object-contain" />
               <p className="m-0 font-semibold">{feature.title}</p>
               <p className="mt-[0.35rem] text-[0.85rem] text-[color:var(--color-muted)]">{feature.desc}</p>
             </div>
