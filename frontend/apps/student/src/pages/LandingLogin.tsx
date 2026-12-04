@@ -18,9 +18,6 @@ const TONE_STYLES: Record<string, { subtle: string }> = {
   },
 }
 
-const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent-dark)]'
-
 export default function LandingLogin() {
   const { t } = useLocale()
 
@@ -87,9 +84,6 @@ export default function LandingLogin() {
     { image: '/sub-10.png', label: t['landing.subjects.other'] },
   ]
 
-  const CLASS_OPTIONS = CLASS_LEVELS.map((level) => `${level.label} (${level.range})`)
-  const SUBJECT_OPTIONS = SUBJECTS.map((subject) => subject.label)
-
   return (
     <div className="overflow-x-hidden text-[color:var(--color-ink)]">
       <section className="relative overflow-hidden bg-[url('/hero-banner.png')] bg-cover bg-center py-6 lg:py-10" id="top">
@@ -117,57 +111,6 @@ export default function LandingLogin() {
                 </li>
               ))}
             </ul>
-
-            <form
-              className="mx-auto mt-7 flex max-w-[30rem] flex-col gap-[0.6rem] md:flex-row lg:ml-0"
-              onSubmit={(event) => {
-                event.preventDefault()
-                document.getElementById('classes')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              <label className="sr-only" htmlFor="hero-filter-class">
-                {t['landing.hero.filterClassLabel']}
-              </label>
-              <select
-                id="hero-filter-class"
-                defaultValue=""
-                className={`w-full min-h-11 rounded-[0.6rem] border border-[color:var(--color-border)] bg-white px-[0.8rem] py-[0.65rem] text-[0.9rem] text-[color:var(--color-ink)] md:flex-1 ${FOCUS_RING}`}
-              >
-                <option value="" disabled>
-                  {t['landing.hero.filterClassAll']}
-                </option>
-                {CLASS_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-
-              <label className="sr-only" htmlFor="hero-filter-subject">
-                {t['landing.hero.filterSubjectLabel']}
-              </label>
-              <select
-                id="hero-filter-subject"
-                defaultValue=""
-                className={`w-full min-h-11 rounded-[0.6rem] border border-[color:var(--color-border)] bg-white px-[0.8rem] py-[0.65rem] text-[0.9rem] text-[color:var(--color-ink)] md:flex-1 ${FOCUS_RING}`}
-              >
-                <option value="" disabled>
-                  {t['landing.hero.filterSubjectAll']}
-                </option>
-                {SUBJECT_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="submit"
-                className={`flex w-full min-h-11 cursor-pointer items-center justify-center rounded-[0.6rem] bg-primary-500 px-[0.8rem] py-[0.65rem] text-[0.9rem] font-semibold text-white hover:bg-[#EB1F27] ${FOCUS_RING}`}
-              >
-                {t['landing.hero.filterSubmit']}
-              </button>
-            </form>
           </div>
         </div>
       </section>
