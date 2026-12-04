@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ApiError, getMe, updateMe, updateMyPassword, type Me } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import { useToast, ToastViewport } from '../components/Toast'
-
-const t = getCommonStrings('en')
 
 const inputClass =
   'h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500'
@@ -12,6 +10,7 @@ const buttonPrimary =
   'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60'
 
 function AccountInfoForm({ me, onUpdated }: { me: Me; onUpdated: (me: Me) => void }) {
+  const { t } = useLocale()
   const { token, setName } = useAuth()
   const [name, setNameField] = useState(me.name)
   const [bnName, setBnName] = useState(me.bn_name ?? '')
@@ -83,6 +82,7 @@ function AccountInfoForm({ me, onUpdated }: { me: Me; onUpdated: (me: Me) => voi
 }
 
 function ChangePasswordForm() {
+  const { t } = useLocale()
   const { token } = useAuth()
   const [currentPassword, setCurrentPassword] = useState('')
   const [password, setPassword] = useState('')
@@ -161,6 +161,7 @@ function ChangePasswordForm() {
 }
 
 export default function MyProfilePage() {
+  const { t } = useLocale()
   const { token } = useAuth()
   const [me, setMe] = useState<Me | null>(null)
 
