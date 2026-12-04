@@ -491,6 +491,10 @@ export default function BooksPage() {
         createRow={(values, token) => createBook(toCreatePayload(values), token)}
         updateRow={(id, values, token) => updateBook(id, toUpdatePayload(values), token)}
         deleteRow={(id, token) => deleteBook(id, token)}
+        // Keeps the form open in edit mode right after creating a book,
+        // switching on the PDF-upload section below — which needs an
+        // existing book id and so can't appear during the create step.
+        onCreateSuccess={(created) => (created as { data: Book }).data}
         createPermission="books.create"
         updatePermission="books.update"
         deletePermission="books.delete"

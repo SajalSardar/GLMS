@@ -87,6 +87,16 @@ export interface GeoCrudTableProps<T extends { id: number }> {
   createRow?: (values: Record<string, string>, token: string) => Promise<unknown>
   updateRow?: (id: number, values: Record<string, string>, token: string) => Promise<unknown>
   deleteRow: (id: number, token: string) => Promise<void>
+  // Opt-in: when provided, it's handed createRow's result and may return
+  // the full new row to keep the form open in edit mode instead of
+  // closing it (e.g. so a file-upload field that only appears once a row
+  // exists becomes available right away). The row is passed through
+  // valuesFromRow, same as clicking Edit on an existing row, so
+  // display-only derived fields (names resolved from an id, etc.) come
+  // out populated instead of blank. Returning null/undefined keeps the
+  // normal close-on-create behavior. Omitted entirely, nothing changes
+  // for any other page.
+  onCreateSuccess?: (created: unknown) => T | null | undefined
   // When provided, the corresponding action is hidden unless
   // useAuth().can(permission) is true — the Add button for
   // createPermission, the row's edit (pencil) icon for updatePermission,
@@ -163,6 +173,7 @@ export default function GeoCrudTable<T extends { id: number }>({
   createRow,
   updateRow,
   deleteRow,
+  onCreateSuccess,
   parentFilter,
   secondaryFilter,
   tertiaryFilter,
@@ -344,16 +355,23 @@ export default function GeoCrudTable<T extends { id: number }>({
     try {
       if (editingId) {
         await updateRow?.(editingId, values, token)
+        setFormOpen(false)
+        showToast({ type: 'success', message: t['management.table.updatedSuccess'] })
+        load(page)
       } else {
-        await createRow?.(values, token)
-      }
+        const created = await createRow?.(values, token)
+        const reopenRow = onCreateSuccess?.(created)
 
-      setFormOpen(false)
-      showToast({
-        type: 'success',
-        message: editingId ? t['management.table.updatedSuccess'] : t['management.table.createdSuccess'],
-      })
-      load(editingId ? page : 1)
+        showToast({ type: 'success', message: t['management.table.createdSuccess'] })
+        load(1)
+
+        if (reopenRow) {
+          setEditingId(reopenRow.id)
+          setValues(valuesFromRow ? valuesFromRow(reopenRow) : {})
+        } else {
+          setFormOpen(false)
+        }
+      }
     } catch (error) {
       if (error instanceof ApiError && error.errors) {
         const mapped: Record<string, string> = {}
