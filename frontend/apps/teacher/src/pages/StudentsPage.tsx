@@ -1,25 +1,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { listMyStudents, type TeacherStudent, type TeacherStudentGuardian } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import Pagination from '../components/Pagination'
 
-const t = getCommonStrings('en')
-
 const PAGE_SIZE = 20
-
-const GENDER_LABEL: Record<string, string> = {
-  male: t['teacher.students.genderMale'],
-  female: t['teacher.students.genderFemale'],
-  other: t['teacher.students.genderOther'],
-}
-
-const RELATION_LABEL: Record<string, string> = {
-  father: t['management.relation.father'],
-  mother: t['management.relation.mother'],
-  guardian: t['management.relation.guardian'],
-  other: t['management.relation.other'],
-}
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -54,6 +39,14 @@ function SectionCard({ icon, title, children }: { icon: string; title: string; c
 }
 
 function GuardianRow({ guardian }: { guardian: TeacherStudentGuardian }) {
+  const { t } = useLocale()
+  const RELATION_LABEL: Record<string, string> = {
+    father: t['management.relation.father'],
+    mother: t['management.relation.mother'],
+    guardian: t['management.relation.guardian'],
+    other: t['management.relation.other'],
+  }
+
   return (
     <div className="flex items-center justify-between gap-3 rounded-md border border-gray-100 px-4 py-3 sm:col-span-2">
       <div>
@@ -76,6 +69,13 @@ function GuardianRow({ guardian }: { guardian: TeacherStudentGuardian }) {
 }
 
 function StudentDetailModal({ student, onClose }: { student: TeacherStudent; onClose: () => void }) {
+  const { t } = useLocale()
+  const GENDER_LABEL: Record<string, string> = {
+    male: t['teacher.students.genderMale'],
+    female: t['teacher.students.genderFemale'],
+    other: t['teacher.students.genderOther'],
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5" onClick={onClose}>
       <div
@@ -170,6 +170,13 @@ const selectClass =
   'h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500'
 
 export default function StudentsPage() {
+  const { t } = useLocale()
+  const GENDER_LABEL: Record<string, string> = {
+    male: t['teacher.students.genderMale'],
+    female: t['teacher.students.genderFemale'],
+    other: t['teacher.students.genderOther'],
+  }
+
   const { token } = useAuth()
 
   const [loading, setLoading] = useState(true)
