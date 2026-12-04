@@ -115,6 +115,7 @@
   "student.books.chapters": "অধ্যায়সমূহ",
   "student.books.noChapters": "এখনও কোনো অধ্যায় যোগ করা হয়নি।",
   "student.books.pdfError": "এই মুহূর্তে পিডিএফ লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "student.books.pdfSignInRequired": "এই বইটি দেখতে বা ডাউনলোড করতে অনুগ্রহ করে লগইন করুন।",
   "student.books.searchPlaceholder": "বইয়ের নাম দিয়ে খুঁজুন...",
   "student.books.loadError": "এই মুহূর্তে বই লোড করা যায়নি। আবার চেষ্টা করুন।",
   "student.books.colName": "বইয়ের নাম",

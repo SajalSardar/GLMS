@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getBook, getBookPdfLinks, listChapters, type Book, type Chapter } from '@nep/api-client'
+import { useAuth } from '@nep/auth'
 import { pickLocalized } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 
 export default function BookDetailPage() {
   const { t, locale } = useLocale()
+  const { token } = useAuth()
   const { id } = useParams<{ id: string }>()
   const bookId = Number(id)
 
@@ -62,7 +64,7 @@ export default function BookDetailPage() {
     const tab = window.open('', '_blank')
 
     try {
-      const links = await getBookPdfLinks(book.id)
+      const links = await getBookPdfLinks(book.id, token ?? undefined)
       if (tab) {
         tab.location.href = links.preview_url
       } else {
@@ -70,7 +72,7 @@ export default function BookDetailPage() {
       }
     } catch {
       if (tab) tab.close()
-      setPdfError(t['student.books.pdfError'])
+      setPdfError(token ? t['student.books.pdfError'] : t['student.books.pdfSignInRequired'])
     }
   }
 
@@ -78,10 +80,10 @@ export default function BookDetailPage() {
     if (!book) return
     setPdfError(null)
     try {
-      const links = await getBookPdfLinks(book.id)
+      const links = await getBookPdfLinks(book.id, token ?? undefined)
       window.location.href = links.download_url
     } catch {
-      setPdfError(t['student.books.pdfError'])
+      setPdfError(token ? t['student.books.pdfError'] : t['student.books.pdfSignInRequired'])
     }
   }
 

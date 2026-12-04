@@ -115,6 +115,7 @@
   "student.books.chapters": "Chapters",
   "student.books.noChapters": "No chapters have been added yet.",
   "student.books.pdfError": "Could not load the PDF right now. Please try again.",
+  "student.books.pdfSignInRequired": "Please sign in to preview or download this book.",
   "student.books.searchPlaceholder": "Search books by name...",
   "student.books.loadError": "Could not load books right now. Please try again.",
   "student.books.colName": "Book name",
