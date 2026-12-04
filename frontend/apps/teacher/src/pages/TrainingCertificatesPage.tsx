@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listMyTeacherTrainingCertificates, type TeacherTrainingCertificate } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
+import { useLocale } from '../lib/locale'
 
 export default function TrainingCertificatesPage() {
+  const { t } = useLocale()
   const { token } = useAuth()
   const [certificates, setCertificates] = useState<TeacherTrainingCertificate[]>([])
   const [loading, setLoading] = useState(true)
