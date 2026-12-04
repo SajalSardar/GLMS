@@ -79,7 +79,6 @@ export default function LandingLogin() {
     { image: '/sub-7.png', label: t['landing.subjects.religion'] },
     { image: '/sub-8.png', label: t['landing.subjects.agriculture'] },
     { image: '/sub-9.png', label: t['landing.subjects.health'] },
-    { image: '/sub-10.png', label: t['landing.subjects.other'] },
   ]
 
   return (
@@ -169,16 +168,16 @@ export default function LandingLogin() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[64rem] px-5 py-12 text-center" id="subjects">
-        <h2 className="mb-7 text-[1.4rem] font-display">{t['landing.subjects.heading']}</h2>
-        <ul className="grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-5 lg:grid-cols-10">
+      <section className="mx-auto max-w-[76rem] px-5 py-12" id="subjects">
+        <h2 className="mb-7 text-center text-[1.6rem] font-display">{t['landing.subjects.heading']}</h2>
+        <ul className="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]">
           {SUBJECTS.map((subject) => (
             <li
               key={subject.label}
-              className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-primary-tint)]/40 py-3 text-center text-[0.78rem] font-medium text-[color:var(--color-ink)] transition hover:border-primary-500"
+              className="rounded-2xl border border-[color:var(--color-border)] bg-white px-[1.1rem] py-6 text-center text-[0.78rem] font-medium text-[color:var(--color-ink)] shadow-[0_14px_30px_-24px_rgba(20,36,32,0.25)] transition hover:-translate-y-1 hover:shadow-[0_18px_34px_-20px_rgba(20,36,32,0.35)]"
             >
-              <img src={subject.image} alt="" className="mx-auto h-12 w-12 object-contain" />
-              <p className="mt-1">{subject.label}</p>
+              <img src={subject.image} alt="" className="mx-auto mb-[0.9rem] h-12 w-12 object-contain" />
+              <p className="m-0">{subject.label}</p>
             </li>
           ))}
         </ul>
