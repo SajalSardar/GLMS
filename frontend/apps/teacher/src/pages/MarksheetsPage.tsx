@@ -12,9 +12,8 @@ import {
   type AcademicYear,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
+import { pickLocalized } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 
 function uniqueByKey<T, K>(items: T[], keyFn: (item: T) => K | null): T[] {
   const seen = new Set<K>()
@@ -36,6 +35,7 @@ function uniqueByKey<T, K>(items: T[], keyFn: (item: T) => K | null): T[] {
 // marksheet — rather than the old single-screen design that required a
 // student picked from a second dropdown before anything rendered.
 export default function MarksheetsPage() {
+  const { t, locale } = useLocale()
   const { token } = useAuth()
 
   const [assignments, setAssignments] = useState<AcademicExamMarkAssignment[]>([])
@@ -167,7 +167,7 @@ export default function MarksheetsPage() {
           <option value="">{t['teacher.marksheets.selectTerm']}</option>
           {terms.map((term) => (
             <option key={term.id} value={term.id}>
-              {term.bn_name ?? term.name}
+              {pickLocalized(locale, term.name, term.bn_name)}
             </option>
           ))}
         </select>
@@ -324,14 +324,18 @@ export default function MarksheetsPage() {
                   <tbody>
                     {marksheet.subjects.map((subject) => (
                       <tr key={subject.subject_id} className="border-t border-gray-100">
-                        <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-900">{subject.subject_name}</td>
+                        <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-900">
+                          {(locale === 'en' ? subject.subject_name_en : subject.subject_name) || subject.subject_name}
+                        </td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.cq ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.mcq ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.practical ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">
                           {subject.total_obtained} / {subject.total_full}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.grade_name ?? '—'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-gray-600">
+                          {(locale === 'en' ? subject.grade_name_en : subject.grade_name) ?? '—'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
