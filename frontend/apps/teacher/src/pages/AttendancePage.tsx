@@ -1179,11 +1179,6 @@ function TakeAttendancePage() {
 // sidebar's own Attendance submenu), not an in-page toggle, so the left
 // sidebar is the single source of truth for which view is showing.
 export default function AttendancePage({ tab }: { tab: 'take' | 'list' | 'report' }) {
-  // Called for consistency with the other eight top-level functions in
-  // this file (and so this component re-renders when the locale
-  // changes); this component has no text of its own to translate, so
-  // `t` itself is intentionally unused here.
-  useLocale()
   if (tab === 'list') return <AttendanceListPage />
   if (tab === 'report') return <AttendanceReportPage />
   return <TakeAttendancePage />

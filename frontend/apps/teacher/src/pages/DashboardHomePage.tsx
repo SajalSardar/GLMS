@@ -10,6 +10,7 @@ import {
   type StudentLeaveApplication,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
+import { pickLocalized } from '@ttla/i18n'
 import { useLocale } from '../lib/locale'
 
 const STATUS_DOT: Record<AttendanceStatus, string> = {
@@ -107,7 +108,7 @@ function AttendanceTrendStrip({ days }: { days: MyTeacherAttendanceDay[] }) {
 }
 
 function UpcomingHolidaysCard({ holidays }: { holidays: DashboardSummary['upcoming_holidays'] }) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   if (holidays === null) return null
 
   return (
@@ -122,7 +123,7 @@ function UpcomingHolidaysCard({ holidays }: { holidays: DashboardSummary['upcomi
                 <span className="material-symbols-outlined !text-[20px]">event_busy</span>
               </div>
               <div>
-                <span className="block text-sm font-medium text-gray-800">{holiday.name}</span>
+                <span className="block text-sm font-medium text-gray-800">{pickLocalized(locale, holiday.name, holiday.bn_name)}</span>
                 <span className="block text-xs text-gray-500">
                   {holiday.start_date === holiday.end_date
                     ? formatShortDate(holiday.start_date)

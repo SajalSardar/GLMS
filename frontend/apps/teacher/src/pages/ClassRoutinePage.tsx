@@ -36,6 +36,17 @@ function shiftLabel(routine: ClassRoutine, locale: Locale): string {
   return routine.shift ? pickLocalized(locale, routine.shift.name, routine.shift.bn_name) : `#${routine.shift_id}`
 }
 
+// Locale-stable grouping key: the shift's own English name, so the
+// selection survives a locale toggle while shiftLabel() below still
+// renders the correct current-locale display text for it. A shift
+// belongs to exactly one ClassVersion (shifts has unique(['class_version_id',
+// 'name'])), so the same real-world shift (e.g. "Day Shift") exists as a
+// separate row per class version — grouping by this name (not by
+// shift_id) is what merges them back into one filter option/one grid.
+function shiftKey(routine: ClassRoutine): string {
+  return routine.shift?.name ?? `#${routine.shift_id}`
+}
+
 function InfoAlert({ message }: { message: string }) {
   return (
     <div className="mt-6 flex items-center gap-3 rounded-lg border border-primary-200 bg-primary-50 px-4 py-3 text-sm font-medium text-primary-700">
@@ -108,7 +119,7 @@ export default function ClassRoutinePage() {
   const [loading, setLoading] = useState(true)
   const [routines, setRoutines] = useState<ClassRoutine[]>([])
   const [school, setSchool] = useState<School | null>(null)
-  const [shiftFilter, setShiftFilter] = useState<number | null>(null)
+  const [shiftFilter, setShiftFilter] = useState<string | null>(null)
 
   useEffect(() => {
     if (!token) return
@@ -121,7 +132,7 @@ export default function ClassRoutinePage() {
         if (!active) return
         setRoutines(result.data)
         const firstWithShift = result.data.find((routine) => routine.shift_id !== null)
-        setShiftFilter((previous) => previous ?? firstWithShift?.shift_id ?? null)
+        setShiftFilter((previous) => previous ?? (firstWithShift ? shiftKey(firstWithShift) : null))
       })
       .catch(() => {
         if (active) setRoutines([])
@@ -158,16 +169,13 @@ export default function ClassRoutinePage() {
   // the routine rows themselves rather than a separate endpoint — the
   // same "derive the filter from the data already in hand" pattern as
   // the attendance filters' Academic Year/Class/Section cascade.
-  const shiftOptionIds = new Set<number>()
+  const shiftOptions = new Map<string, string>()
   for (const routine of routines) {
-    if (routine.shift_id !== null) shiftOptionIds.add(routine.shift_id)
+    if (routine.shift_id !== null) shiftOptions.set(shiftKey(routine), shiftLabel(routine, locale))
   }
-  const shiftOptions = [...shiftOptionIds].map((id) => {
-    const routine = routines.find((r) => r.shift_id === id)!
-    return { id, label: shiftLabel(routine, locale) }
-  })
 
-  const shiftRoutines = shiftFilter !== null ? routines.filter((routine) => routine.shift_id === shiftFilter) : routines
+  const shiftRoutines =
+    shiftFilter !== null ? routines.filter((routine) => routine.shift_id !== null && shiftKey(routine) === shiftFilter) : routines
 
   const byDay = new Map<string, Map<number, ClassRoutine>>()
   for (const routine of shiftRoutines) {
@@ -194,17 +202,17 @@ export default function ClassRoutinePage() {
         <h1 className="text-2xl font-bold text-primary-700">{t['teacher.classRoutine.title']}</h1>
 
         <div className="flex items-center gap-3">
-          {shiftOptions.length > 0 && (
+          {shiftOptions.size > 0 && (
             <label className="flex items-center gap-2 text-sm">
               <span className="font-medium text-gray-700">{t['teacher.classRoutine.selectShift']}</span>
               <select
                 className="h-11 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
                 value={shiftFilter ?? ''}
-                onChange={(event) => setShiftFilter(event.target.value ? Number(event.target.value) : null)}
+                onChange={(event) => setShiftFilter(event.target.value)}
               >
-                {shiftOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
+                {[...shiftOptions.entries()].map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
                   </option>
                 ))}
               </select>
