@@ -1,23 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useLocale } from '../lib/locale'
 
-// Tone-color utility classes for the audience cards' left-border tint —
-// the only remaining consumer now that the icon badges/cards/levels/
-// subjects above use real image icons instead of tone-colored chips.
-// Written out as literal strings (not built from template pieces) so
-// Tailwind's build-time class scanner can see every one of them.
-const TONE_STYLES: Record<string, { subtle: string }> = {
-  green: {
-    subtle: 'bg-[color:color-mix(in_srgb,var(--color-tone-green)_12%,white)] border-[color:var(--color-tone-green)]',
-  },
-  blue: {
-    subtle: 'bg-[color:color-mix(in_srgb,var(--color-tone-blue)_12%,white)] border-[color:var(--color-tone-blue)]',
-  },
-  rose: {
-    subtle: 'bg-[color:color-mix(in_srgb,var(--color-tone-rose)_12%,white)] border-[color:var(--color-tone-rose)]',
-  },
-}
-
 export default function LandingLogin() {
   const { t } = useLocale()
 
@@ -238,31 +221,31 @@ export default function LandingLogin() {
           </ol>
         </div>
 
-        <div className="rounded-[1.1rem] bg-primary-50 px-6 py-8">
+        <div className="rounded-[1.1rem] border border-[color:var(--color-border)] bg-white px-6 py-8">
           <h2 className="mb-7 text-center text-[1.4rem] font-display">{t['landing.audience.heading']}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
-            <div className={`rounded-xl border-l-[3px] px-4 py-[1.1rem] ${TONE_STYLES.green.subtle}`}>
+            <div className="rounded-xl bg-[#EAF6EC] px-4 py-[1.1rem]">
               <img src="/aud-1.png" alt="" className="mx-auto h-8 w-8" />
-              <p className="mt-2 mb-[0.6rem] text-center font-semibold">{t['landing.audience.studentTitle']}</p>
-              <ul className="m-0 flex list-none flex-col gap-[0.3rem] pl-[1.1rem] text-[0.82rem] text-[color:var(--color-muted)]">
+              <p className="mt-2 mb-[0.6rem] text-center font-semibold text-primary-700">{t['landing.audience.studentTitle']}</p>
+              <ul className="m-0 list-disc space-y-1 pl-[1.1rem] text-[0.82rem] text-[color:var(--color-muted)]">
                 <li>{t['landing.audience.studentItem1']}</li>
                 <li>{t['landing.audience.studentItem2']}</li>
                 <li>{t['landing.audience.studentItem3']}</li>
               </ul>
             </div>
-            <div className={`rounded-xl border-l-[3px] px-4 py-[1.1rem] ${TONE_STYLES.blue.subtle}`}>
+            <div className="rounded-xl bg-[#EAF2FB] px-4 py-[1.1rem]">
               <img src="/aud-2.png" alt="" className="mx-auto h-8 w-8" />
-              <p className="mt-2 mb-[0.6rem] text-center font-semibold">{t['landing.audience.teacherTitle']}</p>
-              <ul className="m-0 flex list-none flex-col gap-[0.3rem] pl-[1.1rem] text-[0.82rem] text-[color:var(--color-muted)]">
+              <p className="mt-2 mb-[0.6rem] text-center font-semibold text-[#1C6FC0]">{t['landing.audience.teacherTitle']}</p>
+              <ul className="m-0 list-disc space-y-1 pl-[1.1rem] text-[0.82rem] text-[color:var(--color-muted)]">
                 <li>{t['landing.audience.teacherItem1']}</li>
                 <li>{t['landing.audience.teacherItem2']}</li>
                 <li>{t['landing.audience.teacherItem3']}</li>
               </ul>
             </div>
-            <div className={`rounded-xl border-l-[3px] px-4 py-[1.1rem] ${TONE_STYLES.rose.subtle}`}>
+            <div className="rounded-xl bg-[#FCEAF3] px-4 py-[1.1rem]">
               <img src="/aud-3.png" alt="" className="mx-auto h-8 w-8" />
-              <p className="mt-2 mb-[0.6rem] text-center font-semibold">{t['landing.audience.guardianTitle']}</p>
-              <ul className="m-0 flex list-none flex-col gap-[0.3rem] pl-[1.1rem] text-[0.82rem] text-[color:var(--color-muted)]">
+              <p className="mt-2 mb-[0.6rem] text-center font-semibold text-[#D11F7A]">{t['landing.audience.guardianTitle']}</p>
+              <ul className="m-0 list-disc space-y-1 pl-[1.1rem] text-[0.82rem] text-[color:var(--color-muted)]">
                 <li>{t['landing.audience.guardianItem1']}</li>
                 <li>{t['landing.audience.guardianItem2']}</li>
                 <li>{t['landing.audience.guardianItem3']}</li>
