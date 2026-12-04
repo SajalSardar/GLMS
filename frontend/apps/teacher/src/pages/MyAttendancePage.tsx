@@ -1,17 +1,9 @@
 import { useEffect, useState } from 'react'
 import { getMyTeacherAttendance, type AttendanceStatus, type MyTeacherAttendance } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
+import { useLocale } from '../lib/locale'
 
 const MONTH_NAMES = Array.from({ length: 12 }, (_, index) => new Date(2023, index, 1).toLocaleDateString('en-US', { month: 'long' }))
-
-const STATUS_LABEL: Record<AttendanceStatus, string> = {
-  present: t['teacher.attendance.statusPresent'],
-  absent: t['teacher.attendance.statusAbsent'],
-  leave: t['teacher.attendance.statusLeave'],
-}
 
 const STATUS_COLOR: Record<AttendanceStatus, string> = {
   present: 'text-success-600',
@@ -20,6 +12,13 @@ const STATUS_COLOR: Record<AttendanceStatus, string> = {
 }
 
 export default function MyAttendancePage() {
+  const { t } = useLocale()
+  const STATUS_LABEL: Record<AttendanceStatus, string> = {
+    present: t['teacher.attendance.statusPresent'],
+    absent: t['teacher.attendance.statusAbsent'],
+    leave: t['teacher.attendance.statusLeave'],
+  }
+
   const { token } = useAuth()
 
   const now = new Date()
