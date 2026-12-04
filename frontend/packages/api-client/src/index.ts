@@ -1724,6 +1724,65 @@ export function deleteShift(id: number, token: string): Promise<void> {
   return deleteGeo('shifts', id, token)
 }
 
+// ---------- Classrooms ----------
+
+export interface Classroom {
+  id: number
+  school_id: number
+  district_id: number
+  name: string
+  building: string | null
+  floor: string | null
+  capacity: number | null
+  description: string | null
+  school?: School | null
+}
+
+export interface ClassroomPayload {
+  school_id: number
+  name: string
+  building?: string | null
+  floor?: string | null
+  capacity?: number | null
+  description?: string | null
+}
+
+// Classroom's index(), like Book's, is a flat unpaginated array (every
+// classroom for the filtered school(s) fits in one response) rather than
+// the page/meta shape most other GeoCrudTable-backed list endpoints use.
+export function listClassrooms(
+  params: {
+    schoolId?: number
+    districtId?: number
+  } = {},
+  token?: string,
+): Promise<{ data: Classroom[] }> {
+  const query: Record<string, string | number | undefined> = {
+    school_id: params.schoolId,
+    district_id: params.districtId,
+  }
+
+  return apiFetch<{ data: Classroom[] }>(`/classrooms${buildQuery(query)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  })
+}
+
+export function createClassroom(payload: ClassroomPayload, token: string): Promise<{ data: Classroom }> {
+  return createGeo<Classroom, ClassroomPayload>('classrooms', payload, token)
+}
+
+export function updateClassroom(
+  id: number,
+  payload: Partial<ClassroomPayload>,
+  token: string,
+): Promise<{ data: Classroom }> {
+  return updateGeo<Classroom, Partial<ClassroomPayload>>('classrooms', id, payload, token)
+}
+
+export function deleteClassroom(id: number, token: string): Promise<void> {
+  return deleteGeo('classrooms', id, token)
+}
+
 // ---------- Sections ----------
 
 export interface Section {

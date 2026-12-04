@@ -13,6 +13,7 @@ import AttendanceReportPage from './pages/AttendanceReportPage'
 import BooksPage from './pages/BooksPage'
 import ChaptersPage from './pages/ChaptersPage'
 import ClassesPage from './pages/ClassesPage'
+import ClassroomsPage from './pages/ClassroomsPage'
 import ClassVersionsPage from './pages/ClassVersionsPage'
 import ClassVideosPage from './pages/ClassVideosPage'
 import DashboardPage from './pages/DashboardPage'
@@ -261,6 +262,7 @@ const schoolOperationsNavItems: SidebarItem[] = [
   { to: '/dashboard/class-versions', label: t['management.nav.classVersions'], icon: 'layers' },
   { to: '/dashboard/shifts', label: t['management.nav.shifts'], icon: 'schedule' },
   { to: '/dashboard/sections', label: t['management.nav.sections'], icon: 'groups' },
+  { to: '/dashboard/classrooms', label: t['management.nav.classrooms'], icon: 'meeting_room' },
 ]
 
 // TEACHER_PROFILE_VIEWERS minus school_admin (national_admin,
@@ -523,6 +525,7 @@ function App() {
                 <Route path="class-versions" element={<ClassVersionsPage />} />
                 <Route path="shifts" element={<ShiftsPage />} />
                 <Route path="sections" element={<SectionsPage />} />
+                <Route path="classrooms" element={<ClassroomsPage />} />
                 <Route path="holidays" element={<HolidaysPage />} />
                 <Route path="schools" element={<SchoolsPage />} />
                 <Route path="schools/:id" element={<SchoolDetailPage />} />

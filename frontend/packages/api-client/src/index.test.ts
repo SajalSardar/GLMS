@@ -5,6 +5,7 @@ import {
   createAcademicYear,
   createChapterMaterial,
   createClass,
+  createClassroom,
   createClassSchool,
   createClassVersion,
   createDivision,
@@ -35,6 +36,7 @@ import {
   listChapters,
   listChapterVideos,
   listClasses,
+  listClassrooms,
   listClassSchools,
   listClassVersions,
   listDistricts,
@@ -54,6 +56,7 @@ import {
   managementLogin,
   randomDrawExamQuestions,
   saveExamAttemptAnswer,
+  type ClassroomPayload,
   type ShiftPayload,
   startExamAttempt,
   studentLogin,
@@ -665,6 +668,46 @@ describe('shifts', () => {
     await createShift(payload, 'secret-token')
 
     expect(mockFetch.mock.calls[0][0]).toBe(`${import.meta.env.VITE_API_BASE_URL}/shifts`)
+    expect(mockFetch.mock.calls[0][1]).toMatchObject({
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: expect.objectContaining({ Authorization: 'Bearer secret-token' }),
+    })
+  })
+})
+
+describe('classrooms', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('lists classrooms filtered by school_id', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ data: [] }),
+    })
+    vi.stubGlobal('fetch', mockFetch)
+
+    await listClassrooms({ schoolId: 5 })
+
+    expect(mockFetch.mock.calls[0][0]).toBe(`${import.meta.env.VITE_API_BASE_URL}/classrooms?school_id=5`)
+  })
+
+  it('creates a classroom with a JSON body', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: () => Promise.resolve({ data: { id: 1 } }),
+    })
+    vi.stubGlobal('fetch', mockFetch)
+
+    const payload: ClassroomPayload = {
+      school_id: 5,
+      name: 'Room 101',
+    }
+    await createClassroom(payload, 'secret-token')
+
+    expect(mockFetch.mock.calls[0][0]).toBe(`${import.meta.env.VITE_API_BASE_URL}/classrooms`)
     expect(mockFetch.mock.calls[0][1]).toMatchObject({
       method: 'POST',
       body: JSON.stringify(payload),
