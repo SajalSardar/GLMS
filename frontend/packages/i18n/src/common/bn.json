@@ -924,6 +924,7 @@
   "management.promoteStudents.pickTarget": "নিশ্চিত করার আগে একটি লক্ষ্য শ্রেণি এবং শাখা নির্বাচন করুন।",
 
   "teacher.nav.dashboard": "ড্যাশবোর্ড",
+  "teacher.nav.languageSwitcher": "ভাষা পরিবর্তন করো",
   "teacher.nav.leaveApplications": "শিক্ষার্থীর ছুটি",
   "teacher.nav.teacherLeave": "শিক্ষক ছুটি",
   "teacher.nav.logout": "লগ আউট",

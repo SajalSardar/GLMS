@@ -22,7 +22,7 @@ import {
   type Version,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import RichTextEditor from '../components/RichTextEditor'
 import { useToast, ToastViewport } from '../components/Toast'
 import {
@@ -39,8 +39,6 @@ import {
   setQuestionText,
   type CanvasItem,
 } from './questionBuilderCanvas'
-
-const t = getCommonStrings('en')
 
 const selectClass =
   'h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60'
@@ -63,6 +61,7 @@ const richQuestionTextStyle = `
 `
 
 function BankQuestionCard({ question }: { question: AcademicQuestion }) {
+  const { t } = useLocale()
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `bank-${question.id}`,
     data: { type: 'bank-question', question },
@@ -107,6 +106,7 @@ function RemoveButton({ onRemove, className }: { onRemove: () => void; className
 }
 
 function IndentControls({ onIndent, onOutdent, indentLevel }: { onIndent: () => void; onOutdent: () => void; indentLevel: number }) {
+  const { t } = useLocale()
   return (
     <div className="flex items-center" onPointerDown={(event) => event.stopPropagation()}>
       <button
@@ -146,6 +146,7 @@ function CanvasItemCard({
   onIndent: () => void
   onOutdent: () => void
 }) {
+  const { t } = useLocale()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.uid })
   const style = { transform: CSS.Transform.toString(transform), transition, marginLeft: `${item.indentLevel * 1.5}rem` }
 
@@ -284,6 +285,7 @@ function CanvasDropZone({
   onIndent: (uid: string) => void
   onOutdent: (uid: string) => void
 }) {
+  const { t } = useLocale()
   const { setNodeRef, isOver } = useDroppable({ id: 'canvas' })
 
   return (
@@ -316,6 +318,7 @@ function CanvasDropZone({
 }
 
 export default function QuestionBuilderPage() {
+  const { t } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
   const { paperId } = useParams<{ paperId?: string }>()

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { getSchool, listMyClassRoutines, type ClassRoutine, type School } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
+import { pickLocalized } from '@ttla/i18n'
+import type { CommonStrings, Locale } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 
 const DAY_ORDER = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday']
 
-function dayLabel(dayOfWeek: string): string {
+function dayLabel(dayOfWeek: string, t: CommonStrings): string {
   const labels: Record<string, string> = {
     saturday: t['management.days.saturday'],
     sunday: t['management.days.sunday'],
@@ -32,8 +32,19 @@ function toMinutes(time: string): number {
 // own name (rather than its id) merges every class/version that runs
 // under the same named shift into a single filter option and a single
 // grid, which is what this page shows regardless of class or version.
-function shiftLabel(routine: ClassRoutine): string {
-  return routine.shift ? (routine.shift.bn_name ?? routine.shift.name) : `#${routine.shift_id}`
+function shiftLabel(routine: ClassRoutine, locale: Locale): string {
+  return routine.shift ? pickLocalized(locale, routine.shift.name, routine.shift.bn_name) : `#${routine.shift_id}`
+}
+
+// Locale-stable grouping key: the shift's own English name, so the
+// selection survives a locale toggle while shiftLabel() below still
+// renders the correct current-locale display text for it. A shift
+// belongs to exactly one ClassVersion (shifts has unique(['class_version_id',
+// 'name'])), so the same real-world shift (e.g. "Day Shift") exists as a
+// separate row per class version — grouping by this name (not by
+// shift_id) is what merges them back into one filter option/one grid.
+function shiftKey(routine: ClassRoutine): string {
+  return routine.shift?.name ?? `#${routine.shift_id}`
 }
 
 function InfoAlert({ message }: { message: string }) {
@@ -102,6 +113,7 @@ function buildColumns(routines: ClassRoutine[]): { columns: Column[]; periodTime
 // than one shift sees only one shift's grid at a time (the Shift filter
 // below) since different shifts' period numbering isn't comparable.
 export default function ClassRoutinePage() {
+  const { t, locale } = useLocale()
   const { token } = useAuth()
 
   const [loading, setLoading] = useState(true)
@@ -120,7 +132,7 @@ export default function ClassRoutinePage() {
         if (!active) return
         setRoutines(result.data)
         const firstWithShift = result.data.find((routine) => routine.shift_id !== null)
-        setShiftFilter((previous) => previous ?? (firstWithShift ? shiftLabel(firstWithShift) : null))
+        setShiftFilter((previous) => previous ?? (firstWithShift ? shiftKey(firstWithShift) : null))
       })
       .catch(() => {
         if (active) setRoutines([])
@@ -157,12 +169,13 @@ export default function ClassRoutinePage() {
   // the routine rows themselves rather than a separate endpoint — the
   // same "derive the filter from the data already in hand" pattern as
   // the attendance filters' Academic Year/Class/Section cascade.
-  const shiftOptions = new Set<string>()
+  const shiftOptions = new Map<string, string>()
   for (const routine of routines) {
-    if (routine.shift_id !== null) shiftOptions.add(shiftLabel(routine))
+    if (routine.shift_id !== null) shiftOptions.set(shiftKey(routine), shiftLabel(routine, locale))
   }
 
-  const shiftRoutines = shiftFilter !== null ? routines.filter((routine) => routine.shift_id !== null && shiftLabel(routine) === shiftFilter) : routines
+  const shiftRoutines =
+    shiftFilter !== null ? routines.filter((routine) => routine.shift_id !== null && shiftKey(routine) === shiftFilter) : routines
 
   const byDay = new Map<string, Map<number, ClassRoutine>>()
   for (const routine of shiftRoutines) {
@@ -174,7 +187,7 @@ export default function ClassRoutinePage() {
 
   const first = shiftRoutines[0]
   const academicYearName = first?.academic_year?.name ?? ''
-  const shiftName = first?.shift ? (first.shift.bn_name ?? first.shift.name) : ''
+  const shiftName = first?.shift ? pickLocalized(locale, first.shift.name, first.shift.bn_name) : ''
 
   return (
     <section className="px-4 py-6 print:px-0 print:py-0 lg:px-6">
@@ -197,9 +210,9 @@ export default function ClassRoutinePage() {
                 value={shiftFilter ?? ''}
                 onChange={(event) => setShiftFilter(event.target.value)}
               >
-                {[...shiftOptions].map((name) => (
-                  <option key={name} value={name}>
-                    {name}
+                {[...shiftOptions.entries()].map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
                   </option>
                 ))}
               </select>
@@ -268,7 +281,7 @@ export default function ClassRoutinePage() {
             <tbody>
               {days.map((day, dayIndex) => (
                 <tr key={day}>
-                  <td className="border border-gray-800 bg-primary-50 px-3 py-4 font-medium whitespace-nowrap text-gray-800">{dayLabel(day)}</td>
+                  <td className="border border-gray-800 bg-primary-50 px-3 py-4 font-medium whitespace-nowrap text-gray-800">{dayLabel(day, t)}</td>
                   {columns.map((column, index) => {
                     if (column.type === 'break') {
                       if (dayIndex !== 0) return null
@@ -292,9 +305,9 @@ export default function ClassRoutinePage() {
                       <td key={`cell-${day}-${column.period}`} className="border border-gray-800 px-3 py-2 text-center align-middle">
                         {entry && (
                           <>
-                            <div className="font-medium text-primary-900">{entry.subject ? (entry.subject.bn_name ?? entry.subject.name) : ''}</div>
-                            {entry.class && <div className="text-xs text-gray-500">{entry.class.bn_name ?? entry.class.name}</div>}
-                            {entry.section && <div className="text-xs text-gray-500">{entry.section.bn_name ?? entry.section.name}</div>}
+                            <div className="font-medium text-primary-900">{entry.subject ? pickLocalized(locale, entry.subject.name, entry.subject.bn_name) : ''}</div>
+                            {entry.class && <div className="text-xs text-gray-500">{pickLocalized(locale, entry.class.name, entry.class.bn_name)}</div>}
+                            {entry.section && <div className="text-xs text-gray-500">{pickLocalized(locale, entry.section.name, entry.section.bn_name)}</div>}
                             {entry.classroom && <div className="text-xs text-gray-500">{entry.classroom.name}</div>}
                           </>
                         )}

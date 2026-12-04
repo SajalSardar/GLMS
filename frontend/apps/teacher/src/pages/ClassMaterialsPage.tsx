@@ -17,10 +17,9 @@ import {
   type ChapterMaterialLinks,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { pickLocalized } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import { useToast, ToastViewport } from '../components/Toast'
-
-const t = getCommonStrings('en')
 
 const ACCEPTED_FILE_TYPES = 'application/pdf,image/jpeg,image/png'
 
@@ -91,6 +90,7 @@ function FileDropZone({
   onFileChange: (file: File | null) => void
   label: string
 }) {
+  const { t } = useLocale()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
 
@@ -137,6 +137,7 @@ function FileDropZone({
 }
 
 function StatusBadge({ status, onClick, busy }: { status: string; onClick: () => void; busy: boolean }) {
+  const { t } = useLocale()
   const isActive = status === 'active'
 
   return (
@@ -172,6 +173,7 @@ const buttonNeutral =
   'inline-flex h-11 cursor-pointer items-center rounded-md border border-gray-200 px-4 text-sm font-medium text-gray-600 transition-colors hover:border-primary-500'
 
 export default function ClassMaterialsPage() {
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
 
@@ -339,9 +341,9 @@ export default function ClassMaterialsPage() {
         (material) => material.chapter?.book?.subject?.id ?? null,
       ).map((material) => ({
         id: material.chapter!.book!.subject!.id,
-        name: material.chapter!.book!.subject!.bn_name ?? material.chapter!.book!.subject!.name,
+        name: pickLocalized(locale, material.chapter!.book!.subject!.name, material.chapter!.book!.subject!.bn_name),
       })),
-    [myUploads, classFilter],
+    [myUploads, classFilter, locale],
   )
 
   const chapterFilterOptions = useMemo(
@@ -357,9 +359,9 @@ export default function ClassMaterialsPage() {
         (material) => material.chapter?.id ?? null,
       ).map((material) => ({
         id: material.chapter!.id,
-        name: material.chapter!.bn_name ?? material.chapter!.name,
+        name: pickLocalized(locale, material.chapter!.name, material.chapter!.bn_name),
       })),
-    [myUploads, classFilter, subjectFilter],
+    [myUploads, classFilter, subjectFilter, locale],
   )
 
   const filteredUploads = useMemo(() => {
@@ -764,7 +766,7 @@ export default function ClassMaterialsPage() {
                       <option value="">{t['teacher.classMaterials.selectBook']}</option>
                       {books.map((book) => (
                         <option key={book.id} value={book.id}>
-                          {book.bn_name ?? book.name}
+                          {pickLocalized(locale, book.name, book.bn_name)}
                         </option>
                       ))}
                     </select>
@@ -780,7 +782,7 @@ export default function ClassMaterialsPage() {
                       <option value="">{t['teacher.classMaterials.selectChapter']}</option>
                       {chapters.map((chapter) => (
                         <option key={chapter.id} value={chapter.id}>
-                          {chapter.bn_name ?? chapter.name}
+                          {pickLocalized(locale, chapter.name, chapter.bn_name)}
                         </option>
                       ))}
                     </select>
@@ -837,7 +839,7 @@ export default function ClassMaterialsPage() {
                       type="text"
                       disabled
                       className={selectClass}
-                      value={editingMaterial.chapter?.book?.subject?.bn_name ?? editingMaterial.chapter?.book?.subject?.name ?? '—'}
+                      value={pickLocalized(locale, editingMaterial.chapter?.book?.subject?.name, editingMaterial.chapter?.book?.subject?.bn_name) || '—'}
                     />
                   </Field>
 
@@ -846,7 +848,7 @@ export default function ClassMaterialsPage() {
                       type="text"
                       disabled
                       className={selectClass}
-                      value={editingMaterial.chapter?.book?.bn_name ?? editingMaterial.chapter?.book?.name ?? '—'}
+                      value={pickLocalized(locale, editingMaterial.chapter?.book?.name, editingMaterial.chapter?.book?.bn_name) || '—'}
                     />
                   </Field>
 
@@ -855,7 +857,7 @@ export default function ClassMaterialsPage() {
                       type="text"
                       disabled
                       className={selectClass}
-                      value={editingMaterial.chapter?.bn_name ?? editingMaterial.chapter?.name ?? '—'}
+                      value={pickLocalized(locale, editingMaterial.chapter?.name, editingMaterial.chapter?.bn_name) || '—'}
                     />
                   </Field>
 

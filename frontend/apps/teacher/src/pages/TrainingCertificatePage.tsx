@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ApiError, getTeacherTrainingCertificate, type TeacherTrainingCertificate } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
+import { useLocale } from '../lib/locale'
 
 function messageFromApiError(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
@@ -16,6 +14,7 @@ function messageFromApiError(error: unknown, fallback: string): string {
 }
 
 export default function TrainingCertificatePage() {
+  const { t } = useLocale()
   const { certificateId } = useParams<{ certificateId: string }>()
   const { token } = useAuth()
   const [certificate, setCertificate] = useState<TeacherTrainingCertificate | null>(null)

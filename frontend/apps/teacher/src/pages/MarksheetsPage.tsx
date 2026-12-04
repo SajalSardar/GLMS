@@ -12,9 +12,8 @@ import {
   type AcademicYear,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
+import { pickLocalized } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 
 function uniqueByKey<T, K>(items: T[], keyFn: (item: T) => K | null): T[] {
   const seen = new Set<K>()
@@ -36,6 +35,7 @@ function uniqueByKey<T, K>(items: T[], keyFn: (item: T) => K | null): T[] {
 // marksheet — rather than the old single-screen design that required a
 // student picked from a second dropdown before anything rendered.
 export default function MarksheetsPage() {
+  const { t, locale } = useLocale()
   const { token } = useAuth()
 
   const [assignments, setAssignments] = useState<AcademicExamMarkAssignment[]>([])
@@ -167,7 +167,7 @@ export default function MarksheetsPage() {
           <option value="">{t['teacher.marksheets.selectTerm']}</option>
           {terms.map((term) => (
             <option key={term.id} value={term.id}>
-              {term.bn_name ?? term.name}
+              {pickLocalized(locale, term.name, term.bn_name)}
             </option>
           ))}
         </select>
@@ -280,23 +280,27 @@ export default function MarksheetsPage() {
             <div className="mt-4 rounded-md bg-white p-6 shadow-sm print:mt-0 print:rounded-none print:p-0 print:shadow-none">
               {(() => {
                 const header = marksheet.header
-                const headerLine = [header.class_name, header.version_name, header.shift_name, header.section_name]
-                  .filter(Boolean)
-                  .join(' • ')
+                const schoolName = pickLocalized(locale, header.school_name, header.school_bn_name)
+                const className = pickLocalized(locale, header.class_name, header.class_bn_name)
+                const sectionName = pickLocalized(locale, header.section_name, header.section_bn_name)
+                const shiftName = pickLocalized(locale, header.shift_name, header.shift_bn_name)
+                const versionName = pickLocalized(locale, header.version_name, header.version_bn_name)
+                const studentName = pickLocalized(locale, header.student_name, header.student_bn_name)
+                const headerLine = [className, versionName, shiftName, sectionName].filter(Boolean).join(' • ')
 
                 return (
                   <div className="mb-4 border-b border-gray-100 pb-4 text-center">
-                    <p className="text-lg font-bold text-primary-900">{header.school_name}</p>
+                    <p className="text-lg font-bold text-primary-900">{schoolName}</p>
                     <p className="mt-1 text-sm font-medium text-primary-700">{headerLine}</p>
                     <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm text-gray-700">
-                      {header.student_name && (
+                      {studentName && (
                         <span>
-                          <span className="font-medium text-gray-500">{t['teacher.marksheets.colStudent']}:</span> {header.student_name}
+                          <span className="font-medium text-gray-500">{t['teacher.marksheets.colStudent']}:</span> {studentName}
                         </span>
                       )}
-                      {header.class_name && (
+                      {className && (
                         <span>
-                          <span className="font-medium text-gray-500">{t['management.fields.class']}:</span> {header.class_name}
+                          <span className="font-medium text-gray-500">{t['management.fields.class']}:</span> {className}
                         </span>
                       )}
                       {header.roll_number && (
@@ -324,14 +328,23 @@ export default function MarksheetsPage() {
                   <tbody>
                     {marksheet.subjects.map((subject) => (
                       <tr key={subject.subject_id} className="border-t border-gray-100">
-                        <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-900">{subject.subject_name}</td>
+                        {/* Not pickLocalized: subject_name/subject_name_en are each already
+                            fully resolved for one language (subject_name is Bangla-preferred,
+                            subject_name_en is always plain English), not a raw name/bn_name
+                            pair — pickLocalized(locale, subject.subject_name, subject.subject_name_en)
+                            would show Bangla even in English mode. */}
+                        <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-900">
+                          {(locale === 'en' ? subject.subject_name_en : subject.subject_name) || subject.subject_name}
+                        </td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.cq ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.mcq ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.practical ?? '—'}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-600">
                           {subject.total_obtained} / {subject.total_full}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-gray-600">{subject.grade_name ?? '—'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-gray-600">
+                          {(locale === 'en' ? subject.grade_name_en : subject.grade_name) ?? '—'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

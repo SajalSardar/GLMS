@@ -1,24 +1,19 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { listMyStudents, type TeacherStudent, type TeacherStudentGuardian } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
+import type { CommonStrings } from '@ttla/i18n'
 import Pagination from '../components/Pagination'
-
-const t = getCommonStrings('en')
 
 const PAGE_SIZE = 20
 
-const GENDER_LABEL: Record<string, string> = {
-  male: t['teacher.students.genderMale'],
-  female: t['teacher.students.genderFemale'],
-  other: t['teacher.students.genderOther'],
-}
-
-const RELATION_LABEL: Record<string, string> = {
-  father: t['management.relation.father'],
-  mother: t['management.relation.mother'],
-  guardian: t['management.relation.guardian'],
-  other: t['management.relation.other'],
+function genderLabel(gender: string | null | undefined, t: CommonStrings): string {
+  const labels: Record<string, string> = {
+    male: t['teacher.students.genderMale'],
+    female: t['teacher.students.genderFemale'],
+    other: t['teacher.students.genderOther'],
+  }
+  return gender ? labels[gender] ?? gender : '—'
 }
 
 function initials(name: string): string {
@@ -54,6 +49,14 @@ function SectionCard({ icon, title, children }: { icon: string; title: string; c
 }
 
 function GuardianRow({ guardian }: { guardian: TeacherStudentGuardian }) {
+  const { t } = useLocale()
+  const RELATION_LABEL: Record<string, string> = {
+    father: t['management.relation.father'],
+    mother: t['management.relation.mother'],
+    guardian: t['management.relation.guardian'],
+    other: t['management.relation.other'],
+  }
+
   return (
     <div className="flex items-center justify-between gap-3 rounded-md border border-gray-100 px-4 py-3 sm:col-span-2">
       <div>
@@ -76,6 +79,8 @@ function GuardianRow({ guardian }: { guardian: TeacherStudentGuardian }) {
 }
 
 function StudentDetailModal({ student, onClose }: { student: TeacherStudent; onClose: () => void }) {
+  const { t } = useLocale()
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5" onClick={onClose}>
       <div
@@ -128,7 +133,7 @@ function StudentDetailModal({ student, onClose }: { student: TeacherStudent; onC
             <Field label={t['management.fields.rollNumber']} value={student.roll_number ?? '—'} />
             <Field label={t['management.fields.admissionDate']} value={student.admission_date ?? '—'} />
             <Field label={t['management.fields.dateOfBirth']} value={student.date_of_birth ?? '—'} />
-            <Field label={t['management.fields.gender']} value={student.gender ? (GENDER_LABEL[student.gender] ?? student.gender) : '—'} />
+            <Field label={t['management.fields.gender']} value={genderLabel(student.gender, t)} />
             <Field label={t['management.fields.bloodGroup']} value={student.blood_group ?? '—'} />
             <Field label={t['management.fields.presentAddress']} value={student.present_address ?? '—'} className="sm:col-span-2" />
             <Field label={t['management.fields.permanentAddress']} value={student.permanent_address ?? '—'} className="sm:col-span-2" />
@@ -170,6 +175,8 @@ const selectClass =
   'h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500'
 
 export default function StudentsPage() {
+  const { t } = useLocale()
+
   const { token } = useAuth()
 
   const [loading, setLoading] = useState(true)
@@ -390,7 +397,7 @@ export default function StudentsPage() {
                         <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{row.class_version ?? '—'}</td>
                         <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{row.shift ?? '—'}</td>
                         <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{row.section_name ?? '—'}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{row.gender ? GENDER_LABEL[row.gender] ?? row.gender : '—'}</td>
+                        <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{genderLabel(row.gender, t)}</td>
                         <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{row.phone ?? '—'}</td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
                           <button

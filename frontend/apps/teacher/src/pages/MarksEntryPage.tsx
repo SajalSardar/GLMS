@@ -12,10 +12,9 @@ import {
   type AcademicYear,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { pickLocalized } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import { useToast, ToastViewport } from '../components/Toast'
-
-const t = getCommonStrings('en')
 
 /**
  * First row carrying each distinct, non-null key — same technique
@@ -43,6 +42,7 @@ function toNullableInt(value: string): number | null {
 }
 
 export default function MarksEntryPage() {
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
 
@@ -195,7 +195,7 @@ export default function MarksEntryPage() {
           <option value="">{t['teacher.marksEntry.selectTerm']}</option>
           {terms.map((term) => (
             <option key={term.id} value={term.id}>
-              {term.bn_name ?? term.name}
+              {pickLocalized(locale, term.name, term.bn_name)}
             </option>
           ))}
         </select>

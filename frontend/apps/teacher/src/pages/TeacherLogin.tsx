@@ -2,10 +2,9 @@ import { useId, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError, teacherLogin } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import './TeacherLogin.css'
 
-const t = getCommonStrings('en')
 const currentYear = new Date().getFullYear()
 
 function EyeIcon({ open }: { open: boolean }) {
@@ -36,6 +35,7 @@ function EyeIcon({ open }: { open: boolean }) {
 }
 
 export default function TeacherLogin() {
+  const { t } = useLocale()
   const { setToken, setRole, setName, setUserId } = useAuth()
   const navigate = useNavigate()
   const loginFieldId = useId()

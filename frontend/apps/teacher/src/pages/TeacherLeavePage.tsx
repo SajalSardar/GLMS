@@ -9,11 +9,9 @@ import {
   type TeacherLeaveApplicationStatus,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import DatePickerField from '../components/DatePickerField'
 import Pagination from '../components/Pagination'
-
-const t = getCommonStrings('en')
 
 const PAGE_SIZE = 10
 
@@ -21,12 +19,6 @@ const STATUS_BADGE: Record<TeacherLeaveApplicationStatus, string> = {
   pending: 'bg-amber-50 text-amber-700',
   approved: 'bg-success-50 text-success-600',
   rejected: 'bg-danger-50 text-danger-600',
-}
-
-const STATUS_LABEL: Record<TeacherLeaveApplicationStatus, string> = {
-  pending: t['teacher.leaveApplications.statusPending'],
-  approved: t['teacher.leaveApplications.statusApproved'],
-  rejected: t['teacher.leaveApplications.statusRejected'],
 }
 
 // A teacher submits their own leave request here (scoped server-side to
@@ -38,6 +30,13 @@ const STATUS_LABEL: Record<TeacherLeaveApplicationStatus, string> = {
 // edit/cancel action: if the dates are wrong, school_admin rejects it and
 // the teacher resubmits, same as the student-leave flow.
 export default function TeacherLeavePage() {
+  const { t } = useLocale()
+  const STATUS_LABEL: Record<TeacherLeaveApplicationStatus, string> = {
+    pending: t['teacher.leaveApplications.statusPending'],
+    approved: t['teacher.leaveApplications.statusApproved'],
+    rejected: t['teacher.leaveApplications.statusRejected'],
+  }
+
   const { token } = useAuth()
 
   const [fromDate, setFromDate] = useState('')

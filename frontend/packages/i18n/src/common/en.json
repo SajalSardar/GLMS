@@ -924,6 +924,7 @@
   "management.promoteStudents.pickTarget": "Pick a target class and section before confirming.",
 
   "teacher.nav.dashboard": "Dashboard",
+  "teacher.nav.languageSwitcher": "Change language",
   "teacher.nav.leaveApplications": "Student Leave",
   "teacher.nav.teacherLeave": "Teacher Leave",
   "teacher.nav.logout": "Log out",

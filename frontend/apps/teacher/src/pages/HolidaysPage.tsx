@@ -1,32 +1,31 @@
 import { useEffect, useState } from 'react'
 import { listHolidays, type Holiday } from '@ttla/api-client'
-import { getCommonStrings } from '@ttla/i18n'
+import { pickLocalized } from '@ttla/i18n'
+import type { CommonStrings } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import Pagination from '../components/Pagination'
-
-const t = getCommonStrings('en')
 
 const PAGE_SIZE = 10
 
-const DAY_LABEL: Record<string, string> = {
-  saturday: t['management.days.saturday'],
-  sunday: t['management.days.sunday'],
-  monday: t['management.days.monday'],
-  tuesday: t['management.days.tuesday'],
-  wednesday: t['management.days.wednesday'],
-  thursday: t['management.days.thursday'],
-  friday: t['management.days.friday'],
-}
-
-function dayOrDateLabel(holiday: Holiday): string {
+function dayOrDateLabel(holiday: Holiday, t: CommonStrings): string {
   if (holiday.type === 'weekly') {
-    return holiday.day_of_week ? (DAY_LABEL[holiday.day_of_week] ?? holiday.day_of_week) : '—'
+    const dayLabel: Record<string, string> = {
+      saturday: t['management.days.saturday'],
+      sunday: t['management.days.sunday'],
+      monday: t['management.days.monday'],
+      tuesday: t['management.days.tuesday'],
+      wednesday: t['management.days.wednesday'],
+      thursday: t['management.days.thursday'],
+      friday: t['management.days.friday'],
+    }
+    return holiday.day_of_week ? (dayLabel[holiday.day_of_week] ?? holiday.day_of_week) : '—'
   }
 
   if (!holiday.start_date || !holiday.end_date) return '—'
   return holiday.start_date === holiday.end_date ? holiday.start_date : `${holiday.start_date} – ${holiday.end_date}`
 }
 
-function typeLabel(holiday: Holiday): string {
+function typeLabel(holiday: Holiday, t: CommonStrings): string {
   if (holiday.type === 'weekly') return t['management.fields.holidayTypeWeekly']
   if (holiday.type === 'government') return t['management.fields.holidayTypeGovernment']
   return t['management.fields.holidayTypeOther']
@@ -36,6 +35,7 @@ function typeLabel(holiday: Holiday): string {
 // calendar (see the management portal's own Holiday Calendar page); a
 // teacher only ever views it here.
 export default function HolidaysPage() {
+  const { t, locale } = useLocale()
   const [loading, setLoading] = useState(true)
   const [holidays, setHolidays] = useState<Holiday[]>([])
   const [page, setPage] = useState(1)
@@ -90,11 +90,11 @@ export default function HolidaysPage() {
                     <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">
                       {(currentPage - 1) * PAGE_SIZE + index + 1}
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{dayOrDateLabel(holiday)}</td>
+                    <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{dayOrDateLabel(holiday, t)}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap font-medium text-gray-900">
-                      {holiday.bn_name ?? holiday.name}
+                      {pickLocalized(locale, holiday.name, holiday.bn_name)}
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{typeLabel(holiday)}</td>
+                    <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{typeLabel(holiday, t)}</td>
                   </tr>
                 ))}
               </tbody>

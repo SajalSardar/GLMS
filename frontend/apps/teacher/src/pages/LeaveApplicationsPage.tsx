@@ -7,10 +7,9 @@ import {
   type StudentLeaveApplicationStatus,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
+import { pickLocalized, type CommonStrings } from '@ttla/i18n'
+import { useLocale } from '../lib/locale'
 import Pagination from '../components/Pagination'
-
-const t = getCommonStrings('en')
 
 const PAGE_SIZE = 10
 
@@ -20,20 +19,26 @@ const STATUS_BADGE: Record<StudentLeaveApplicationStatus, string> = {
   rejected: 'bg-danger-50 text-danger-600',
 }
 
-const STATUS_LABEL: Record<StudentLeaveApplicationStatus, string> = {
-  pending: t['teacher.leaveApplications.statusPending'],
-  approved: t['teacher.leaveApplications.statusApproved'],
-  rejected: t['teacher.leaveApplications.statusRejected'],
+function statusLabel(status: StudentLeaveApplicationStatus, t: CommonStrings): string {
+  const labels: Record<StudentLeaveApplicationStatus, string> = {
+    pending: t['teacher.leaveApplications.statusPending'],
+    approved: t['teacher.leaveApplications.statusApproved'],
+    rejected: t['teacher.leaveApplications.statusRejected'],
+  }
+  return labels[status]
 }
 
 function DetailModal({ application, onClose }: { application: StudentLeaveApplication; onClose: () => void }) {
+  const { t, locale } = useLocale()
   const studentName = application.student_profile?.user?.name ?? ''
   const studentId = application.student_profile?.student_id
   const roll = application.student_profile?.roll_number
-  const className = application.class ? (application.class.bn_name ?? application.class.name) : '—'
-  const sectionName = application.section ? (application.section.bn_name ?? application.section.name) : '—'
-  const shiftName = application.shift ? (application.shift.bn_name ?? application.shift.name) : '—'
-  const versionName = application.class_version ? (application.class_version.bn_name ?? application.class_version.name) : '—'
+  const className = application.class ? pickLocalized(locale, application.class.name, application.class.bn_name) : '—'
+  const sectionName = application.section ? pickLocalized(locale, application.section.name, application.section.bn_name) : '—'
+  const shiftName = application.shift ? pickLocalized(locale, application.shift.name, application.shift.bn_name) : '—'
+  const versionName = application.class_version
+    ? pickLocalized(locale, application.class_version.name, application.class_version.bn_name)
+    : '—'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5" onClick={onClose}>
@@ -104,7 +109,7 @@ function DetailModal({ application, onClose }: { application: StudentLeaveApplic
           <div>
             <p className="text-xs font-medium text-gray-500 uppercase">{t['teacher.leaveApplications.colStatus']}</p>
             <span className={`mt-1 inline-block rounded-sm px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[application.status]}`}>
-              {STATUS_LABEL[application.status]}
+              {statusLabel(application.status, t)}
             </span>
             {application.reviewed_by && (
               <p className="mt-1 text-xs text-gray-400">{t['teacher.leaveApplications.reviewedBy'].replace('{name}', application.reviewed_by.name)}</p>
@@ -140,6 +145,7 @@ function ReviewModal({
   onClose: () => void
   onReviewed: (updated: StudentLeaveApplication) => void
 }) {
+  const { t } = useLocale()
   const { token } = useAuth()
   const [decision, setDecision] = useState<'approved' | 'rejected' | null>(null)
   const [comment, setComment] = useState(application.teacher_comment ?? '')
@@ -256,6 +262,7 @@ function ReviewModal({
 }
 
 export default function LeaveApplicationsPage() {
+  const { t, locale } = useLocale()
   const { token } = useAuth()
 
   const [loading, setLoading] = useState(true)
@@ -343,10 +350,18 @@ export default function LeaveApplicationsPage() {
                   const studentName = application.student_profile?.user?.name ?? ''
                   const studentId = application.student_profile?.student_id
                   const roll = application.student_profile?.roll_number
-                  const className = application.class ? (application.class.bn_name ?? application.class.name) : '—'
-                  const sectionName = application.section ? (application.section.bn_name ?? application.section.name) : '—'
-                  const shiftName = application.shift ? (application.shift.bn_name ?? application.shift.name) : '—'
-                  const versionName = application.class_version ? (application.class_version.bn_name ?? application.class_version.name) : '—'
+                  const className = application.class
+                    ? pickLocalized(locale, application.class.name, application.class.bn_name)
+                    : '—'
+                  const sectionName = application.section
+                    ? pickLocalized(locale, application.section.name, application.section.bn_name)
+                    : '—'
+                  const shiftName = application.shift
+                    ? pickLocalized(locale, application.shift.name, application.shift.bn_name)
+                    : '—'
+                  const versionName = application.class_version
+                    ? pickLocalized(locale, application.class_version.name, application.class_version.bn_name)
+                    : '—'
 
                   return (
                     <tr key={application.id} className="border-t border-gray-100">
@@ -366,7 +381,7 @@ export default function LeaveApplicationsPage() {
                       <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{application.to_date}</td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
                         <span className={`rounded-sm px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[application.status]}`}>
-                          {STATUS_LABEL[application.status]}
+                          {statusLabel(application.status, t)}
                         </span>
                         {application.reviewed_by && (
                           <span className="mt-1 block text-xs text-gray-400">
