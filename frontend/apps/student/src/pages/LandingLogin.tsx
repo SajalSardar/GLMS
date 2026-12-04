@@ -127,10 +127,10 @@ export default function LandingLogin() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]">
           {FEATURES.map((feature) => (
             <div
-              className="rounded-2xl border border-[color:var(--color-border)] bg-white px-[1.1rem] py-6 text-left shadow-[0_14px_30px_-24px_rgba(20,36,32,0.25)] transition hover:-translate-y-1 hover:shadow-[0_18px_34px_-20px_rgba(20,36,32,0.35)]"
+              className="rounded-2xl border border-[color:var(--color-border)] bg-white px-[1.1rem] py-6 text-center shadow-[0_14px_30px_-24px_rgba(20,36,32,0.25)] transition hover:-translate-y-1 hover:shadow-[0_18px_34px_-20px_rgba(20,36,32,0.35)]"
               key={feature.title}
             >
-              <img src={feature.image} alt="" className="mb-[0.9rem] h-16 w-16 object-contain" />
+              <img src={feature.image} alt="" className="mx-auto mb-[0.9rem] h-16 w-16 object-contain" />
               <p className="m-0 font-semibold">{feature.title}</p>
               <p className="mt-[0.35rem] text-[0.85rem] text-[color:var(--color-muted)]">{feature.desc}</p>
             </div>
