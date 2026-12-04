@@ -49,7 +49,7 @@ export default function SiteFooter() {
         </div>
 
         <p className="m-0 w-full border-t border-white/20 pt-6 text-center text-[0.78rem] text-primary-100">
-          © {currentYear} {t['landing.brand']} — {t['landing.footer.copyright']}
+          © {currentYear} | {t['landing.footer.copyright']}
         </p>
       </div>
     </footer>
