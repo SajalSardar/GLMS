@@ -22,11 +22,9 @@ import {
   type QuestionDifficulty,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
 import DateTimePickerField from '../components/DateTimePickerField'
 import { useToast, ToastViewport } from '../components/Toast'
-
-const t = getCommonStrings('en')
+import { useLocale } from '../lib/locale'
 
 const selectClass =
   'h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60'
@@ -125,6 +123,7 @@ function useAssignmentChapters(classId: number | null, subjectId: number | null)
 }
 
 function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose: () => void }) {
+  const { t } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
 
@@ -409,6 +408,7 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
 }
 
 export default function ClassExamsPage() {
+  const { t } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
 
