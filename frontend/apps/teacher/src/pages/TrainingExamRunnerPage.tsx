@@ -11,9 +11,8 @@ import {
   type TeacherTrainingStartedAttempt,
 } from '@ttla/api-client'
 import { useAuth } from '@ttla/auth'
-import { getCommonStrings } from '@ttla/i18n'
-
-const t = getCommonStrings('en')
+import { useLocale } from '../lib/locale'
+import { pickLocalized } from '@ttla/i18n'
 
 type RunnerStatus = 'setup' | 'in_progress' | 'submitted'
 
@@ -27,6 +26,7 @@ function messageFromApiError(error: unknown): string {
 }
 
 export default function TrainingExamRunnerPage() {
+  const { t, locale } = useLocale()
   const { courseId } = useParams<{ courseId: string }>()
   const { token } = useAuth()
   const navigate = useNavigate()
@@ -217,7 +217,7 @@ export default function TrainingExamRunnerPage() {
         <div className="space-y-6">
           {attempt.questions.map((question) => (
             <div key={question.id} className="rounded-md bg-white p-4 shadow-sm">
-              <p className="font-semibold text-primary-800">{question.bn_question_text ?? question.question_text}</p>
+              <p className="font-semibold text-primary-800">{pickLocalized(locale, question.question_text, question.bn_question_text)}</p>
               <div className="mt-2 space-y-1">
                 {question.options.map((option) => (
                   <label key={option.id} className="flex min-h-11 items-center gap-2 text-sm">
@@ -228,7 +228,7 @@ export default function TrainingExamRunnerPage() {
                       disabled={timeExpired}
                       onChange={() => handleOptionChange(question.id, option.id)}
                     />
-                    {option.bn_option_text ?? option.option_text}
+                    {pickLocalized(locale, option.option_text, option.bn_option_text)}
                   </label>
                 ))}
               </div>
