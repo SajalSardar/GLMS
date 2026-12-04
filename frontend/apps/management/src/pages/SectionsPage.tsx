@@ -47,11 +47,17 @@ function toPayload(values: Record<string, string>) {
   }
 }
 
-function shiftLabel(shift: Shift): string {
-  const classVersionName = shift.class_version?.name
+// Includes School and Class alongside Version and the shift's own name —
+// "Bangla • Morning" alone is ambiguous the moment two classes (or two
+// schools, for an actor who isn't scoped to just one) each have their own
+// "Bangla" class version with a "Morning" shift, which is the normal case
+// once a school has more than one class.
+function shiftLabel(shift: Shift, schools: School[]): string {
+  const schoolName = schoolNameFor(schools, shift.school_id)
+  const className = shift.class_version?.class?.name
+  const versionName = shift.class_version?.name
 
-  if (classVersionName) return `${classVersionName} • ${shift.name}`
-  return shift.name
+  return [schoolName, className, versionName, shift.name].filter(Boolean).join(' • ')
 }
 
 function classLabel(shift?: Shift | null): string {
@@ -120,7 +126,7 @@ function SectionDetails({ section, schools }: { section: Section; schools: Schoo
       <DetailRow label={t['management.fields.classVersion']} value={versionLabel(section.shift)} />
       <DetailRow
         label={t['management.fields.shift']}
-        value={section.shift ? shiftLabel(section.shift) : section.shift_id}
+        value={section.shift ? shiftLabel(section.shift, schools) : section.shift_id}
       />
       <DetailRow label={t['management.fields.classTeacher']} value={<PrimaryTeacherCell name={section.class_teacher?.name} />} />
       <DetailRow label={t['management.fields.isActive']} value={<ActiveBadge isActive={section.is_active} />} />
@@ -136,7 +142,11 @@ export default function SectionsPage() {
   const [teachers, setTeachers] = useState<TeacherUser[]>([])
 
   useEffect(() => {
-    listShifts({ perPage: 200 })
+    // Passing the token lets the backend's TenantScope narrow this to the
+    // actor's own school — omitted, the request goes out as an anonymous
+    // guest and every school's shifts come back unscoped, which is the
+    // list a school_admin would otherwise be picking a shift from.
+    listShifts({ perPage: 200 }, token ?? undefined)
       .then((result) => setShifts(result.data))
       .catch(() => setShifts([]))
 
@@ -155,7 +165,7 @@ export default function SectionsPage() {
     }
   }, [token])
 
-  const shiftOptions = shifts.map((shift) => ({ value: String(shift.id), label: shiftLabel(shift) }))
+  const shiftOptions = shifts.map((shift) => ({ value: String(shift.id), label: shiftLabel(shift, schools) }))
 
   const columns: GeoColumn<Section>[] = [
     { key: 'name', label: t['management.fields.name'], render: (row) => row.name },
@@ -179,7 +189,7 @@ export default function SectionsPage() {
     {
       key: 'shift',
       label: t['management.fields.shift'],
-      render: (row) => (row.shift ? shiftLabel(row.shift) : row.shift_id),
+      render: (row) => (row.shift ? shiftLabel(row.shift, schools) : row.shift_id),
     },
     {
       key: 'class_teacher',
