@@ -221,7 +221,12 @@ class BookController extends Controller
      */
     public function pdfDownloadLink(Request $request, Book $book): JsonResponse
     {
-        $this->authorize('view', $book);
+        // Public like show() above: a guest gets the same signed link a
+        // logged-in actor would. A school-scoped actor (teacher/school_admin)
+        // still can't mint a link for another school's book, same guard as
+        // show() uses.
+        $actor = $request->user('sanctum');
+        abort_if($actor?->school_id && $book->classVersion?->school_id !== $actor->school_id, 404);
 
         if (! $book->hasAvailablePdf()) {
             throw ValidationException::withMessages([
@@ -229,15 +234,13 @@ class BookController extends Controller
             ]);
         }
 
-        $actor = $request->user();
-
         $expiry = now()->addMinutes(config('content.signed_download_expiry_minutes'));
 
-        $params = [
+        $params = array_filter([
             'book' => $book->id,
-            'actor_type' => get_class($actor),
-            'actor' => $actor->id,
-        ];
+            'actor_type' => $actor ? get_class($actor) : null,
+            'actor' => $actor?->id,
+        ], fn ($value) => $value !== null);
 
         return response()->json([
             'download_url' => URL::temporarySignedRoute('books.pdf.download', $expiry, $params),

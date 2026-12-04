@@ -72,7 +72,7 @@ export default function BookDetailPage() {
       }
     } catch {
       if (tab) tab.close()
-      setPdfError(token ? t['student.books.pdfError'] : t['student.books.pdfSignInRequired'])
+      setPdfError(t['student.books.pdfError'])
     }
   }
 
@@ -83,7 +83,7 @@ export default function BookDetailPage() {
       const links = await getBookPdfLinks(book.id, token ?? undefined)
       window.location.href = links.download_url
     } catch {
-      setPdfError(token ? t['student.books.pdfError'] : t['student.books.pdfSignInRequired'])
+      setPdfError(t['student.books.pdfError'])
     }
   }
 

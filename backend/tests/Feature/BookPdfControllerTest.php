@@ -169,15 +169,18 @@ class BookPdfControllerTest extends TestCase
     }
 
     /**
-     * Replaces an earlier test that asserted the opposite (a guest got a
-     * working signed URL back). That behavior was the bug: the signature
-     * this endpoint mints is itself the download credential for a
-     * private-disk, licensed PDF, and the streaming routes only validate
-     * the signature — so an anonymous caller could mint and redeem a
-     * credential for any book's PDF bytes. The endpoint is authenticated
-     * now, so a guest never gets that far.
+     * 2026-12-04 product decision: book PDFs are public content, same as
+     * the book catalog itself (index/show have never required a login).
+     * This replaces an earlier pair of tests that asserted the opposite —
+     * at the time, an anonymous caller minting a working signed URL was
+     * judged a bug, since the signature this endpoint mints is itself the
+     * download credential the streaming routes accept. That judgment was
+     * revisited: books are meant to be freely downloadable by anyone, so
+     * the endpoint moved back out of the auth:sanctum group to match
+     * index/show, same as this test file's own earlier history shows it
+     * once did.
      */
-    public function test_download_link_is_rejected_for_an_unauthenticated_guest(): void
+    public function test_download_link_returns_a_working_signed_url_for_an_unauthenticated_guest(): void
     {
         $allowed = $this->actorWithPermissions(['books.update'], $this->school->id, $this->school->district_id);
         $file = UploadedFile::fake()->create('math.pdf', 100, 'application/pdf');
@@ -189,35 +192,47 @@ class BookPdfControllerTest extends TestCase
         // regardless of headers sent.
         $this->app['auth']->forgetGuards();
 
-        $this->postJson("/api/v1/books/{$this->book->id}/pdf/download-link")
-            ->assertUnauthorized();
+        $response = $this->postJson("/api/v1/books/{$this->book->id}/pdf/download-link")
+            ->assertOk();
 
-        $this->assertSame(0, ContentAccessLog::where('book_id', $this->book->id)->count());
+        $url = $response->json('download_url');
+        $this->assertNotNull($url);
+
+        $this->get($url)->assertOk();
+
+        $log = ContentAccessLog::where('book_id', $this->book->id)->where('action', 'downloaded')->first();
+        $this->assertNotNull($log);
+        $this->assertNull($log->user_id);
+        $this->assertNull($log->user_type);
     }
 
     /**
-     * The guest rejection above must not depend on the book happening to
-     * have a PDF — a guest is turned away before any book state is
-     * considered (this used to 422 with "no available PDF", which leaked
-     * that the endpoint was reachable at all).
+     * Guest or not, a book with no PDF attached still 422s rather than
+     * minting a link to nothing.
      */
-    public function test_download_link_is_rejected_for_a_guest_even_without_an_available_pdf(): void
+    public function test_download_link_requires_an_available_pdf_for_a_guest_too(): void
     {
         $this->postJson("/api/v1/books/{$this->book->id}/pdf/download-link")
-            ->assertUnauthorized();
+            ->assertUnprocessable();
     }
 
-    public function test_download_link_requires_books_view_permission(): void
+    /**
+     * books.view gated this endpoint while it lived under auth:sanctum;
+     * now that it's public like index/show, there is no permission check
+     * left to fail — any actor, permissioned or not, succeeds exactly
+     * like a guest does.
+     */
+    public function test_download_link_no_longer_requires_books_view_permission(): void
     {
         $uploader = $this->actorWithPermissions(['books.update'], $this->school->id, $this->school->district_id);
         $file = UploadedFile::fake()->create('math.pdf', 100, 'application/pdf');
         $this->actingAs($uploader, 'sanctum')->post("/api/v1/books/{$this->book->id}/pdf", ['pdf' => $file]);
 
-        $denied = $this->actorWithNoPermissions($this->school->id, $this->school->district_id);
+        $noPermissions = $this->actorWithNoPermissions($this->school->id, $this->school->district_id);
 
-        $this->actingAs($denied, 'sanctum')
+        $this->actingAs($noPermissions, 'sanctum')
             ->postJson("/api/v1/books/{$this->book->id}/pdf/download-link")
-            ->assertForbidden();
+            ->assertOk();
     }
 
     /**
