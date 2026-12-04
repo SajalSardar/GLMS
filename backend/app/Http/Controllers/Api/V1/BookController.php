@@ -222,9 +222,15 @@ class BookController extends Controller
     public function pdfDownloadLink(Request $request, Book $book): JsonResponse
     {
         // Public like show() above: a guest gets the same signed link a
-        // logged-in actor would. A school-scoped actor (teacher/school_admin)
-        // still can't mint a link for another school's book, same guard as
-        // show() uses.
+        // logged-in actor would. NOT a security boundary against a
+        // determined caller — every class_versions row has a non-nullable
+        // school_id (see its migration), so there is no "unscoped" book to
+        // carve out, and simply omitting the Authorization header bypasses
+        // this check entirely. It only guards the legitimate, honest
+        // frontend client: a logged-in teacher/school_admin whose own UI
+        // would never construct a cross-school book URL doesn't
+        // accidentally get one to work if it happens anyway. Same guard as
+        // show() uses, same limitation it already has.
         $actor = $request->user('sanctum');
         abort_if($actor?->school_id && $book->classVersion?->school_id !== $actor->school_id, 404);
 
