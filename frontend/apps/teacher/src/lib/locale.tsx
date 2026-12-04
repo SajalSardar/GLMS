@@ -2,6 +2,10 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { getCommonStrings, type CommonStrings, type Locale } from '@nep/i18n'
 
 const LOCALE_STORAGE_KEY = 'nep.teacherLocale'
+// Pre-rename key (the app used to be called TTLA). Read as a fallback so a
+// returning visitor's saved Bangla preference isn't silently lost just
+// because the storage prefix changed.
+const LEGACY_LOCALE_STORAGE_KEY = 'ttla.teacherLocale'
 
 function isLocale(value: string | null): value is Locale {
   return value === 'en' || value === 'bn'
@@ -9,7 +13,15 @@ function isLocale(value: string | null): value is Locale {
 
 function getStoredLocale(): Locale {
   const stored = localStorage.getItem(LOCALE_STORAGE_KEY)
-  return isLocale(stored) ? stored : 'en'
+  if (isLocale(stored)) return stored
+
+  const legacy = localStorage.getItem(LEGACY_LOCALE_STORAGE_KEY)
+  if (isLocale(legacy)) {
+    localStorage.setItem(LOCALE_STORAGE_KEY, legacy)
+    return legacy
+  }
+
+  return 'en'
 }
 
 function storeLocale(locale: Locale): void {

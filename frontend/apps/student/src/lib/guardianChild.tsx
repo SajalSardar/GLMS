@@ -2,10 +2,22 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useAuth } from '@nep/auth'
 
 const SELECTED_CHILD_STORAGE_KEY = 'nep.student.selectedChildId'
+// Pre-rename key (the app used to be called TTLA). Read as a fallback so a
+// returning guardian's selected child isn't silently lost just because the
+// storage prefix changed.
+const LEGACY_SELECTED_CHILD_STORAGE_KEY = 'ttla.student.selectedChildId'
 
 function getStoredChildId(): number | null {
   const raw = localStorage.getItem(SELECTED_CHILD_STORAGE_KEY)
-  return raw === null ? null : Number(raw)
+  if (raw !== null) return Number(raw)
+
+  const legacy = localStorage.getItem(LEGACY_SELECTED_CHILD_STORAGE_KEY)
+  if (legacy !== null) {
+    localStorage.setItem(SELECTED_CHILD_STORAGE_KEY, legacy)
+    return Number(legacy)
+  }
+
+  return null
 }
 
 export interface GuardianChildContextValue {
