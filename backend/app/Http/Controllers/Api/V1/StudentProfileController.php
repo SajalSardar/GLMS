@@ -15,6 +15,8 @@ use App\Models\Section;
 use App\Models\StudentProfile;
 use App\Models\StudentSectionTransfer;
 use App\Models\StudentUser;
+use App\Models\TeacherLeaveApplication;
+use App\Models\TeacherUser;
 use App\Policies\Concerns\ChecksScope;
 use App\Support\StudentDashboardBuilder;
 use Illuminate\Http\JsonResponse;
@@ -45,6 +47,80 @@ class StudentProfileController extends Controller
             ->paginate($request->integer('per_page', 15));
 
         return StudentProfileResource::collection($profiles);
+    }
+
+    /**
+     * The combined roster of every section this teacher may touch — the
+     * ones they're the class teacher of, any they hold an approved
+     * substitute delegation for, plus any they only hold a
+     * SubjectTeacherAssignment in. The whitelist of section ids is built
+     * before any request input is read, so there is no filter a teacher
+     * could pass to see a student outside that set — the same scoping
+     * AttendanceController::mySections() uses.
+     */
+    public function myStudents(Request $request): JsonResponse
+    {
+        $teacher = $request->user();
+        abort_unless($teacher instanceof TeacherUser, 403);
+
+        $delegatedClassTeacherIds = TeacherLeaveApplication::query()
+            ->where('delegate_teacher_id', $teacher->id)
+            ->where('status', 'approved')
+            ->whereDate('from_date', '<=', now())
+            ->whereDate('to_date', '>=', now())
+            ->pluck('teacher_id');
+
+        $sectionIds = Section::query()
+            ->where(function ($query) use ($teacher, $delegatedClassTeacherIds) {
+                $query->where('class_teacher_id', $teacher->id)
+                    ->orWhereIn('class_teacher_id', $delegatedClassTeacherIds)
+                    ->orWhereHas('subjectTeacherAssignments', fn ($assignments) => $assignments->where('teacher_id', $teacher->id));
+            })
+            ->pluck('id');
+
+        $students = StudentProfile::query()
+            ->whereIn('section_id', $sectionIds)
+            ->with(['user', 'section.shift.classVersion.schoolClass', 'school', 'district', 'guardians'])
+            ->get()
+            ->sortBy(fn (StudentProfile $profile) => sprintf('%010d-%010d', $profile->section_id, (int) ($profile->roll_number ?? 0)))
+            ->values();
+
+        return response()->json([
+            'data' => $students->map(fn (StudentProfile $profile) => [
+                'student_profile_id' => $profile->id,
+                'name' => $profile->user?->name,
+                'bn_name' => $profile->user?->bn_name,
+                'email' => $profile->user?->email,
+                'phone' => $profile->user?->phone,
+                'gender' => $profile->gender,
+                'roll_number' => $profile->roll_number,
+                'student_id' => $profile->student_id,
+                'admission_date' => $profile->admission_date?->toDateString(),
+                'date_of_birth' => $profile->date_of_birth?->toDateString(),
+                'blood_group' => $profile->blood_group,
+                'present_address' => $profile->present_address,
+                'permanent_address' => $profile->permanent_address,
+                'school_name' => $profile->school?->name,
+                'district_name' => $profile->district?->name,
+                'class_id' => $profile->class_id,
+                'class_name' => $profile->section?->shift?->classVersion?->schoolClass?->name,
+                'class_version_id' => $profile->class_version_id,
+                'class_version' => $profile->section?->shift?->classVersion?->name,
+                'shift_id' => $profile->shift_id,
+                'shift' => $profile->section?->shift?->name,
+                'section_id' => $profile->section_id,
+                'section_name' => $profile->section?->bn_name ?? $profile->section?->name,
+                'guardians' => $profile->guardians->map(fn ($guardian) => [
+                    'id' => $guardian->id,
+                    'name' => $guardian->name,
+                    'bn_name' => $guardian->bn_name,
+                    'phone' => $guardian->phone,
+                    'email' => $guardian->email,
+                    'relation' => $guardian->pivot->relation,
+                    'is_primary' => (bool) $guardian->pivot->is_primary,
+                ])->values(),
+            ])->values(),
+        ]);
     }
 
     /**

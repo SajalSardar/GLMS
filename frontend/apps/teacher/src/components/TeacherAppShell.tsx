@@ -21,6 +21,7 @@ const navItems: SidebarItem[] = [
   { to: '/marks-entry', label: t['teacher.nav.marksEntry'], icon: 'edit_note' },
   { to: '/marksheets', label: t['teacher.nav.marksheets'], icon: 'description' },
   { to: '/class-materials', label: t['teacher.nav.classMaterials'], icon: 'folder_open' },
+  { to: '/students', label: t['teacher.nav.students'], icon: 'groups' },
   { to: '/training', label: t['teacher.nav.training'], icon: 'school' },
   { to: '/student-leave', label: t['teacher.nav.leaveApplications'], icon: 'event_busy' },
   { to: '/teacher-leave', label: t['teacher.nav.teacherLeave'], icon: 'work_off' },

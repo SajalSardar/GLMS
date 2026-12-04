@@ -270,6 +270,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::apiResource('teacher-profiles', TeacherProfileController::class);
 
+        Route::get('/student-profiles/my-students', [StudentProfileController::class, 'myStudents']);
         Route::apiResource('student-profiles', StudentProfileController::class);
         Route::post('/student-profiles/{student_profile}/guardians', [StudentProfileController::class, 'attachGuardian']);
         Route::delete('/student-profiles/{student_profile}/guardians/{guardian}', [StudentProfileController::class, 'detachGuardian']);

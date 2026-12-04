@@ -10,6 +10,7 @@ import ClassRoutinePage from './pages/ClassRoutinePage'
 import MarksEntryPage from './pages/MarksEntryPage'
 import MarksheetsPage from './pages/MarksheetsPage'
 import ClassMaterialsPage from './pages/ClassMaterialsPage'
+import StudentsPage from './pages/StudentsPage'
 import TeacherLeavePage from './pages/TeacherLeavePage'
 import QuestionBuilderPage from './pages/QuestionBuilderPage'
 import MyQuestionPapersPage from './pages/MyQuestionPapersPage'
@@ -61,6 +62,7 @@ function App() {
               <Route path="marks-entry" element={<MarksEntryPage />} />
               <Route path="marksheets" element={<MarksheetsPage />} />
               <Route path="class-materials" element={<ClassMaterialsPage />} />
+              <Route path="students" element={<StudentsPage />} />
               <Route path="training" element={<MyTrainingCoursesPage />} />
               <Route path="training/:courseId" element={<TrainingCourseDetailPage />} />
               <Route path="training/:courseId/exam" element={<TrainingExamRunnerPage />} />

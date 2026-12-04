@@ -2217,6 +2217,56 @@ export function updateStudentProfile(
   return updateGeo<StudentProfile, Partial<Omit<StudentProfilePayload, 'user_id'>>>('student-profiles', id, payload, token)
 }
 
+export interface TeacherStudentGuardian {
+  id: number
+  name: string
+  bn_name: string | null
+  phone: string
+  email: string | null
+  relation: GuardianRelation
+  is_primary: boolean
+}
+
+export interface TeacherStudent {
+  student_profile_id: number
+  name: string | null
+  bn_name: string | null
+  email: string | null
+  phone: string | null
+  gender: 'male' | 'female' | 'other' | null
+  roll_number: string | null
+  student_id: string | null
+  admission_date: string | null
+  date_of_birth: string | null
+  blood_group: string | null
+  present_address: string | null
+  permanent_address: string | null
+  school_name: string | null
+  district_name: string | null
+  // IDs alongside the display labels — used to build the Class -> Version
+  // -> Shift -> Section cascading filter client-side, the same technique
+  // AttendanceSection uses for its own cascade.
+  class_id: number | null
+  class_name: string | null
+  class_version_id: number | null
+  class_version: string | null
+  shift_id: number | null
+  shift: string | null
+  section_id: number | null
+  section_name: string | null
+  guardians: TeacherStudentGuardian[]
+}
+
+// The combined roster of every section this teacher is the class teacher
+// of, holds an approved substitute delegation for, or is assigned to via
+// a SubjectTeacherAssignment — scoped server-side, so there is no filter
+// parameter here that could widen it.
+export function listMyStudents(token: string): Promise<{ data: TeacherStudent[] }> {
+  return apiFetch<{ data: TeacherStudent[] }>('/student-profiles/my-students', {
+    headers: authHeaders(token),
+  })
+}
+
 export function attachGuardianToStudent(
   studentProfileId: number,
   payload: { guardian_id: number; relation: GuardianRelation; is_primary?: boolean },
