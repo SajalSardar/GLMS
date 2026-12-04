@@ -867,12 +867,12 @@ export interface BookPdfLinks {
   preview_url: string
 }
 
-// The backend route requires auth:sanctum, which accepts either a bearer
-// token or an already-established cookie session. The student app calls
-// this with no token at all, relying on its own cookie session (set at
-// login) — that keeps working unchanged, since `token` is optional. The
-// management app authenticates purely by bearer token with no cookie
-// session, so it must pass one here or every call 401s.
+// The backend route is public (2026-12-04: book PDFs are open content,
+// same as the book catalog) — `token` is optional and a guest call works
+// with none at all. Logged-in callers should still pass theirs: it's
+// attributed in ContentAccessLog's audit trail, and it's what the
+// cross-school guard in BookController::pdfDownloadLink() checks against
+// for an authenticated actor.
 export function getBookPdfLinks(bookId: number, token?: string): Promise<BookPdfLinks> {
   return apiFetch<BookPdfLinks>(`/books/${bookId}/pdf/download-link`, {
     method: 'POST',

@@ -207,6 +207,34 @@ class BookPdfControllerTest extends TestCase
     }
 
     /**
+     * The guest-access decision above covers download_url end to end; this
+     * confirms preview_url gets the same treatment rather than assuming
+     * the two links behave identically just because one controller method
+     * mints both.
+     */
+    public function test_preview_link_returns_a_working_signed_url_for_an_unauthenticated_guest(): void
+    {
+        $allowed = $this->actorWithPermissions(['books.update'], $this->school->id, $this->school->district_id);
+        $file = UploadedFile::fake()->create('math.pdf', 100, 'application/pdf');
+        $this->actingAs($allowed, 'sanctum')->post("/api/v1/books/{$this->book->id}/pdf", ['pdf' => $file]);
+
+        $this->app['auth']->forgetGuards();
+
+        $response = $this->postJson("/api/v1/books/{$this->book->id}/pdf/download-link")
+            ->assertOk();
+
+        $previewUrl = $response->json('preview_url');
+        $this->assertNotNull($previewUrl);
+
+        $this->get($previewUrl)->assertOk();
+
+        $log = ContentAccessLog::where('book_id', $this->book->id)->where('action', 'previewed')->first();
+        $this->assertNotNull($log);
+        $this->assertNull($log->user_id);
+        $this->assertNull($log->user_type);
+    }
+
+    /**
      * Guest or not, a book with no PDF attached still 422s rather than
      * minting a link to nothing.
      */
@@ -368,6 +396,58 @@ class BookPdfControllerTest extends TestCase
 
         $this->assertCount(1, $visibleSchools);
         $this->assertSame($this->school->id, $visibleSchools->first()->id);
+    }
+
+    /**
+     * pdfDownloadLink() carries the same cross-school abort_if guard
+     * show() uses (BookController.php) — this is the exact mechanism a
+     * background security review flagged as bypassable by an unauthenticated
+     * guest. That bypass is accepted (books are public per the 2026-12-04
+     * decision), but the guard must still hold for an *authenticated*
+     * school-scoped actor, same as show()'s own regression test
+     * (BookControllerTest::test_show_404s_a_school_scoped_actor_for_another_schools_book)
+     * asserts for that method.
+     */
+    public function test_download_link_404s_a_school_scoped_actor_for_another_schools_book(): void
+    {
+        $otherSchool = School::create([
+            'division_id' => $this->school->division_id,
+            'district_id' => $this->school->district_id,
+            'upazila_id' => $this->school->upazila_id,
+            'name' => 'Other School',
+        ]);
+        // SchoolClass names are national, not school-scoped (unlike
+        // ClassVersion) — "Class 6" already exists from setUp(), so the
+        // other school's version reuses that same row rather than
+        // creating a second "Class 6".
+        $otherVersion = ClassVersion::create([
+            'class_id' => SchoolClass::where('name', 'Class 6')->value('id'),
+            'school_id' => $otherSchool->id,
+            'district_id' => $otherSchool->district_id,
+            'version_id' => Version::where('name', 'Bangla')->value('id'),
+        ]);
+        $otherBook = Book::create([
+            'class_version_id' => $otherVersion->id,
+            'subject_id' => Subject::first()->id,
+            'school_id' => $otherVersion->school_id,
+            'district_id' => $otherVersion->district_id,
+            'name' => 'Other School Book',
+        ]);
+        Storage::disk('local')->put('books/pdf/other.pdf', 'fake-pdf-bytes');
+        $otherBook->update([
+            'pdf_original_filename' => 'other.pdf',
+            'pdf_stored_path' => 'books/pdf/other.pdf',
+            'pdf_disk' => 'local',
+            'pdf_mime_type' => 'application/pdf',
+            'pdf_size_bytes' => 14,
+            'pdf_status' => 'active',
+        ]);
+
+        $actor = $this->actorWithPermissions(['books.view'], $this->school->id, $this->school->district_id);
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson("/api/v1/books/{$otherBook->id}/pdf/download-link")
+            ->assertNotFound();
     }
 
     public function test_preview_link_returns_a_working_signed_url_that_logs_access(): void

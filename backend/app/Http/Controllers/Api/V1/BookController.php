@@ -198,26 +198,15 @@ class BookController extends Controller
     /**
      * Mint a short-lived signed download/preview URL for this book's PDF.
      *
-     * Unlike index()/show() — which only expose non-sensitive reference
-     * metadata — this action hands out a credential for the PDF's actual
-     * bytes, which live on a private disk precisely because a licensed
-     * book PDF is confidential (see config/content.php's `pdf_disk`
-     * note). The two routes that stream those bytes
-     * (books.pdf.download/books.pdf.preview) are gated only by
-     * ValidateSignature, so the signature minted here IS the access
-     * credential and this authorize() call is the only gate on it.
-     * A previous revision dropped it "to match index()/show()'s public
-     * shape", which made every book PDF in the system downloadable with
-     * no authentication at all; it is deliberately restored.
+     * Public, same as index()/show() above (2026-12-04 product decision):
+     * book PDFs are open content, not gated behind login. This route sits
+     * outside the auth:sanctum group for that reason, and this method
+     * never calls authorize() — see the inline comment on the cross-school
+     * abort_if below for what guard, if any, still applies.
      *
-     * The route carries `auth:sanctum` for the same reason: $this->
-     * authorize() resolves its actor from the *default* guard, which is
-     * `web` (session) unless the auth middleware has called
-     * Auth::shouldUse('sanctum') for this request — so a bearer token on
-     * an unguarded route would authorize as a guest and be denied. All
-     * ten seeded roles hold `books.view` (RolePermissionSeeder), so every
-     * legitimate actor — student, teacher, guardian, admin, staff — still
-     * passes.
+     * This policy has flipped more than once; if you're about to gate it
+     * again, update this docblock in the same commit so it doesn't go
+     * stale like the version it replaced.
      */
     public function pdfDownloadLink(Request $request, Book $book): JsonResponse
     {
