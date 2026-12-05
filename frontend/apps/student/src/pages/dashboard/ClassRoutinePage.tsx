@@ -189,7 +189,7 @@ export default function ClassRoutinePage() {
           <div className="mb-4 flex items-start justify-between gap-6">
             <div className="w-24 shrink-0" aria-hidden="true" />
             <div className="text-center">
-              <p className="text-lg font-bold text-primary-900">{school?.name ?? ''}</p>
+              <p className="text-lg font-bold text-primary-900">{school ? pickLocalized(locale, school.name, school.bn_name) : ''}</p>
               <p className="text-sm text-gray-500">{school?.address ?? ''}</p>
               <p className="mt-1 text-sm font-medium text-primary-700">
                 {[academicYearName, className, versionName, shiftName, sectionName].filter(Boolean).join(' • ')}

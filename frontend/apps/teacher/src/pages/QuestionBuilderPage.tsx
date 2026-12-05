@@ -614,7 +614,8 @@ export default function QuestionBuilderPage() {
     return <p className="px-4 py-6 text-sm text-gray-500 lg:px-6">{t['teacher.questionBuilder.loading']}</p>
   }
 
-  const selectedClassName = classes.find((schoolClass) => String(schoolClass.id) === schoolClassId)?.name
+  const selectedClass = classes.find((schoolClass) => String(schoolClass.id) === schoolClassId)
+  const selectedClassName = selectedClass ? pickLocalized(locale, selectedClass.name, selectedClass.bn_name) : undefined
   const selectedSubjectName = subjects.find((subject) => String(subject.id) === subjectId)?.name
 
   return (
@@ -640,7 +641,7 @@ export default function QuestionBuilderPage() {
               <option value="">{t['teacher.questionBuilder.selectClass']}</option>
               {classes.map((schoolClass) => (
                 <option key={schoolClass.id} value={schoolClass.id}>
-                  {schoolClass.name}
+                  {pickLocalized(locale, schoolClass.name, schoolClass.bn_name)}
                 </option>
               ))}
             </select>
@@ -648,7 +649,7 @@ export default function QuestionBuilderPage() {
               <option value="">{t['teacher.questionBuilder.selectVersion']}</option>
               {versions.map((version) => (
                 <option key={version.id} value={version.id}>
-                  {version.name}
+                  {pickLocalized(locale, version.name, version.bn_name)}
                 </option>
               ))}
             </select>

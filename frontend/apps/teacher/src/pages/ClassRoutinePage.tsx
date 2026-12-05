@@ -239,7 +239,7 @@ export default function ClassRoutinePage() {
       {!loading && routines.length > 0 && shiftRoutines.length > 0 && (
         <div className="mt-6 overflow-x-auto rounded-md bg-white p-5 shadow-sm print:mt-0 print:overflow-visible print:rounded-none print:p-0 print:shadow-none">
           <div className="mb-4 text-center">
-            <p className="text-lg font-bold text-primary-900">{school?.name ?? ''}</p>
+            <p className="text-lg font-bold text-primary-900">{school ? pickLocalized(locale, school.name, school.bn_name) : ''}</p>
             <p className="text-sm text-gray-500">{school?.address ?? ''}</p>
             <p className="mt-1 text-sm font-medium text-primary-700">{[academicYearName, shiftName].filter(Boolean).join(' • ')}</p>
           </div>

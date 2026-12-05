@@ -76,8 +76,8 @@ export default function SelectChildPage() {
                 {pickLocalized(locale, child.user?.name, child.user?.bn_name) || child.student_id}
               </span>
               <span className="mt-1 block text-sm text-primary-600">
-                {child.class?.name ?? ''}
-                {child.section?.name ? ` · ${child.section.name}` : ''}
+                {child.class ? pickLocalized(locale, child.class.name, child.class.bn_name) : ''}
+                {child.section ? ` · ${pickLocalized(locale, child.section.name, child.section.bn_name)}` : ''}
                 {child.roll_number ? ` · ${t['student.selectChild.roll']} ${child.roll_number}` : ''}
               </span>
             </button>

@@ -5,6 +5,7 @@ import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import { ApiError, deleteQuestionPaper, listQuestionPapers, type QuestionPaper } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
+import { pickLocalized } from '@nep/i18n'
 import { useToast, ToastViewport } from '../components/Toast'
 import { useLocale } from '../lib/locale'
 
@@ -157,7 +158,7 @@ function PrintableQuestionPaper({ paper }: { paper: QuestionPaper }) {
 }
 
 export default function MyQuestionPapersPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
   const [papers, setPapers] = useState<QuestionPaper[]>([])
@@ -244,7 +245,9 @@ export default function MyQuestionPapersPage() {
               {papers.map((paper) => (
                 <tr key={paper.id} className="border-t border-gray-100">
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{paper.title}</td>
-                  <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{paper.school_class?.name ?? '—'}</td>
+                  <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">
+                    {paper.school_class ? pickLocalized(locale, paper.school_class.name, paper.school_class.bn_name) : '—'}
+                  </td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{paper.subject?.name ?? '—'}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{paper.created_at.slice(0, 10)}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap">

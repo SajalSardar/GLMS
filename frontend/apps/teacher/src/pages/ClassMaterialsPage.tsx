@@ -623,7 +623,9 @@ export default function ClassMaterialsPage() {
                       {material.original_filename ?? '—'}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{material.chapter?.name ?? '—'}</td>
+                  <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">
+                    {material.chapter ? pickLocalized(locale, material.chapter.name, material.chapter.bn_name) : '—'}
+                  </td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{material.chapter?.book?.subject?.name ?? '—'}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{materialSectionLabel(material)}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">
@@ -942,7 +944,10 @@ export default function ClassMaterialsPage() {
 
             <div className="flex flex-col gap-1 overflow-y-auto p-5">
               <DetailRow label={t['teacher.classMaterials.titleLabel']} value={viewingMaterial.title ?? '—'} />
-              <DetailRow label={t['teacher.classMaterials.colChapter']} value={viewingMaterial.chapter?.name ?? '—'} />
+              <DetailRow
+                label={t['teacher.classMaterials.colChapter']}
+                value={viewingMaterial.chapter ? pickLocalized(locale, viewingMaterial.chapter.name, viewingMaterial.chapter.bn_name) : '—'}
+              />
               <DetailRow label={t['teacher.classMaterials.colSubject']} value={viewingMaterial.chapter?.book?.subject?.name ?? '—'} />
               <DetailRow label={t['teacher.classMaterials.colSection']} value={materialSectionLabel(viewingMaterial)} />
               <DetailRow

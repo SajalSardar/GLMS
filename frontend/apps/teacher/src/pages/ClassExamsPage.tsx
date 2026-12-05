@@ -22,6 +22,7 @@ import {
   type QuestionDifficulty,
 } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
+import { pickLocalized } from '@nep/i18n'
 import DateTimePickerField from '../components/DateTimePickerField'
 import { useToast, ToastViewport } from '../components/Toast'
 import { useLocale } from '../lib/locale'
@@ -123,7 +124,7 @@ function useAssignmentChapters(classId: number | null, subjectId: number | null)
 }
 
 function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose: () => void }) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
 
@@ -248,7 +249,7 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
           <h3 className="text-base font-semibold text-gray-800">
             {t['teacher.classExams.manageQuestions']}
-            {exam ? ` — ${exam.name}` : ''}
+            {exam ? ` — ${pickLocalized(locale, exam.name, exam.bn_name)}` : ''}
           </h3>
           <button
             type="button"
@@ -306,7 +307,7 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                 <option value="">{t['teacher.classExams.selectChapter']}</option>
                 {chapters.map((chapter) => (
                   <option key={chapter.id} value={chapter.id}>
-                    {chapter.name}
+                    {pickLocalized(locale, chapter.name, chapter.bn_name)}
                   </option>
                 ))}
               </select>
@@ -363,7 +364,7 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
                             )
                           }
                         />
-                        {chapter.name}
+                        {pickLocalized(locale, chapter.name, chapter.bn_name)}
                       </label>
                     </li>
                   ))}
@@ -411,7 +412,7 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
 }
 
 export default function ClassExamsPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
 
@@ -609,7 +610,7 @@ export default function ClassExamsPage() {
             <tbody>
               {exams.map((exam) => (
                 <tr key={exam.id} className="border-t border-gray-100">
-                  <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{exam.name}</td>
+                  <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{pickLocalized(locale, exam.name, exam.bn_name)}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{t[`teacher.classExams.mode.${exam.selection_mode}`]}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap">
                     <span
@@ -681,7 +682,7 @@ export default function ClassExamsPage() {
                 <Field label={t['teacher.classExams.colClassSubject']}>
                   <input
                     className={`${selectClass} cursor-not-allowed opacity-60`}
-                    value={`${editingExam.class_version?.name ?? ''} — ${editingExam.subject?.name ?? ''}`}
+                    value={`${editingExam.class_version ? pickLocalized(locale, editingExam.class_version.name, editingExam.class_version.bn_name) : ''} — ${editingExam.subject?.name ?? ''}`}
                     disabled
                   />
                 </Field>
