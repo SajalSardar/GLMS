@@ -24,6 +24,7 @@ import {
   type Version,
 } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
+import { pickLocalized } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
 import RichTextEditor from '../components/RichTextEditor'
 import { useToast, ToastViewport } from '../components/Toast'
@@ -347,7 +348,7 @@ function CanvasDropZone({
 }
 
 export default function QuestionBuilderPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { token } = useAuth()
   const { toast, showToast } = useToast()
   const { paperId } = useParams<{ paperId?: string }>()
@@ -755,7 +756,7 @@ export default function QuestionBuilderPage() {
                             onChange={() => toggleChapter(chapter.id)}
                             className="h-4 w-4 cursor-pointer accent-primary-500"
                           />
-                          {chapter.name}
+                          {pickLocalized(locale, chapter.name, chapter.bn_name)}
                         </label>
                       ))}
                     </div>
