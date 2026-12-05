@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreAcademicQuestionContentImageRequest;
 use App\Http\Requests\Api\V1\StoreAcademicQuestionRequest;
 use App\Http\Requests\Api\V1\UpdateAcademicQuestionRequest;
 use App\Http\Resources\Api\V1\AcademicQuestionResource;
@@ -10,6 +11,9 @@ use App\Models\AcademicQuestion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AcademicQuestionController extends Controller
 {
@@ -92,5 +96,43 @@ class AcademicQuestionController extends Controller
         $academic_question->delete();
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Uploads one image inserted inline into a question's rich text (via
+     * the question bank's editor) and returns its public URL for the
+     * editor to embed as an <img src="...">. Unlike Question::image_path,
+     * this isn't tracked on any model — the image's only record is the
+     * URL baked into question_text's HTML once the question is saved, so
+     * an image inserted and then removed again before saving is orphaned
+     * on disk rather than cleaned up. Acceptable here: these are small
+     * compressed images on a public disk, not licensed/billable content.
+     */
+    public function storeImage(StoreAcademicQuestionContentImageRequest $request): JsonResponse
+    {
+        $disk = config('content.question_image_disk');
+        $file = $request->file('image');
+        $path = $file->storeAs('academic-questions/inline', Str::uuid().'.'.$this->imageExtension($file), $disk);
+
+        return response()->json(['url' => Storage::disk($disk)->url($path)], 201);
+    }
+
+    /**
+     * Derive the stored file extension from the validated MIME type rather
+     * than the client-supplied original filename — the original filename
+     * is attacker-controlled, so trusting its extension (e.g. "shell.php")
+     * could get a non-.jpg/.png file saved on the public disk under an
+     * executable extension even though its content passed image
+     * validation. The default branch is defensive only: the
+     * mimes:jpg,jpeg,png rule on the request already guarantees one of
+     * these two MIME types by the time this method runs.
+     */
+    private function imageExtension(UploadedFile $file): string
+    {
+        return match ($file->getMimeType()) {
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            default => abort(422, 'Unsupported image type'),
+        };
     }
 }

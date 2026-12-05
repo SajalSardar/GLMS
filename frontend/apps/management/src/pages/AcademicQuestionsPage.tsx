@@ -273,7 +273,7 @@ export default function AcademicQuestionsPage() {
           </GeoField>
 
           <GeoField label={t['management.questionBank.questionText']} required error={fieldErrors.question_text}>
-            <RichTextEditor value={values.question_text} onChange={(html) => onChange('question_text', html)} />
+            <RichTextEditor value={values.question_text} onChange={(html) => onChange('question_text', html)} token={token} />
           </GeoField>
 
           {values.question_type === 'mcq' && (

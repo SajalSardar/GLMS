@@ -329,7 +329,16 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/teacher-attendances/mine', [TeacherAttendanceController::class, 'mine']);
         Route::patch('/teacher-attendances/correct', [TeacherAttendanceController::class, 'correct']);
 
+        // Inline image upload for the question bank's rich text editor —
+        // a literal path, so it never collides with the resource's own
+        // exact-match POST /academic-questions (store) route below.
+        Route::post('/academic-questions/content-images', [AcademicQuestionController::class, 'storeImage']);
         Route::apiResource('academic-questions', AcademicQuestionController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Inline image upload for the paper builder's own rich text
+        // editor — same literal-path-before-resource reasoning as
+        // academic-questions/content-images above.
+        Route::post('/question-papers/content-images', [QuestionPaperController::class, 'storeImage']);
         Route::apiResource('question-papers', QuestionPaperController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
 
         Route::get('/guardians/me/children', [GuardianController::class, 'myChildren']);

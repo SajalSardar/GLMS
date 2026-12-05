@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import DOMPurify from 'dompurify'
+import katex from 'katex'
+import 'katex/dist/katex.min.css'
 import { listQuestionPapers, type QuestionPaper } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { getCommonStrings } from '@nep/i18n'
@@ -14,7 +16,29 @@ const richQuestionTextStyle = `
   .rich-question-text p:last-child { margin-bottom: 0; }
   .rich-question-text ul { list-style: disc; padding-left: 1.25rem; }
   .rich-question-text ol { list-style: decimal; padding-left: 1.25rem; }
+  .rich-question-text img { max-width: 100%; height: auto; }
+  .rich-question-text table { border-collapse: collapse; margin: 0 0 0.35em; }
+  .rich-question-text table td, .rich-question-text table th { border: 1px solid #9ca3af; padding: 0.2rem 0.4rem; }
+  .rich-question-text table th { background-color: #f3f4f6; }
 `
+
+// The question bank's editor renders an equation live via a ProseMirror
+// decoration (see RichTextEditor.tsx's own comment) — the actual stored
+// text is just literal "$x^2$", with nothing special for a non-editor
+// context to key off. This page has no editor, so it reproduces the same
+// regex the editor's Mathematics extension uses and swaps each match for
+// KaTeX's own rendered HTML before sanitizing — sanitizing afterward
+// (rather than trusting katex's output outright) still strips anything
+// unsafe a crafted LaTeX string might otherwise smuggle through.
+function renderMathInHtml(html: string): string {
+  return html.replace(/\$([^$]*)\$/g, (match, latexSource: string) => {
+    try {
+      return katex.renderToString(latexSource, { throwOnError: false })
+    } catch {
+      return match
+    }
+  })
+}
 
 // Real Bangladeshi school papers are written in the medium of the
 // subject itself — an English paper reads in English (option lettering
@@ -109,7 +133,7 @@ function PrintableQuestionPaper({ paper }: { paper: QuestionPaper }) {
                 <div className="min-w-0 flex-1 break-words">
                   <div
                     className="rich-question-text"
-                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.question_text ?? '') }}
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderMathInHtml(item.question_text ?? '')) }}
                   />
                   {item.question_type === 'mcq' && item.options && (
                     <ol className="mt-1 ml-5 grid grid-cols-1 gap-x-4 sm:grid-cols-2 list-none">

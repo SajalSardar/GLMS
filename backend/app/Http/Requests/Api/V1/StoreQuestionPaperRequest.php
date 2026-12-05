@@ -30,7 +30,11 @@ class StoreQuestionPaperRequest extends FormRequest
             'items' => ['required', 'array', 'min:1'],
             'items.*.type' => ['required', Rule::in(['question', 'heading', 'text'])],
             'items.*.question_type' => ['nullable', Rule::in(['cq', 'mcq'])],
-            'items.*.question_text' => ['nullable', 'string', 'max:10000'],
+            // Raised from 10000: a canvas item's question text can now
+            // embed <table> markup and inline <img>/equation text
+            // (authored via the paper builder's own rich text editor),
+            // both of which add HTML overhead beyond plain wording.
+            'items.*.question_text' => ['nullable', 'string', 'max:50000'],
             'items.*.options' => ['nullable', 'array', 'size:4'],
             'items.*.options.*' => ['required', 'string', 'max:500'],
             'items.*.marks' => ['nullable', 'integer', 'min:1'],

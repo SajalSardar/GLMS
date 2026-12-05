@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreQuestionPaperContentImageRequest;
 use App\Http\Requests\Api\V1\StoreQuestionPaperRequest;
 use App\Http\Requests\Api\V1\UpdateQuestionPaperRequest;
 use App\Http\Resources\Api\V1\QuestionPaperResource;
@@ -10,7 +11,10 @@ use App\Models\QuestionPaper;
 use App\Models\QuestionPaperItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class QuestionPaperController extends Controller
 {
@@ -99,6 +103,37 @@ class QuestionPaperController extends Controller
         $question_paper->delete();
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Uploads one image inserted inline into a canvas item's rich text
+     * (via the paper builder's own editor) and returns its public URL —
+     * same shape as AcademicQuestionController::storeImage(), not tracked
+     * on any model, orphaned on disk if inserted then never saved. See
+     * that method's own comment for why that's an acceptable tradeoff
+     * here too.
+     */
+    public function storeImage(StoreQuestionPaperContentImageRequest $request): JsonResponse
+    {
+        $disk = config('content.question_image_disk');
+        $file = $request->file('image');
+        $path = $file->storeAs('question-papers/inline', Str::uuid().'.'.$this->imageExtension($file), $disk);
+
+        return response()->json(['url' => Storage::disk($disk)->url($path)], 201);
+    }
+
+    /**
+     * Derive the stored file extension from the validated MIME type
+     * rather than the client-supplied original filename — see
+     * AcademicQuestionController::imageExtension()'s own comment.
+     */
+    private function imageExtension(UploadedFile $file): string
+    {
+        return match ($file->getMimeType()) {
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            default => abort(422, 'Unsupported image type'),
+        };
     }
 
     /**

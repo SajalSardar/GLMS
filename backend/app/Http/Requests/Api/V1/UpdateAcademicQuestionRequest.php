@@ -27,7 +27,10 @@ class UpdateAcademicQuestionRequest extends FormRequest
             'version_id' => ['required', 'integer', Rule::exists('versions', 'id')],
             'chapter_id' => ['required', 'integer', Rule::exists('chapters', 'id')->withoutTrashed()],
             'question_type' => ['required', Rule::in(AcademicQuestion::TYPES)],
-            'question_text' => ['required', 'string', 'max:10000'],
+            // Raised from 10000: question text can now embed <table> markup
+            // and inline <img> tags (uploaded via the rich text editor),
+            // both of which add HTML overhead beyond plain wording.
+            'question_text' => ['required', 'string', 'max:50000'],
             'options' => ['nullable', 'array', 'size:4'],
             'options.*' => ['required', 'string', 'max:500'],
             'marks' => ['required', 'integer', 'min:1'],

@@ -3607,6 +3607,22 @@ export function deleteAcademicQuestion(id: number, token: string): Promise<void>
   })
 }
 
+// Uploads one image inserted inline into a question's rich text (via the
+// question bank editor's "insert image" button) and returns its public
+// URL to embed as an <img src="...">, not tied to any question id — the
+// image only becomes "attached" once that URL ends up saved inside
+// question_text itself.
+export function uploadAcademicQuestionContentImage(file: File, token: string): Promise<{ url: string }> {
+  const formData = new FormData()
+  formData.append('image', file)
+
+  return apiFetch<{ url: string }>('/academic-questions/content-images', {
+    method: 'POST',
+    headers: multipartHeaders(token),
+    body: formData,
+  })
+}
+
 // ---------- Question papers (a teacher's saved, built paper) ----------
 
 export type QuestionPaperItemType = 'question' | 'heading' | 'text'
@@ -3722,6 +3738,20 @@ export function deleteQuestionPaper(id: number, token: string): Promise<void> {
   return apiFetch<void>(`/question-papers/${id}`, {
     method: 'DELETE',
     headers: authHeaders(token),
+  })
+}
+
+// Uploads one image inserted inline into a canvas item's rich text (via
+// the paper builder's own editor) and returns its public URL to embed as
+// an <img src="...">, same shape as uploadAcademicQuestionContentImage.
+export function uploadQuestionPaperContentImage(file: File, token: string): Promise<{ url: string }> {
+  const formData = new FormData()
+  formData.append('image', file)
+
+  return apiFetch<{ url: string }>('/question-papers/content-images', {
+    method: 'POST',
+    headers: multipartHeaders(token),
+    body: formData,
   })
 }
 

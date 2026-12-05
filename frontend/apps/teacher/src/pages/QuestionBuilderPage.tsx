@@ -2,6 +2,8 @@ import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import DOMPurify from 'dompurify'
+import katex from 'katex'
+import 'katex/dist/katex.min.css'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -58,7 +60,30 @@ const richQuestionTextStyle = `
   .rich-question-text p:last-child { margin-bottom: 0; }
   .rich-question-text ul { list-style: disc; padding-left: 1.25rem; }
   .rich-question-text ol { list-style: decimal; padding-left: 1.25rem; }
+  .rich-question-text img { max-width: 100%; height: auto; }
+  .rich-question-text table { border-collapse: collapse; margin: 0 0 0.35em; }
+  .rich-question-text table td, .rich-question-text table th { border: 1px solid #9ca3af; padding: 0.2rem 0.4rem; }
+  .rich-question-text table th { background-color: #f3f4f6; }
 `
+
+// The question bank's editor renders an equation live via a ProseMirror
+// decoration (see the management app's RichTextEditor.tsx own comment) —
+// the actual stored text is just literal "$x^2$", with nothing special
+// for a non-editor context to key off. This read-only preview card has no
+// editor, so it reproduces the same regex the editor's Mathematics
+// extension uses and swaps each match for KaTeX's own rendered HTML
+// before sanitizing — sanitizing afterward (rather than trusting katex's
+// output outright) still strips anything unsafe a crafted LaTeX string
+// might otherwise smuggle through.
+function renderMathInHtml(html: string): string {
+  return html.replace(/\$([^$]*)\$/g, (match, latexSource: string) => {
+    try {
+      return katex.renderToString(latexSource, { throwOnError: false })
+    } catch {
+      return match
+    }
+  })
+}
 
 function BankQuestionCard({ question }: { question: AcademicQuestion }) {
   const { t } = useLocale()
@@ -77,7 +102,10 @@ function BankQuestionCard({ question }: { question: AcademicQuestion }) {
       {...attributes}
       className={`cursor-grab rounded-md border border-gray-200 bg-white p-3 text-sm shadow-sm active:cursor-grabbing ${isDragging ? 'opacity-50' : ''}`}
     >
-      <div className="rich-question-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(question.question_text) }} />
+      <div
+        className="rich-question-text"
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderMathInHtml(question.question_text)) }}
+      />
       <p className="mt-1 text-xs text-gray-400">
         {question.question_type === 'cq' ? t['teacher.questionBuilder.cqLabel'] : t['teacher.questionBuilder.mcqLabel']} ·{' '}
         {question.marks}
@@ -147,6 +175,7 @@ function CanvasItemCard({
   onOutdent: () => void
 }) {
   const { t } = useLocale()
+  const { token } = useAuth()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.uid })
   const style = { transform: CSS.Transform.toString(transform), transition, marginLeft: `${item.indentLevel * 1.5}rem` }
 
@@ -242,7 +271,7 @@ function CanvasItemCard({
          typing a space into the question text editor gets eaten as a
          drag-activation key instead of reaching the editor. */}
       <div onPointerDown={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
-        <RichTextEditor value={item.questionText ?? ''} onChange={onQuestionTextChange} />
+        <RichTextEditor value={item.questionText ?? ''} onChange={onQuestionTextChange} token={token} />
       </div>
 
       {item.questionType === 'mcq' && (
