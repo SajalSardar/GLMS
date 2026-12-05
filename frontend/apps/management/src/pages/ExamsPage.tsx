@@ -6,9 +6,11 @@ import {
   listAcademicYears,
   listChapters,
   listClasses,
+  listClassSchools,
   listClassVersions,
   listExams,
   listQuestions,
+  listSchools,
   listSubjects,
   randomizeExam,
   setExamQuestions,
@@ -16,20 +18,22 @@ import {
   updateExam,
   type AcademicYear,
   type Chapter,
+  type ClassSchool,
   type ClassVersion,
   type Exam,
   type ExamSelectionMode,
   type Question,
   type QuestionDifficulty,
+  type School,
   type SchoolClass,
   type Subject,
 } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { getCommonStrings } from '@nep/i18n'
-import { classVersionLabel } from '../components/classVersionOptions'
 import DateTimePickerField from '../components/DateTimePickerField'
 import GeoCrudTable, { GeoField, toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
 import SearchableSelect from '../components/SearchableSelect'
+import { schoolLabel } from '../components/schoolOptions'
 import { buttonNeutral, buttonPrimary, inputClass } from '../components/styles'
 import { useToast, ToastViewport } from '../components/Toast'
 
@@ -41,36 +45,61 @@ function matchesSearch(name: string, bnName: string | null, search: string): boo
   return name.toLowerCase().includes(needle) || (bnName ?? '').toLowerCase().includes(needle)
 }
 
-// Class -> this school's ClassVersion — same cascade as BooksPage's
-// ClassVersionCascadeFields, including the same classVersionLabel()
-// disambiguation (see that helper's own comment) for a school_id-less
-// actor who sees every school's class_versions row nationally.
-// class_version_id/subject_id/academic_year_id/selection_mode are
-// immutable after creation, so this cascade only ever renders on create —
-// edit mode shows them as fixed text.
+// School -> that school's adopted Class (via class_schools) -> that
+// (school, class) pair's ClassVersion(s) (Bangla/English) — same School-
+// first cascade ClassVersionsPage uses to create a class_version in the
+// first place, so there's no ambiguity left to disambiguate by the time
+// Version is picked (unlike the old flat "every school's class_versions
+// for this class nationally" list, which needed classVersionLabel() to
+// tell identically-named rows apart). class_version_id/subject_id/
+// academic_year_id/selection_mode are immutable after creation, so this
+// cascade only ever renders on create — edit mode shows them as fixed text.
 function ExamCascadeFields({
+  schoolId,
   schoolClassId,
   classVersionId,
-  classes,
+  schools,
   onChange,
   fieldErrors,
 }: {
+  schoolId: string
   schoolClassId: string
   classVersionId: string
-  classes: SchoolClass[]
+  schools: School[]
   onChange: (key: string, value: string) => void
   fieldErrors: Record<string, string>
 }) {
+  const [adoptedClasses, setAdoptedClasses] = useState<ClassSchool[]>([])
   const [classVersions, setClassVersions] = useState<ClassVersion[]>([])
 
   useEffect(() => {
-    if (!schoolClassId) {
+    if (!schoolId) {
+      setAdoptedClasses([])
+      return
+    }
+
+    let active = true
+    listClassSchools({ schoolId: Number(schoolId), perPage: 500 })
+      .then((result) => {
+        if (active) setAdoptedClasses(result.data)
+      })
+      .catch(() => {
+        if (active) setAdoptedClasses([])
+      })
+
+    return () => {
+      active = false
+    }
+  }, [schoolId])
+
+  useEffect(() => {
+    if (!schoolId || !schoolClassId) {
       setClassVersions([])
       return
     }
 
     let active = true
-    listClassVersions({ classId: Number(schoolClassId), perPage: 500 })
+    listClassVersions({ schoolId: Number(schoolId), classId: Number(schoolClassId), perPage: 500 })
       .then((result) => {
         if (active) setClassVersions(result.data)
       })
@@ -81,10 +110,25 @@ function ExamCascadeFields({
     return () => {
       active = false
     }
-  }, [schoolClassId])
+  }, [schoolId, schoolClassId])
 
   return (
     <>
+      <GeoField label={t['management.fields.school']} required error={fieldErrors.school_id}>
+        <SearchableSelect
+          value={schoolId}
+          onChange={(next) => {
+            onChange('school_id', next)
+            onChange('school_class_id', '')
+            onChange('class_version_id', '')
+          }}
+          placeholder={t['management.fields.school']}
+          searchPlaceholder={t['management.table.search']}
+          noMatchesLabel={t['management.table.noMatches']}
+          options={schools.map((school) => ({ value: String(school.id), label: schoolLabel(school) }))}
+        />
+      </GeoField>
+
       <GeoField label={t['management.fields.class']} required error={fieldErrors.school_class_id}>
         <SearchableSelect
           value={schoolClassId}
@@ -95,7 +139,11 @@ function ExamCascadeFields({
           placeholder={t['management.fields.class']}
           searchPlaceholder={t['management.table.search']}
           noMatchesLabel={t['management.table.noMatches']}
-          options={classes.map((schoolClass) => ({ value: String(schoolClass.id), label: schoolClass.name }))}
+          options={adoptedClasses.map((classSchool) => ({
+            value: String(classSchool.class_id),
+            label: classSchool.class?.name ?? String(classSchool.class_id),
+          }))}
+          className={!schoolId ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
         />
       </GeoField>
 
@@ -106,10 +154,7 @@ function ExamCascadeFields({
           placeholder={t['management.fields.classVersion']}
           searchPlaceholder={t['management.table.search']}
           noMatchesLabel={t['management.table.noMatches']}
-          options={classVersions.map((version) => ({
-            value: String(version.id),
-            label: classVersionLabel(classVersions, version),
-          }))}
+          options={classVersions.map((version) => ({ value: String(version.id), label: version.name }))}
           className={!schoolClassId ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
         />
       </GeoField>
@@ -439,6 +484,7 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
 }
 
 const initialValues: Record<string, string> = {
+  school_id: '',
   school_class_id: '',
   class_version_id: '',
   subject_id: '',
@@ -457,11 +503,20 @@ const initialValues: Record<string, string> = {
   status: 'draft',
 }
 
-const requiredFields = ['school_class_id', 'class_version_id', 'subject_id', 'academic_year_id', 'name', 'selection_mode']
+const requiredFields = [
+  'school_id',
+  'school_class_id',
+  'class_version_id',
+  'subject_id',
+  'academic_year_id',
+  'name',
+  'selection_mode',
+]
 
 export default function ExamsPage() {
   const { token } = useAuth()
   const [classes, setClasses] = useState<SchoolClass[]>([])
+  const [schools, setSchools] = useState<School[]>([])
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [academicYears, setAcademicYears] = useState<AcademicYear[]>([])
   const [manageExamId, setManageExamId] = useState<number | null>(null)
@@ -471,6 +526,10 @@ export default function ExamsPage() {
       .then((result) => setClasses(result.data))
       .catch(() => setClasses([]))
 
+    listSchools({ perPage: 500 }, token ?? undefined)
+      .then((result) => setSchools(result.data))
+      .catch(() => setSchools([]))
+
     listSubjects({ perPage: 200 })
       .then((result) => setSubjects(result.data))
       .catch(() => setSubjects([]))
@@ -478,12 +537,17 @@ export default function ExamsPage() {
     listAcademicYears({ perPage: 100 })
       .then((result) => setAcademicYears(result.data))
       .catch(() => setAcademicYears([]))
-  }, [])
+  }, [token])
 
   const classesById = new Map(classes.map((schoolClass) => [schoolClass.id, schoolClass]))
 
   const columns: GeoColumn<Exam>[] = [
     { key: 'name', label: t['management.fields.name'], render: (row) => row.name },
+    {
+      key: 'school',
+      label: t['management.fields.school'],
+      render: (row) => row.class_version?.school?.name ?? '—',
+    },
     {
       key: 'class',
       label: t['management.fields.class'],
@@ -519,6 +583,7 @@ export default function ExamsPage() {
         initialValues={initialValues}
         requiredFields={requiredFields}
         valuesFromRow={(row) => ({
+          school_id: row.class_version ? String(row.class_version.school_id) : '',
           school_class_id: row.class_version ? String(row.class_version.class_id) : '',
           class_version_id: String(row.class_version_id),
           subject_id: String(row.subject_id),
@@ -540,6 +605,13 @@ export default function ExamsPage() {
           <>
             {editingId ? (
               <>
+                <GeoField label={t['management.fields.school']}>
+                  <input
+                    className={`${inputClass} cursor-not-allowed opacity-60`}
+                    value={schools.find((school) => String(school.id) === values.school_id)?.name ?? ''}
+                    disabled
+                  />
+                </GeoField>
                 <GeoField label={t['management.fields.class']}>
                   <input className={`${inputClass} cursor-not-allowed opacity-60`} value={classesById.get(Number(values.school_class_id))?.name ?? ''} disabled />
                 </GeoField>
@@ -577,9 +649,10 @@ export default function ExamsPage() {
             ) : (
               <>
                 <ExamCascadeFields
+                  schoolId={values.school_id}
                   schoolClassId={values.school_class_id}
                   classVersionId={values.class_version_id}
-                  classes={classes}
+                  schools={schools}
                   onChange={onChange}
                   fieldErrors={fieldErrors}
                 />

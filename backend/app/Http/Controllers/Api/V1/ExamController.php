@@ -26,14 +26,14 @@ class ExamController extends Controller
      * this by the same name so the response shape stays consistent
      * across every action.
      */
-    private const WITH = ['classVersion', 'subject', 'academicYear', 'questions.options', 'randomChapters'];
+    private const WITH = ['classVersion.school', 'subject', 'academicYear', 'questions.options', 'randomChapters'];
 
     /**
      * index() lists potentially every published exam nationally with no
      * pagination; it must not also carry each one's full question/option
      * payload. Full detail stays on show(), via self::WITH.
      */
-    private const INDEX_WITH = ['classVersion', 'subject', 'academicYear'];
+    private const INDEX_WITH = ['classVersion.school', 'subject', 'academicYear'];
 
     public function index(Request $request): AnonymousResourceCollection
     {
