@@ -17,25 +17,12 @@ import {
 } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { getCommonStrings } from '@nep/i18n'
-import GeoCrudTable, { GeoField, toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
+import GeoCrudTable, { GeoField, type GeoColumn } from '../components/GeoCrudTable'
 import RichTextEditor from '../components/RichTextEditor'
 import SearchableSelect from '../components/SearchableSelect'
 import { inputClass } from '../components/styles'
 
 const t = getCommonStrings('en')
-
-function matchesSearch(chapterName: string, questionText: string, search: string): boolean {
-  if (!search.trim()) return true
-  const needle = search.trim().toLowerCase()
-  return chapterName.toLowerCase().includes(needle) || questionText.toLowerCase().includes(needle)
-}
-
-// Strips HTML tags for a plain-text search match against rich question
-// text — good enough for a simple client-side filter, not meant to be a
-// full HTML parser.
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, ' ')
-}
 
 const initialValues = {
   school_class_id: '',
@@ -311,15 +298,13 @@ export default function AcademicQuestionsPage() {
           </GeoField>
         </>
       )}
-      fetchPage={(_page, filters) =>
+      fetchPage={(page, filters) =>
         listAcademicQuestions({
           schoolClassId: filters.parentId,
           subjectId: filters.secondaryParentId,
-        }, token ?? undefined).then((result) =>
-          toSinglePage(
-            result.data.filter((question) => matchesSearch(question.chapter?.name ?? '', stripHtml(question.question_text), filters.search)),
-          ),
-        )
+          page,
+          search: filters.search,
+        }, token ?? undefined)
       }
       createRow={(values, token) =>
         createAcademicQuestion(

@@ -34,6 +34,14 @@ class AcademicQuestionController extends Controller
     {
         $this->authorize('viewAny', AcademicQuestion::class);
 
+        // Paginated like every other admin-table listing (see
+        // ClassVersionController::index()'s own `per_page` convention) —
+        // class_class_id/subject_id above are optional dropdown filters
+        // that default to "All", so without real pagination this
+        // unconditionally returns the entire national bank in one
+        // response and the management portal's pagination controls go
+        // permanently inert (always "page 1 of 1"), the same bug already
+        // fixed on QuestionController::index().
         $questions = AcademicQuestion::query()
             ->with(self::WITH)
             ->when(
@@ -46,9 +54,18 @@ class AcademicQuestionController extends Controller
             ->when($request->integer('chapter_id'), fn ($query, $id) => $query->where('chapter_id', $id))
             ->when($request->string('question_type')->toString(), fn ($query, $type) => $query->where('question_type', $type))
             ->when($request->integer('marks'), fn ($query, $marks) => $query->where('marks', $marks))
+            // Matches the management portal's own search box, which
+            // previously matched client-side against either the chapter's
+            // name or the question text (see AcademicQuestionsPage.tsx).
+            ->when($request->string('search')->toString(), fn ($query, $search) => $query->where(
+                fn ($q) => $q->where('question_text', 'like', "%{$search}%")
+                    ->orWhereHas('chapter', fn ($chapterQuery) => $chapterQuery
+                        ->where('name', 'like', "%{$search}%")
+                        ->orWhere('bn_name', 'like', "%{$search}%"))
+            ))
             ->orderBy('chapter_id')
             ->orderBy('id')
-            ->get();
+            ->paginate($request->integer('per_page', 15));
 
         return AcademicQuestionResource::collection($questions);
     }

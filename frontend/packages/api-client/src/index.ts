@@ -3564,9 +3564,11 @@ export interface AcademicQuestionPayload {
 }
 
 // The national bank, filtered by the criteria a teacher uses to find
-// relevant questions for a paper — unpaginated, same shape as
-// listChapters()/listTeacherLeaveApplications() (a flat, small-enough
-// result set given the filters already narrow it).
+// relevant questions for a paper — paginated like every other admin-table
+// listing, since school_class_id/subject_id etc. are optional dropdown
+// filters that default to "All" rather than always narrowing the result.
+// `search` matches either the chapter's name or the question text,
+// server-side (see AcademicQuestionController::index()).
 export function listAcademicQuestions(
   params: {
     schoolClassId?: number
@@ -3575,9 +3577,12 @@ export function listAcademicQuestions(
     chapterId?: number
     questionType?: AcademicQuestionType
     marks?: number
+    page?: number
+    perPage?: number
+    search?: string
   } = {},
   token?: string,
-): Promise<{ data: AcademicQuestion[] }> {
+): Promise<PaginatedResponse<AcademicQuestion>> {
   const query = buildQuery({
     school_class_id: params.schoolClassId,
     subject_id: params.subjectId,
@@ -3585,9 +3590,12 @@ export function listAcademicQuestions(
     chapter_id: params.chapterId,
     question_type: params.questionType,
     marks: params.marks,
+    page: params.page,
+    per_page: params.perPage,
+    search: params.search || undefined,
   })
 
-  return apiFetch<{ data: AcademicQuestion[] }>(`/academic-questions${query}`, {
+  return apiFetch<PaginatedResponse<AcademicQuestion>>(`/academic-questions${query}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   })
 }

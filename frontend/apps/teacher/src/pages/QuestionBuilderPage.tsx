@@ -497,6 +497,11 @@ export default function QuestionBuilderPage() {
         subjectId: subjectId ? Number(subjectId) : undefined,
         questionType: (filterType || undefined) as AcademicQuestionType | undefined,
         marks: filterMarks ? Number(filterMarks) : undefined,
+        // Every matching question across every chapter of this subject at
+        // once, not just a page of them — this builds the paper-builder's
+        // own browsable bank list (see listAcademicQuestions' own comment
+        // on why a "give me everything" caller passes a large perPage).
+        perPage: 500,
       },
       token ?? undefined,
     )
