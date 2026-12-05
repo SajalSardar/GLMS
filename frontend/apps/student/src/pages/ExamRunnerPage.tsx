@@ -297,6 +297,7 @@ export default function ExamRunnerPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [result, setResult] = useState<ExamResultView | null>(null)
+  const [showDetails, setShowDetails] = useState(false)
 
   // null until handleStart() seeds it (see there) — counts down once per
   // second while status is 'in_progress'. Deliberately never auto-submits
@@ -349,6 +350,7 @@ export default function ExamRunnerPage() {
     setAttemptId(null)
     setAnswers({})
     setResult(null)
+    setShowDetails(false)
     setRemainingSeconds(null)
     savePromisesRef.current.clear()
 
@@ -675,48 +677,111 @@ export default function ExamRunnerPage() {
     )
   }
 
-  // status === 'submitted' — only the score card is shown, centered on
-  // the page; the per-question answer breakdown and question list are
-  // deliberately not rendered here anymore.
+  // status === 'submitted' — the score card, plus an opt-in "View details"
+  // toggle that reveals the per-question answer breakdown below it (kept
+  // collapsed by default so the score card stays the clean, centered thing
+  // most students see and nothing else).
   return (
-    <section className="mx-auto flex min-h-[60vh] max-w-3xl items-center justify-center px-4 py-8 lg:px-8">
+    <section
+      className={`mx-auto max-w-3xl px-4 py-8 lg:px-8 ${showDetails ? '' : 'flex min-h-[60vh] items-center justify-center'}`}
+    >
       {result && (
-        <div className="w-full max-w-md rounded-2xl border border-primary-100 bg-white p-8 text-center shadow-sm">
-          <p className="text-lg font-semibold text-primary-800">
-            {t['student.exams.score']}: {result.score ?? 0} / {result.totalPossibleMarks ?? 0}
-          </p>
-          {/*
-            The tiered verdict belongs to PRACTICE exams only. A
-            teacher-created exam has its own passing_score_percent, and
-            the backend already graded this attempt against it into
-            `result.passed` — applying the practice tier cutoffs here
-            would contradict that verdict (a student failing a teacher's
-            exam could be shown "Passed"). Non-practice exams therefore
-            keep the original, simple passed/failed line, and a practice
-            exam whose config failed to load falls back to the same line
-            rather than showing no verdict at all. The "View certificate"
-            button is intentionally not shown here — see the user request
-            that removed it.
-          */}
-          {examPreview?.is_practice && config && result.totalPossibleMarks !== null && result.totalPossibleMarks > 0 ? (
-            (() => {
-              const tier = tierFor(((result.score ?? 0) / result.totalPossibleMarks) * 100, config)
-              return <p className={`mt-1 text-sm font-medium ${TIER_TONE[tier]}`}>{t[TIER_LABEL_KEY[tier]]}</p>
-            })()
-          ) : (
-            result.passed !== null && (
-              <p className={`mt-1 text-sm font-medium ${result.passed ? 'text-success-600' : 'text-danger-600'}`}>
-                {result.passed ? t['student.exams.passed'] : t['student.exams.failed']}
-              </p>
-            )
-          )}
+        <div className={showDetails ? 'w-full' : 'w-full max-w-md'}>
+          <div className="rounded-2xl border border-primary-100 bg-white p-8 text-center shadow-sm">
+            <p className="text-lg font-semibold text-primary-800">
+              {t['student.exams.score']}: {result.score ?? 0} / {result.totalPossibleMarks ?? 0}
+            </p>
+            {/*
+              The tiered verdict belongs to PRACTICE exams only. A
+              teacher-created exam has its own passing_score_percent, and
+              the backend already graded this attempt against it into
+              `result.passed` — applying the practice tier cutoffs here
+              would contradict that verdict (a student failing a teacher's
+              exam could be shown "Passed"). Non-practice exams therefore
+              keep the original, simple passed/failed line, and a practice
+              exam whose config failed to load falls back to the same line
+              rather than showing no verdict at all. The "View certificate"
+              button is intentionally not shown here — see the user request
+              that removed it.
+            */}
+            {examPreview?.is_practice && config && result.totalPossibleMarks !== null && result.totalPossibleMarks > 0 ? (
+              (() => {
+                const tier = tierFor(((result.score ?? 0) / result.totalPossibleMarks) * 100, config)
+                return <p className={`mt-1 text-sm font-medium ${TIER_TONE[tier]}`}>{t[TIER_LABEL_KEY[tier]]}</p>
+              })()
+            ) : (
+              result.passed !== null && (
+                <p className={`mt-1 text-sm font-medium ${result.passed ? 'text-success-600' : 'text-danger-600'}`}>
+                  {result.passed ? t['student.exams.passed'] : t['student.exams.failed']}
+                </p>
+              )
+            )}
 
-          <Link
-            to={examPreview?.is_practice ? '/exams' : '/class-exams'}
-            className="mt-6 flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#EB1F27]"
-          >
-            {examPreview?.is_practice ? t['student.exams.goToExamsPage'] : t['student.classExams.goToClassExamsPage']}
-          </Link>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to={examPreview?.is_practice ? '/exams' : '/class-exams'}
+                className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md bg-primary-500 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#EB1F27]"
+              >
+                {examPreview?.is_practice ? t['student.exams.goToExamsPage'] : t['student.classExams.goToClassExamsPage']}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowDetails((previous) => !previous)}
+                className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md border border-primary-300 px-4 py-2.5 text-center text-sm font-semibold text-primary-700 hover:bg-primary-50"
+              >
+                {showDetails ? t['student.exams.hideDetails'] : t['student.exams.viewDetails']}
+              </button>
+            </div>
+          </div>
+
+          {showDetails && (
+            <div className="mt-6 flex max-h-[32rem] flex-col gap-6 overflow-y-auto rounded-lg border border-primary-100 p-4">
+              {result.questions.map((question, index) => (
+                <div key={question.questionId} className="rounded-lg border border-primary-100 p-4 text-left">
+                  <p className="flex items-start justify-between gap-3 font-semibold text-primary-800">
+                    <span>
+                      {index + 1}. {question.questionText}
+                    </span>
+                    {question.isCorrect !== null && (
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          question.isCorrect ? 'bg-success-50 text-success-600' : 'bg-danger-50 text-danger-600'
+                        }`}
+                      >
+                        {question.isCorrect ? '✓' : '✗'}
+                      </span>
+                    )}
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-x-4">
+                    {question.options.map((option) => {
+                      const isCorrectOption = question.correctOptionIds.includes(option.id)
+                      const isSelected = question.selectedOptionIds.includes(option.id)
+
+                      return (
+                        <div
+                          key={option.id}
+                          className={`flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm ${
+                            isCorrectOption
+                              ? 'border-success-500 bg-success-50 text-success-700'
+                              : isSelected
+                                ? 'border-danger-500 bg-danger-50 text-danger-700'
+                                : 'border-gray-200 text-primary-800'
+                          }`}
+                        >
+                          <span>{pickLocalized(locale, option.option_text, option.bn_option_text)}</span>
+                          {(isSelected || isCorrectOption) && (
+                            <span className="shrink-0 text-xs font-medium">
+                              {isSelected ? t['student.exams.yourAnswer'] : t['student.exams.correctAnswer']}
+                            </span>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>

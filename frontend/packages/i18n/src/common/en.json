@@ -280,6 +280,8 @@
   "student.exams.failed": "Not passed",
   "student.exams.correctAnswer": "Correct answer",
   "student.exams.yourAnswer": "Your answer",
+  "student.exams.viewDetails": "View details",
+  "student.exams.hideDetails": "Hide details",
   "student.exams.loginRequired": "This exam is only for logged-in students. Please log in.",
   "student.exams.tierFailed": "Needs more practice",
   "student.exams.tierPass": "Passed",

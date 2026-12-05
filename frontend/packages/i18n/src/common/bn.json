@@ -280,6 +280,8 @@
   "student.exams.failed": "অনুত্তীর্ণ",
   "student.exams.correctAnswer": "সঠিক উত্তর",
   "student.exams.yourAnswer": "তোমার উত্তর",
+  "student.exams.viewDetails": "বিস্তারিত দেখো",
+  "student.exams.hideDetails": "বিস্তারিত লুকাও",
   "student.exams.loginRequired": "এই পরীক্ষাটি শুধুমাত্র লগইন করা শিক্ষার্থীদের জন্য। অনুগ্রহ করে লগইন করো।",
   "student.exams.tierFailed": "আরও অনুশীলন দরকার",
   "student.exams.tierPass": "উত্তীর্ণ",
