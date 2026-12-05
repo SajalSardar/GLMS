@@ -639,7 +639,7 @@ export default function ExamRunnerPage() {
                 <p className="font-semibold text-primary-800">
                   {index + 1}. {pickLocalized(locale, question.question_text, question.bn_question_text)}
                 </p>
-                <div className="mt-3 flex flex-col gap-2">
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-x-4">
                   {question.options.map((option) => (
                     <label
                       key={option.id}
