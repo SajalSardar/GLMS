@@ -3,6 +3,7 @@
 namespace App\Models\Scopes;
 
 use App\Models\District;
+use App\Models\Exam;
 use App\Models\School;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -85,6 +86,37 @@ class TenantScope implements Scope
         if ($model instanceof District) {
             if ($user->district_id !== null) {
                 $builder->where($model->getTable().'.id', $user->district_id);
+            }
+
+            return;
+        }
+
+        // A practice exam (Exam::is_practice) carries school_id/district_id
+        // purely as cosmetic/reporting metadata, arbitrarily picked from
+        // whichever school's ClassVersion happened to match first for a
+        // guest or profile-less actor (see PracticeExamController::
+        // resolveOwnerContext()) — books/chapters are national now, so
+        // there's no real school to attribute one to. Hard-filtering on
+        // that arbitrary value would silently 404 any logged-in actor
+        // whose own school_id doesn't happen to match it, even though a
+        // practice exam is meant to be reachable by everyone (confirmed via
+        // tinker: Exam::find() on a practice exam returned null for a
+        // simulated actor from a different school). So the usual
+        // school_id/district_id filter is OR'd with is_practice here,
+        // rather than applied unconditionally like every other model.
+        if ($model instanceof Exam) {
+            if ($user->school_id !== null) {
+                $builder->where(fn ($query) => $query
+                    ->where($model->getTable().'.school_id', $user->school_id)
+                    ->orWhere($model->getTable().'.is_practice', true));
+
+                return;
+            }
+
+            if ($user->district_id !== null) {
+                $builder->where(fn ($query) => $query
+                    ->where($model->getTable().'.district_id', $user->district_id)
+                    ->orWhere($model->getTable().'.is_practice', true));
             }
 
             return;

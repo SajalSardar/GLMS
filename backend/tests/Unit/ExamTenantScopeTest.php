@@ -103,6 +103,45 @@ class ExamTenantScopeTest extends TestCase
         $this->assertCount(2, Exam::all());
     }
 
+    /**
+     * A practice exam's school_id/district_id are arbitrary cosmetic
+     * metadata (see PracticeExamController::resolveOwnerContext()) — books/
+     * chapters carry no school at all, so a guest or profile-less actor's
+     * practice exam gets attributed to whichever school's ClassVersion
+     * happened to match first. Hard tenant-filtering on that value would
+     * 404 any actor whose own school doesn't happen to match it, even
+     * though a practice exam is meant to be reachable by everyone —
+     * TenantScope must OR the usual school/district filter with
+     * is_practice for Exam specifically, confirmed here from a DIFFERENT
+     * school than the one the practice exam is attributed to.
+     */
+    public function test_school_scoped_actor_can_still_see_a_practice_exam_attributed_to_another_school(): void
+    {
+        $practiceExam = Exam::create([
+            'class_version_id' => $this->versionA->id,
+            'subject_id' => $this->subject->id,
+            'academic_year_id' => $this->academicYearA->id,
+            'school_id' => $this->versionA->school_id,
+            'district_id' => $this->versionA->district_id,
+            'name' => 'Practice: Chapter 1',
+            'selection_mode' => 'per_attempt_random',
+            'is_practice' => true,
+        ]);
+
+        $division = Division::create(['name' => 'Division C', 'bn_name' => 'বিভাগ সি']);
+        $districtC = District::create(['division_id' => $division->id, 'name' => 'District C', 'bn_name' => 'জেলা সি']);
+        $upazilaC = Upazila::create(['district_id' => $districtC->id, 'name' => 'Upazila C', 'bn_name' => 'উপজেলা সি']);
+        $schoolC = School::create(['division_id' => $division->id, 'district_id' => $districtC->id, 'upazila_id' => $upazilaC->id, 'name' => 'School C']);
+
+        $role = Role::create(['name' => 'school_admin_other', 'label' => 'School Admin']);
+        $actor = User::factory()->create(['role_id' => $role->id, 'school_id' => $schoolC->id, 'district_id' => $schoolC->district_id]);
+
+        Auth::login($actor);
+
+        $this->assertNotNull(Exam::find($practiceExam->id));
+        $this->assertNull(Exam::find($this->examA->id));
+    }
+
     public function test_status_defaults_to_draft(): void
     {
         $this->assertSame('draft', $this->examA->status);
