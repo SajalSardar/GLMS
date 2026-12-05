@@ -32,6 +32,15 @@ class QuestionController extends Controller
         // from the sanctum guard rather than via $request->user().
         $actor = $request->user('sanctum');
 
+        // Paginated like every other admin-table listing (see
+        // ClassVersionController::index()'s own `per_page` convention) —
+        // a single chapter's question bank can now run into the dozens,
+        // and the "every chapter" admin table has no chapter_id at all, so
+        // an unpaginated ->get() here made the management portal's
+        // pagination controls permanently inert (always "page 1 of 1").
+        // A caller that genuinely wants every one of a single chapter's
+        // questions at once (the manual exam-question attach picker) just
+        // passes a generously large per_page instead.
         $questions = Question::query()
             ->with(['chapter', 'options'])
             ->when($request->integer('chapter_id'), fn ($query, $id) => $query->where('chapter_id', $id))
@@ -39,9 +48,10 @@ class QuestionController extends Controller
                 ! $actor?->hasPermission('questions.update'),
                 fn ($query) => $query->where('is_active', true)
             )
+            ->when($request->string('search')->toString(), fn ($query, $search) => $query->where('question_text', 'like', "%{$search}%"))
             ->orderBy('chapter_id')
             ->orderBy('order_index')
-            ->get();
+            ->paginate($request->integer('per_page', 15));
 
         return QuestionResource::collection($questions);
     }

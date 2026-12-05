@@ -1304,10 +1304,22 @@ export interface QuestionPayload {
 // at most holds questions.view. Visibility itself isn't tenant-filtered
 // (QuestionController::index() has no actor-scoping), so this list is
 // always the full national pool for whichever chapter is picked.
-export function listQuestions(params: { chapterId?: number } = {}, token?: string): Promise<{ data: Question[] }> {
-  const query = buildQuery({ chapter_id: params.chapterId })
+// Paginated like every other admin-table listing — pass a generously
+// large `perPage` for a "give me every one of this chapter's questions at
+// once" caller (e.g. the manual exam-question attach picker), and leave it
+// at the default (15) for a real paged table.
+export function listQuestions(
+  params: { chapterId?: number; page?: number; perPage?: number; search?: string } = {},
+  token?: string,
+): Promise<PaginatedResponse<Question>> {
+  const query = buildQuery({
+    chapter_id: params.chapterId,
+    page: params.page,
+    per_page: params.perPage,
+    search: params.search || undefined,
+  })
 
-  return apiFetch<{ data: Question[] }>(`/questions${query}`, {
+  return apiFetch<PaginatedResponse<Question>>(`/questions${query}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   })
 }

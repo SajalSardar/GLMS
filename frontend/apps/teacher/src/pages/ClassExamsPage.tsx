@@ -162,7 +162,10 @@ function ManageExamQuestionsModal({ examId, onClose }: { examId: number; onClose
     }
 
     let active = true
-    listQuestions({ chapterId: Number(chapterId) }, token ?? undefined)
+    // Every question for this one chapter, not just a page of them — this
+    // builds the manual attach-question checklist (see listQuestions' own
+    // comment on why a single-chapter caller passes a large perPage).
+    listQuestions({ chapterId: Number(chapterId), perPage: 500 }, token ?? undefined)
       .then((result) => {
         if (active) setAvailableQuestions(result.data)
       })

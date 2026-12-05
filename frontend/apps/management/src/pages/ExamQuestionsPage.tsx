@@ -19,18 +19,13 @@ import {
 } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { getCommonStrings } from '@nep/i18n'
-import GeoCrudTable, { GeoField, toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
+import GeoCrudTable, { GeoField, type GeoColumn } from '../components/GeoCrudTable'
 import SearchableSelect from '../components/SearchableSelect'
 import { inputClass } from '../components/styles'
 
 const t = getCommonStrings('en')
 
 const MAX_OPTIONS = 6
-
-function matchesSearch(questionText: string, search: string): boolean {
-  if (!search.trim()) return true
-  return questionText.toLowerCase().includes(search.trim().toLowerCase())
-}
 
 function parseCorrectIndices(value: string): Set<number> {
   return new Set(
@@ -454,10 +449,8 @@ export default function ExamQuestionsPage() {
           </GeoField>
         </>
       )}
-      fetchPage={(_page, filters) =>
-        listQuestions({ chapterId: filters.parentId }, token ?? undefined).then((result) =>
-          toSinglePage(result.data.filter((question) => matchesSearch(question.question_text, filters.search))),
-        )
+      fetchPage={(page, filters) =>
+        listQuestions({ chapterId: filters.parentId, page, search: filters.search }, token ?? undefined)
       }
       createRow={(values, token) =>
         createQuestion(
