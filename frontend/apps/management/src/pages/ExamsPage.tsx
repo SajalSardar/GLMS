@@ -490,6 +490,7 @@ const initialValues: Record<string, string> = {
   school_id: '',
   school_class_id: '',
   class_version_id: '',
+  class_version_name: '',
   subject_id: '',
   academic_year_id: '',
   name: '',
@@ -589,6 +590,7 @@ export default function ExamsPage() {
           school_id: row.class_version ? String(row.class_version.school_id) : '',
           school_class_id: row.class_version ? String(row.class_version.class_id) : '',
           class_version_id: String(row.class_version_id),
+          class_version_name: row.class_version?.name ?? '',
           subject_id: String(row.subject_id),
           academic_year_id: String(row.academic_year_id),
           name: row.name,
@@ -619,7 +621,7 @@ export default function ExamsPage() {
                   <input className={`${inputClass} cursor-not-allowed opacity-60`} value={classesById.get(Number(values.school_class_id))?.name ?? ''} disabled />
                 </GeoField>
                 <GeoField label={t['management.fields.classVersion']}>
-                  <input className={`${inputClass} cursor-not-allowed opacity-60`} value={values.class_version_id} disabled />
+                  <input className={`${inputClass} cursor-not-allowed opacity-60`} value={values.class_version_name} disabled />
                 </GeoField>
                 <GeoField label={t['management.fields.subject']}>
                   <input

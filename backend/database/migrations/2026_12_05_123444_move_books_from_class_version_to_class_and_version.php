@@ -112,6 +112,14 @@ return new class extends Migration
 
             if ($classVersionId !== null) {
                 DB::table('books')->where('id', $book->id)->update(['class_version_id' => $classVersionId]);
+            } else {
+                // No school offers this (class_id, version_id) combination
+                // at all, so there's no class_versions row to restore onto
+                // — the forward migration's whole point was allowing books
+                // like this to exist. Remove it (chapters cascade) rather
+                // than leave class_version_id NULL, which the next step's
+                // nullable(false)->change() would otherwise reject.
+                DB::table('books')->where('id', $book->id)->delete();
             }
         }
 

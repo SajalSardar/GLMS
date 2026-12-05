@@ -82,8 +82,10 @@ class ExamController extends Controller
         // Auth::user() off the default "web" guard, which this app never
         // authenticates against, so it never actually fires on this
         // public route. Without this, a privileged actor could fetch any
-        // school's exam by id, draft or not.
-        if ($actor?->hasPermission('exams.view')) {
+        // school's exam by id, draft or not. A practice exam's school/
+        // district are arbitrary cosmetic metadata (see TenantScope::
+        // apply()'s own docblock), so it's exempted here too, same as there.
+        if ($actor?->hasPermission('exams.view') && ! $exam->is_practice) {
             if ($actor->school_id !== null && $exam->school_id !== $actor->school_id) {
                 abort(404);
             }
