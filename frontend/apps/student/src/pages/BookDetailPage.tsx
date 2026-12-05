@@ -28,10 +28,11 @@ export default function BookDetailPage() {
     setLoading(true)
     setNotFound(false)
 
-    // BookController::show() only eager-loads ['classVersion', 'subject']
-    // (confirmed by reading backend/app/Http/Controllers/Api/V1/BookController.php)
-    // — it does not include chapters, so they're fetched separately here
-    // rather than read off `book.chapters`.
+    // BookController::show() only eager-loads ['schoolClass', 'version',
+    // 'subject', 'academicYear'] (confirmed by reading
+    // backend/app/Http/Controllers/Api/V1/BookController.php) — it does not
+    // include chapters, so they're fetched separately here rather than read
+    // off `book.chapters`.
     Promise.all([getBook(bookId), listChapters({ bookId })])
       .then(([bookResult, chaptersResult]) => {
         if (!active) return
@@ -141,9 +142,9 @@ export default function BookDetailPage() {
                 {pickLocalized(locale, book.subject.name, book.subject.bn_name)}
               </span>
             )}
-            {book.class_version && (
+            {book.version && (
               <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700">
-                {pickLocalized(locale, book.class_version.name, book.class_version.bn_name)}
+                {pickLocalized(locale, book.version.name, book.version.bn_name)}
               </span>
             )}
             {book.academic_year && (

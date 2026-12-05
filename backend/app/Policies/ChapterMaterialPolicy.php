@@ -77,10 +77,13 @@ class ChapterMaterialPolicy
             return false;
         }
 
-        $section = Section::with('shift')->find($sectionId);
+        $section = Section::with('shift.classVersion')->find($sectionId);
+        $sectionClassVersion = $section?->shift?->classVersion;
 
         return $section !== null
-            && $section->shift?->class_version_id === $chapter->book->class_version_id
+            && $sectionClassVersion !== null
+            && $sectionClassVersion->class_id === $chapter->book->class_id
+            && $sectionClassVersion->version_id === $chapter->book->version_id
             && SubjectTeacherAssignment::where('section_id', $sectionId)
                 ->where('subject_id', $chapter->book->subject_id)
                 ->where('teacher_id', $user->id)

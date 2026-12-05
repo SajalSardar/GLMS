@@ -42,6 +42,11 @@ class ChapterMaterialController extends Controller
      * they see only the unscoped ones instead. This route sits outside
      * auth:sanctum (guests browse it too), so the actor is resolved
      * explicitly from the sanctum guard.
+     *
+     * A school-scoped actor sees their own school's section-scoped
+     * materials plus every staff-uploaded, school-unscoped ("whole
+     * chapter") material — those have no school at all (see
+     * resolveUploaderScope()), same as the chapter/book they belong to.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -50,7 +55,10 @@ class ChapterMaterialController extends Controller
         $materials = ChapterMaterial::query()
             ->with('chapter')
             ->when($request->integer('chapter_id'), fn ($query, $id) => $query->where('chapter_id', $id))
-            ->when($actor?->school_id, fn ($query, $schoolId) => $query->whereHas('chapter.book.classVersion', fn ($q) => $q->where('school_id', $schoolId)))
+            ->when(
+                $actor?->school_id,
+                fn ($query, $schoolId) => $query->where(fn ($q) => $q->where('school_id', $schoolId)->orWhereNull('school_id')),
+            )
             ->when(
                 $actor instanceof StudentUser,
                 fn ($query) => $this->scopeToProfile($query, $actor->profile),
@@ -177,6 +185,7 @@ class ChapterMaterialController extends Controller
             'subject_name' => $subject->bn_name ?? $subject->name,
             'class_id' => $section->shift?->classVersion?->class_id,
             'class_name' => $section->shift?->classVersion?->schoolClass?->name,
+            'version_id' => $section->shift?->classVersion?->version_id,
             'class_version_id' => $section->shift?->class_version_id,
             'class_version' => $section->shift?->classVersion?->name,
             'shift_id' => $section->shift_id,

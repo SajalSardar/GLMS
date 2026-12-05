@@ -67,11 +67,25 @@ function toPayload(values: Record<string, string>) {
   }
 }
 
-function classVersionLabel(version: ClassVersion): string {
+// allVersions defaults to just [version] — every display-only call site
+// below (the list column, the read-only detail view) passes a single
+// known row and never needs disambiguation. The one call site that does
+// (the add/edit form's own Class Version dropdown, and the filter bar's
+// matching one) passes the full fetched list: this page has no classId
+// filter on its own listClassVersions() call, so "Class 6 • Bangla" can
+// repeat once for every school that happens to offer that same class and
+// version — append the school too, but only when it's actually ambiguous,
+// so the common (single-school) case stays as short as before.
+function classVersionLabel(version: ClassVersion, allVersions: ClassVersion[] = [version]): string {
   const className = version.class?.name
+  const base = className ? `${className} • ${version.name}` : version.name
 
-  if (className) return `${className} • ${version.name}`
-  return version.name
+  const sameClassAndVersion = allVersions.filter(
+    (candidate) => candidate.class_id === version.class_id && candidate.version_id === version.version_id,
+  )
+  if (sameClassAndVersion.length <= 1) return base
+
+  return version.school ? `${base} • ${version.school.name}` : base
 }
 
 function schoolNameFor(schools: School[], schoolId: number): string {
@@ -145,7 +159,7 @@ export default function ShiftsPage() {
 
   const classVersionOptions = classVersions.map((version) => ({
     value: String(version.id),
-    label: classVersionLabel(version),
+    label: classVersionLabel(version, classVersions),
   }))
 
   const columns: GeoColumn<Shift>[] = [
@@ -343,7 +357,7 @@ export default function ShiftsPage() {
       tertiaryFilter={{
         label: t['management.fields.classVersion'],
         allLabel: t['management.fields.allClassVersions'],
-        options: classVersions.map((version) => ({ id: version.id, label: classVersionLabel(version) })),
+        options: classVersions.map((version) => ({ id: version.id, label: classVersionLabel(version, classVersions) })),
       }}
     />
   )

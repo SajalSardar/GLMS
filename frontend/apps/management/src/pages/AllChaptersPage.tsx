@@ -6,14 +6,12 @@ import {
   listBooks,
   listChapters,
   listClasses,
-  listClassVersions,
   listSubjects,
   listVersions,
   updateChapter,
   type AcademicYear,
   type Book,
   type Chapter,
-  type ClassVersion,
   type SchoolClass,
   type Subject,
   type Version,
@@ -34,60 +32,40 @@ function matchesSearch(name: string, bnName: string | null, search: string): boo
 
 // A chapter only ever stores a book_id — there's no direct class/subject/
 // version/academic-year column to pick from. This cascade resolves a Book
-// from those four dimensions instead: Class narrows the per-class Version
-// list (same as BooksPage's own cascade), then Subject + Academic Year
-// narrow the Book list itself, since a book is only unique per
-// (class_version, subject, name) — not per academic year, so more than
-// one Book can still match and a final explicit Book pick is required.
+// from those four dimensions instead: Class + Version + Subject +
+// Academic Year narrow the Book list, since a book is only unique per
+// (class_id, version_id, subject_id, name) — not per academic year, so
+// more than one Book can still match and a final explicit Book pick is
+// required.
 function ChapterBookCascadeFields({
   classId,
-  classVersionId,
+  versionId,
   subjectId,
   academicYearId,
   bookId,
   classes,
+  versions,
   subjects,
   academicYears,
   onChange,
   fieldErrors,
 }: {
   classId: string
-  classVersionId: string
+  versionId: string
   subjectId: string
   academicYearId: string
   bookId: string
   classes: SchoolClass[]
+  versions: Version[]
   subjects: Subject[]
   academicYears: AcademicYear[]
   onChange: (key: string, value: string) => void
   fieldErrors: Record<string, string>
 }) {
-  const [classVersions, setClassVersions] = useState<ClassVersion[]>([])
   const [books, setBooks] = useState<Book[]>([])
 
   useEffect(() => {
-    if (!classId) {
-      setClassVersions([])
-      return
-    }
-
-    let active = true
-
-    listClassVersions({ classId: Number(classId), perPage: 500 })
-      .then((result) => {
-        if (active) setClassVersions(result.data)
-      })
-      .catch(() => {
-        if (active) setClassVersions([])
-      })
-
-    return () => {
-      active = false
-    }
-  }, [classId])
-
-  useEffect(() => {
-    if (!classVersionId || !subjectId || !academicYearId) {
+    if (!classId || !versionId || !subjectId || !academicYearId) {
       setBooks([])
       return
     }
@@ -95,7 +73,8 @@ function ChapterBookCascadeFields({
     let active = true
 
     listBooks({
-      classVersionId: Number(classVersionId),
+      classId: Number(classId),
+      versionId: Number(versionId),
       subjectId: Number(subjectId),
       academicYearId: Number(academicYearId),
     })
@@ -109,14 +88,14 @@ function ChapterBookCascadeFields({
     return () => {
       active = false
     }
-  }, [classVersionId, subjectId, academicYearId])
+  }, [classId, versionId, subjectId, academicYearId])
 
   const classOptions = classes.map((schoolClass) => ({ value: String(schoolClass.id), label: schoolClass.name }))
-  const versionOptions = classVersions.map((version) => ({ value: String(version.id), label: version.name }))
+  const versionOptions = versions.map((version) => ({ value: String(version.id), label: version.name }))
   const subjectOptions = subjects.map((subject) => ({ value: String(subject.id), label: subject.name }))
   const academicYearOptions = academicYears.map((year) => ({ value: String(year.id), label: year.name }))
   const bookOptions = books.map((book) => ({ value: String(book.id), label: book.name }))
-  const bookEnabled = Boolean(classVersionId) && Boolean(subjectId) && Boolean(academicYearId)
+  const bookEnabled = Boolean(classId) && Boolean(versionId) && Boolean(subjectId) && Boolean(academicYearId)
 
   return (
     <>
@@ -125,7 +104,6 @@ function ChapterBookCascadeFields({
           value={classId}
           onChange={(next) => {
             onChange('class_id', next)
-            onChange('class_version_id', '')
             onChange('book_id', '')
           }}
           placeholder={t['management.fields.class']}
@@ -135,18 +113,17 @@ function ChapterBookCascadeFields({
         />
       </GeoField>
 
-      <GeoField label={t['management.fields.version']} required error={fieldErrors.class_version_id}>
+      <GeoField label={t['management.fields.version']} required error={fieldErrors.version_id}>
         <SearchableSelect
-          value={classVersionId}
+          value={versionId}
           onChange={(next) => {
-            onChange('class_version_id', next)
+            onChange('version_id', next)
             onChange('book_id', '')
           }}
           placeholder={t['management.fields.version']}
           searchPlaceholder={t['management.table.search']}
           noMatchesLabel={t['management.table.noMatches']}
           options={versionOptions}
-          className={!classId ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
         />
       </GeoField>
 
@@ -195,7 +172,7 @@ function ChapterBookCascadeFields({
 
 const initialValues = {
   class_id: '',
-  class_version_id: '',
+  version_id: '',
   subject_id: '',
   academic_year_id: '',
   book_id: '',
@@ -205,7 +182,7 @@ const initialValues = {
   description: '',
 }
 
-const requiredFields = ['class_id', 'class_version_id', 'subject_id', 'academic_year_id', 'book_id', 'name']
+const requiredFields = ['class_id', 'version_id', 'subject_id', 'academic_year_id', 'book_id', 'name']
 
 export default function AllChaptersPage() {
   const { token } = useAuth()
@@ -223,9 +200,8 @@ export default function AllChaptersPage() {
       .then((result) => setSubjects(result.data))
       .catch(() => setSubjects([]))
 
-    // The national Bangla/English catalog — used only for the top-of-page
-    // filter, same reasoning as BooksPage: a simple 2-option toggle rather
-    // than the per-class class_versions list the create form's cascade uses.
+    // The national Bangla/English catalog — used for both the top-of-page
+    // filter and the create form's Version picker.
     listVersions({ perPage: 10 })
       .then((result) => setVersions(result.data))
       .catch(() => setVersions([]))
@@ -239,9 +215,9 @@ export default function AllChaptersPage() {
     { key: 'name', label: t['management.fields.name'], render: (row) => row.name },
     { key: 'bn_name', label: t['management.fields.bnName'], render: (row) => row.bn_name ?? '—' },
     { key: 'book', label: t['management.chapters.book'], render: (row) => row.book?.name ?? '—' },
-    { key: 'class', label: t['management.fields.class'], render: (row) => row.book?.class_version?.class?.name ?? '—' },
+    { key: 'class', label: t['management.fields.class'], render: (row) => row.book?.class?.name ?? '—' },
     { key: 'subject', label: t['management.fields.subject'], render: (row) => row.book?.subject?.name ?? '—' },
-    { key: 'version', label: t['management.fields.version'], render: (row) => row.book?.class_version?.name ?? '—' },
+    { key: 'version', label: t['management.fields.version'], render: (row) => row.book?.version?.name ?? '—' },
     {
       key: 'academic_year',
       label: t['management.books.academicYear'],
@@ -264,7 +240,7 @@ export default function AllChaptersPage() {
       valuesFromRow={(row) => ({
         // Not expected in normal use (book_id is a required FK and deleting
         // a book while it still has chapters is blocked server-side), but
-        // if it's ever missing, class_id/class_version_id/subject_id/
+        // if it's ever missing, class_id/version_id/subject_id/
         // academic_year_id below all collapse to '' and GeoCrudTable's
         // requiredFields check would otherwise block Save with no visible
         // explanation — this flag drives a visible warning instead.
@@ -273,8 +249,8 @@ export default function AllChaptersPage() {
         // is immutable after creation, same as Books' own class/subject/
         // academic-year fields.
         book_name: row.book?.name ?? '',
-        class_name: row.book?.class_version?.class?.name ?? '',
-        version_name: row.book?.class_version?.name ?? '',
+        class_name: row.book?.class?.name ?? '',
+        version_name: row.book?.version?.name ?? '',
         subject_name: row.book?.subject?.name ?? '',
         academic_year_name: row.book?.academic_year?.name ?? '',
         // Real values (not blanked), even though edit mode renders them as
@@ -283,8 +259,8 @@ export default function AllChaptersPage() {
         // are immutable on update anyway (the update payload below never
         // sends them), so keeping the actual ids here just satisfies that
         // validation without changing what's sent to the server.
-        class_id: row.book?.class_version?.class_id != null ? String(row.book.class_version.class_id) : '',
-        class_version_id: row.book ? String(row.book.class_version_id) : '',
+        class_id: row.book ? String(row.book.class_id) : '',
+        version_id: row.book ? String(row.book.version_id) : '',
         subject_id: row.book ? String(row.book.subject_id) : '',
         academic_year_id: row.book?.academic_year_id ? String(row.book.academic_year_id) : '',
         book_id: String(row.book_id),
@@ -325,11 +301,12 @@ export default function AllChaptersPage() {
           ) : (
             <ChapterBookCascadeFields
               classId={values.class_id}
-              classVersionId={values.class_version_id}
+              versionId={values.version_id}
               subjectId={values.subject_id}
               academicYearId={values.academic_year_id}
               bookId={values.book_id}
               classes={classes}
+              versions={versions}
               subjects={subjects}
               academicYears={academicYears}
               onChange={onChange}

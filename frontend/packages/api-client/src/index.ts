@@ -730,6 +730,10 @@ export interface ClassVersion {
   is_active: boolean
   class?: SchoolClass | null
   subjects?: Subject[] | null
+  // name/bn_name alone ("Bangla"/"English") can't tell two schools'
+  // class_versions rows apart — only present when the backend eager-loads
+  // it (currently just the index listing these cascades call).
+  school?: { id: number; name: string; bn_name: string | null } | null
 }
 
 export interface ClassVersionPayload {
@@ -779,7 +783,8 @@ export function deleteClassVersion(id: number, token: string): Promise<void> {
 
 export interface Book {
   id: number
-  class_version_id: number
+  class_id: number
+  version_id: number
   subject_id: number
   academic_year_id: number | null
   name: string
@@ -793,21 +798,18 @@ export interface Book {
   pdf_uploaded_at: string | null
   pdf_status: string | null
   has_available_pdf: boolean
-  class_version?: ClassVersion | null
+  class?: SchoolClass | null
+  version?: Version | null
   subject?: Subject | null
   academic_year?: AcademicYear | null
   chapters?: Chapter[] | null
 }
 
+// Books are national curriculum content — class_id/version_id are plain
+// columns on the row itself, no school in the picture at all (see the
+// migration that moved them off class_version_id).
 export function listBooks(
   params: {
-    classVersionId?: number
-    // classId/versionId each filter through the book's class_version
-    // relation — classId narrows to one national class (across whichever
-    // schools' class_versions rows offer it), versionId narrows to one
-    // entry in the national Bangla/English catalog. Neither is the same
-    // filter as classVersionId, which narrows to one specific
-    // (class, school, version) row.
     classId?: number
     versionId?: number
     subjectId?: number
@@ -816,7 +818,6 @@ export function listBooks(
   token?: string,
 ): Promise<{ data: Book[] }> {
   const query: Record<string, string | number | undefined> = {
-    class_version_id: params.classVersionId,
     class_id: params.classId,
     version_id: params.versionId,
     subject_id: params.subjectId,
@@ -833,7 +834,8 @@ export function getBook(id: number): Promise<{ data: Book }> {
 }
 
 export interface BookPayload {
-  class_version_id: number
+  class_id: number
+  version_id: number
   subject_id: number
   academic_year_id: number
   name: string
@@ -843,11 +845,11 @@ export interface BookPayload {
   is_active?: boolean
 }
 
-// class_version_id/subject_id/academic_year_id are immutable after
+// class_id/version_id/subject_id/academic_year_id are immutable after
 // creation (UpdateBookRequest doesn't accept them), so the update payload
 // deliberately excludes them.
 export type BookUpdatePayload = Partial<
-  Omit<BookPayload, 'class_version_id' | 'subject_id' | 'academic_year_id'>
+  Omit<BookPayload, 'class_id' | 'version_id' | 'subject_id' | 'academic_year_id'>
 >
 
 export function createBook(payload: BookPayload, token: string): Promise<{ data: Book }> {
@@ -1125,6 +1127,7 @@ export interface ChapterMaterialAssignment {
   subject_name: string
   class_id: number | null
   class_name: string | null
+  version_id: number | null
   class_version_id: number | null
   class_version: string | null
   shift_id: number | null

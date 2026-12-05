@@ -69,13 +69,13 @@ class UpdateAcademicQuestionRequest extends FormRequest
             return;
         }
 
-        $chapter = Chapter::with('book.classVersion')->find($chapterId);
+        $chapter = Chapter::with('book')->find($chapterId);
         $book = $chapter?->book;
 
         if ($book === null
             || (int) $book->subject_id !== (int) $this->input('subject_id')
-            || (int) $book->classVersion?->class_id !== (int) $this->input('school_class_id')
-            || (int) $book->classVersion?->version_id !== (int) $this->input('version_id')
+            || (int) $book->class_id !== (int) $this->input('school_class_id')
+            || (int) $book->version_id !== (int) $this->input('version_id')
         ) {
             $validator->errors()->add('chapter_id', 'The selected chapter does not belong to the selected class, version, and subject.');
         }

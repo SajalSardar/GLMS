@@ -41,7 +41,7 @@ class TeacherCreatedContentAuditTest extends TestCase
 
         $classVersion = ClassVersion::create(['class_id' => $class->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
 
-        $book = Book::create(['class_version_id' => $classVersion->id, 'subject_id' => $subject->id, 'school_id' => $classVersion->school_id, 'district_id' => $classVersion->district_id, 'name' => 'Mathematics Book']);
+        $book = Book::create(['class_id' => $classVersion->class_id, 'version_id' => $classVersion->version_id, 'subject_id' => $subject->id, 'school_id' => $classVersion->school_id, 'district_id' => $classVersion->district_id, 'name' => 'Mathematics Book']);
 
         $chapter = Chapter::create(['book_id' => $book->id, 'name' => 'Chapter 1']);
 

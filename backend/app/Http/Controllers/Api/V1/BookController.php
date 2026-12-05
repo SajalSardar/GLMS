@@ -9,10 +9,8 @@ use App\Http\Requests\Api\V1\UpdateBookRequest;
 use App\Http\Requests\Api\V1\UploadBookPdfRequest;
 use App\Http\Resources\Api\V1\BookResource;
 use App\Models\Book;
-use App\Models\ClassVersion;
 use App\Models\ContentAccessLog;
 use App\Models\Subject;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -27,33 +25,21 @@ class BookController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * class_id/version_id are two different filters over the same
-     * classVersion relation: class_id narrows to one national class
-     * (across however many schools' class_versions rows offer it),
-     * version_id narrows to one entry in the national Bangla/English
-     * catalog (across however many classes/schools link to it) — neither
-     * is a column on books itself, both reach through classVersion.
-     * A school-scoped actor's list is narrowed to their own school's books.
+     * Books are national curriculum content — class_id/version_id are
+     * plain columns on the row itself (no school in the picture at all;
+     * see the migration that moved them off class_version_id), so every
+     * actor with books.view sees the exact same list.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        // This route sits outside the auth:sanctum group (it must also
-        // serve anonymous and cross-school public-catalog callers), so the
-        // user is resolved explicitly from the sanctum guard — same
-        // pattern as ChapterVideoController::index()'s existing $actor
-        // resolution, now also needed here so a school_admin's own list
-        // is narrowed to their own school's books.
-        $actor = $request->user('sanctum');
-
         $books = Book::query()
-            ->with(['classVersion.schoolClass', 'subject', 'academicYear'])
-            ->when($request->integer('class_version_id'), fn ($query, $id) => $query->where('class_version_id', $id))
-            ->when($request->integer('class_id'), fn ($query, $id) => $query->whereHas('classVersion', fn ($q) => $q->where('class_id', $id)))
-            ->when($request->integer('version_id'), fn ($query, $id) => $query->whereHas('classVersion', fn ($q) => $q->where('version_id', $id)))
+            ->with(['schoolClass', 'version', 'subject', 'academicYear'])
+            ->when($request->integer('class_id'), fn ($query, $id) => $query->where('class_id', $id))
+            ->when($request->integer('version_id'), fn ($query, $id) => $query->where('version_id', $id))
             ->when($request->integer('subject_id'), fn ($query, $id) => $query->where('subject_id', $id))
             ->when($request->integer('academic_year_id'), fn ($query, $id) => $query->where('academic_year_id', $id))
-            ->when($actor?->school_id, fn ($query, $schoolId) => $query->whereHas('classVersion', fn ($q) => $q->where('school_id', $schoolId)))
-            ->orderBy('class_version_id')
+            ->orderBy('class_id')
+            ->orderBy('version_id')
             ->orderBy('subject_id')
             ->orderBy('order_index')
             ->orderBy('name')
@@ -65,29 +51,15 @@ class BookController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, Book $book): BookResource
+    public function show(Book $book): BookResource
     {
-        $this->assertNotCrossSchool($request->user('sanctum'), $book);
-
-        return new BookResource($book->load(['classVersion.schoolClass', 'subject', 'academicYear']));
-    }
-
-    /**
-     * 404s a school-scoped actor (teacher/school_admin) reaching for a
-     * book that belongs to a different school. A guest or a national/
-     * district-level actor (no school_id of their own) always passes —
-     * see pdfDownloadLink()'s own comment for why that's not a security
-     * boundary there specifically.
-     */
-    private function assertNotCrossSchool(?Authenticatable $actor, Book $book): void
-    {
-        abort_if($actor?->school_id && $book->classVersion?->school_id !== $actor->school_id, 404);
+        return new BookResource($book->load(['schoolClass', 'version', 'subject', 'academicYear']));
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * A soft-deleted book with the same (class_version_id, subject_id,
+     * A soft-deleted book with the same (class_id, version_id, subject_id,
      * name) is restored and updated in place, rather than attempting a
      * second insert that would collide with the still-present unique
      * index on a trashed row.
@@ -96,13 +68,13 @@ class BookController extends Controller
     {
         $this->authorize('create', Book::class);
 
-        $classVersion = ClassVersion::findOrFail($request->integer('class_version_id'));
         Subject::findOrFail($request->integer('subject_id'));
 
         $data = $request->validated();
 
         $book = Book::onlyTrashed()
-            ->where('class_version_id', $data['class_version_id'])
+            ->where('class_id', $data['class_id'])
+            ->where('version_id', $data['version_id'])
             ->where('subject_id', $data['subject_id'])
             ->where('name', $data['name'])
             ->first();
@@ -114,7 +86,7 @@ class BookController extends Controller
             $book = Book::create($data);
         }
 
-        return (new BookResource($book->load(['classVersion.schoolClass', 'subject', 'academicYear'])))
+        return (new BookResource($book->load(['schoolClass', 'version', 'subject', 'academicYear'])))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
@@ -128,7 +100,7 @@ class BookController extends Controller
 
         $book->update($request->validated());
 
-        return new BookResource($book->load(['classVersion.schoolClass', 'subject', 'academicYear']));
+        return new BookResource($book->load(['schoolClass', 'version', 'subject', 'academicYear']));
     }
 
     /**
@@ -213,8 +185,7 @@ class BookController extends Controller
      * Public, same as index()/show() above (2026-12-04 product decision):
      * book PDFs are open content, not gated behind login. This route sits
      * outside the auth:sanctum group for that reason, and this method
-     * never calls authorize() — see the inline comment on the cross-school
-     * abort_if below for what guard, if any, still applies.
+     * never calls authorize().
      *
      * This policy has flipped more than once; if you're about to gate it
      * again, update this docblock in the same commit so it doesn't go
@@ -223,17 +194,10 @@ class BookController extends Controller
     public function pdfDownloadLink(Request $request, Book $book): JsonResponse
     {
         // Public like show() above: a guest gets the same signed link a
-        // logged-in actor would. assertNotCrossSchool() is NOT a security
-        // boundary against a determined caller here — every class_versions
-        // row has a non-nullable school_id (see its migration), so there is
-        // no "unscoped" book to carve out, and simply omitting the
-        // Authorization header bypasses it entirely. It only guards the
-        // legitimate, honest frontend client: a logged-in teacher/
-        // school_admin whose own UI would never construct a cross-school
-        // book URL doesn't accidentally get one to work if it happens
-        // anyway. Same guard as show() uses, same limitation it already has.
+        // logged-in actor would. Books carry no school at all anymore
+        // (see the migration that moved them off class_version_id), so
+        // there's no cross-school check left to make here.
         $actor = $request->user('sanctum');
-        $this->assertNotCrossSchool($actor, $book);
 
         if (! $book->hasAvailablePdf()) {
             throw ValidationException::withMessages([

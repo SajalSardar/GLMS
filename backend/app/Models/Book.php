@@ -13,7 +13,8 @@ class Book extends Model
     use Auditable, SoftDeletes;
 
     protected $fillable = [
-        'class_version_id',
+        'class_id',
+        'version_id',
         'subject_id',
         'academic_year_id',
         'name',
@@ -44,9 +45,14 @@ class Book extends Model
         return $this->pdf_stored_path !== null && $this->pdf_status === 'active';
     }
 
-    public function classVersion(): BelongsTo
+    public function schoolClass(): BelongsTo
     {
-        return $this->belongsTo(ClassVersion::class);
+        return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function version(): BelongsTo
+    {
+        return $this->belongsTo(Version::class);
     }
 
     public function subject(): BelongsTo

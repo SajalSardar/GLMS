@@ -62,7 +62,7 @@ class PracticeExamControllerTest extends TestCase
         $shift = Shift::create(['class_version_id' => $this->version->id, 'academic_year_id' => $this->academicYear->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $this->section = Section::create(['shift_id' => $shift->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Section A']);
 
-        $this->book = Book::create(['class_version_id' => $this->version->id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
+        $this->book = Book::create(['class_id' => $this->version->class_id, 'version_id' => $this->version->version_id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
         $this->chapterOne = Chapter::create(['book_id' => $this->book->id, 'name' => 'Chapter 1']);
         $this->chapterTwo = Chapter::create(['book_id' => $this->book->id, 'name' => 'Chapter 2']);
 
@@ -185,7 +185,7 @@ class PracticeExamControllerTest extends TestCase
     public function test_chapters_spanning_different_subjects_are_rejected(): void
     {
         $otherSubject = Subject::create(['name' => 'Science']);
-        $otherBook = Book::create(['class_version_id' => $this->version->id, 'subject_id' => $otherSubject->id, 'name' => 'Science Book']);
+        $otherBook = Book::create(['class_id' => $this->version->class_id, 'version_id' => $this->version->version_id, 'subject_id' => $otherSubject->id, 'name' => 'Science Book']);
         $otherChapter = Chapter::create(['book_id' => $otherBook->id, 'name' => 'Science Chapter']);
 
         $this->postJson('/api/v1/practice-exams', [

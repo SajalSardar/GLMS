@@ -174,7 +174,7 @@ class LmsContentDemoSeeder extends Seeder
         Storage::disk('local')->put($pdfStoredPath, $pdfContents);
 
         $book = Book::updateOrCreate(
-            ['class_version_id' => $version->id, 'subject_id' => $subject->id, 'name' => $bookName],
+            ['class_id' => $version->class_id, 'version_id' => $version->version_id, 'subject_id' => $subject->id, 'name' => $bookName],
             [
                 'academic_year_id' => $academicYear->id,
                 'order_index' => 1,

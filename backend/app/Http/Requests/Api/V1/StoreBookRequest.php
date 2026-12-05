@@ -25,13 +25,15 @@ class StoreBookRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'class_version_id' => ['required', 'integer', Rule::exists('class_versions', 'id')->withoutTrashed()],
+            'class_id' => ['required', 'integer', Rule::exists('school_classes', 'id')->withoutTrashed()],
+            'version_id' => ['required', 'integer', Rule::exists('versions', 'id')],
             'subject_id' => ['required', 'integer', Rule::exists('subjects', 'id')->withoutTrashed()],
             'academic_year_id' => ['required', 'integer', Rule::exists('academic_years', 'id')],
             'name' => [
                 'required', 'string', 'max:255',
                 Rule::unique('books', 'name')->withoutTrashed()
-                    ->where('class_version_id', $this->integer('class_version_id'))
+                    ->where('class_id', $this->integer('class_id'))
+                    ->where('version_id', $this->integer('version_id'))
                     ->where('subject_id', $this->integer('subject_id')),
             ],
             'bn_name' => ['nullable', 'string', 'max:255'],

@@ -49,8 +49,8 @@ class QuestionImportExportTest extends TestCase
         $versionA = ClassVersion::create(['class_id' => $classA->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
         $versionB = ClassVersion::create(['class_id' => $classB->id, 'school_id' => $schoolB->id, 'district_id' => $schoolB->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
 
-        $bookA = Book::create(['class_version_id' => $versionA->id, 'subject_id' => $subject->id, 'name' => 'Mathematics Book']);
-        $bookB = Book::create(['class_version_id' => $versionB->id, 'subject_id' => $subject->id, 'name' => 'Mathematics Book']);
+        $bookA = Book::create(['class_id' => $versionA->class_id, 'version_id' => $versionA->version_id, 'subject_id' => $subject->id, 'name' => 'Mathematics Book']);
+        $bookB = Book::create(['class_id' => $versionB->class_id, 'version_id' => $versionB->version_id, 'subject_id' => $subject->id, 'name' => 'Mathematics Book']);
 
         $this->chapterA = Chapter::create(['book_id' => $bookA->id, 'name' => 'Chapter 1']);
         $this->chapterB = Chapter::create(['book_id' => $bookB->id, 'name' => 'Chapter 1']);

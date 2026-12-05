@@ -39,6 +39,10 @@ class ChapterMaterialControllerTest extends TestCase
 
     private School $schoolB;
 
+    private ClassVersion $versionA;
+
+    private ClassVersion $versionB;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -59,11 +63,11 @@ class ChapterMaterialControllerTest extends TestCase
         $classA = SchoolClass::create(['name' => 'Class 6']);
         $classB = SchoolClass::create(['name' => 'Class 6 B']);
 
-        $versionA = ClassVersion::create(['class_id' => $classA->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
-        $versionB = ClassVersion::create(['class_id' => $classB->id, 'school_id' => $this->schoolB->id, 'district_id' => $this->schoolB->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
+        $this->versionA = ClassVersion::create(['class_id' => $classA->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
+        $this->versionB = ClassVersion::create(['class_id' => $classB->id, 'school_id' => $this->schoolB->id, 'district_id' => $this->schoolB->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
 
-        $bookA = Book::create(['class_version_id' => $versionA->id, 'subject_id' => $subject->id, 'name' => 'Mathematics Book']);
-        $bookB = Book::create(['class_version_id' => $versionB->id, 'subject_id' => $subject->id, 'name' => 'Mathematics Book']);
+        $bookA = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $subject->id, 'name' => 'Mathematics Book']);
+        $bookB = Book::create(['class_id' => $this->versionB->class_id, 'version_id' => $this->versionB->version_id, 'subject_id' => $subject->id, 'name' => 'Mathematics Book']);
 
         $this->chapterA = Chapter::create(['book_id' => $bookA->id, 'name' => 'Chapter 1']);
         $this->chapterB = Chapter::create(['book_id' => $bookB->id, 'name' => 'Chapter 1']);
@@ -94,7 +98,18 @@ class ChapterMaterialControllerTest extends TestCase
             ->assertJsonPath('data.updated_by_id', $allowed->id);
     }
 
-    public function test_index_restricts_a_school_scoped_actor_to_their_own_school(): void
+    /**
+     * Both materials were uploaded by a non-teacher actor, so
+     * resolveUploaderScope() left section_id/school_id null on both rows
+     * (see ChapterMaterialController's own doc comment) — a staff upload
+     * with no section is "visible to the whole chapter", and the chapter
+     * itself is now national content (reached through book, itself
+     * national — see the migration that moved books off
+     * class_version_id), so there is no school left to restrict either
+     * one to. A school-scoped actor sees both, same as a national_admin
+     * would.
+     */
+    public function test_index_shows_unscoped_materials_to_every_school_regardless_of_chapter(): void
     {
         $creatorA = $this->actorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
         $materialAId = $this->actingAs($creatorA, 'sanctum')
@@ -107,25 +122,24 @@ class ChapterMaterialControllerTest extends TestCase
             ->json('data.id');
 
         $creatorB = $this->actorWithPermissions(['chapter_materials.create'], $this->schoolB->id, $this->schoolB->district_id);
-        $this->actingAs($creatorB, 'sanctum')
+        $materialBId = $this->actingAs($creatorB, 'sanctum')
             ->post('/api/v1/chapter-materials', [
                 'chapter_id' => $this->chapterB->id,
                 'type' => 'primary',
                 'file' => UploadedFile::fake()->create('b.pdf', 50, 'application/pdf'),
             ])
-            ->assertCreated();
+            ->assertCreated()
+            ->json('data.id');
 
-        // Both materials were uploaded by a non-teacher actor, so
-        // resolveUploaderScope() left section_id/school_id null on both
-        // rows (see ChapterMaterialController's own doc comment) — this
-        // test is deliberately exercising the NEW chapter.book.classVersion
-        // filter, not the material's own (here-unset) school_id column.
         $viewer = $this->actorWithPermissions(['chapter_materials.view'], $this->schoolA->id, $this->schoolA->district_id);
 
         $response = $this->actingAs($viewer, 'sanctum')->getJson('/api/v1/chapter-materials')->assertOk();
 
-        $response->assertJsonCount(1, 'data');
-        $response->assertJsonPath('data.0.id', $materialAId);
+        $response->assertJsonCount(2, 'data');
+        $this->assertSame(
+            [$materialAId, $materialBId],
+            collect($response->json('data'))->pluck('id')->sort()->values()->all(),
+        );
     }
 
     public function test_only_one_active_primary_material_allowed_per_chapter(): void
@@ -216,7 +230,7 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_two_sections_can_each_have_their_own_active_primary_material_for_the_same_chapter(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
+        $classVersionId = $this->versionA->id;
         $subjectId = $this->chapterA->book->subject_id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacherOne = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
@@ -455,7 +469,7 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_store_scopes_the_material_to_the_teachers_assigned_section(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
+        $classVersionId = $this->versionA->id;
         $subjectId = $this->chapterA->book->subject_id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
@@ -487,7 +501,7 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_store_is_forbidden_when_the_teacher_has_no_subject_assignment_for_the_section(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
+        $classVersionId = $this->versionA->id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
         $section = Section::create(['shift_id' => $shift->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Section A']);
@@ -500,7 +514,7 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_store_is_forbidden_when_the_assignment_is_for_a_different_subject(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
+        $classVersionId = $this->versionA->id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
         $section = Section::create(['shift_id' => $shift->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Section A']);
@@ -520,7 +534,7 @@ class ChapterMaterialControllerTest extends TestCase
         // than chapterA — build the section's shift on THAT class_version,
         // so the section/chapter class_version mismatch branch triggers
         // even though a real, matching SubjectTeacherAssignment exists.
-        $otherClassVersionId = $this->chapterB->book->class_version_id;
+        $otherClassVersionId = $this->versionB->id;
         $shift = Shift::create(['class_version_id' => $otherClassVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
         $section = Section::create(['shift_id' => $shift->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Section A']);
@@ -534,8 +548,8 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_a_student_outside_the_materials_section_cannot_see_or_download_it(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
-        $classId = $this->chapterA->book->classVersion->class_id;
+        $classVersionId = $this->versionA->id;
+        $classId = $this->chapterA->book->class_id;
         $subjectId = $this->chapterA->book->subject_id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
@@ -610,8 +624,8 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_mine_returns_only_materials_matching_the_students_own_full_scope_tuple(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
-        $classId = $this->chapterA->book->classVersion->class_id;
+        $classVersionId = $this->versionA->id;
+        $classId = $this->chapterA->book->class_id;
         $subjectId = $this->chapterA->book->subject_id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
@@ -695,8 +709,8 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_a_guardian_can_view_their_linked_childs_materials(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
-        $classId = $this->chapterA->book->classVersion->class_id;
+        $classVersionId = $this->versionA->id;
+        $classId = $this->chapterA->book->class_id;
         $subjectId = $this->chapterA->book->subject_id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);
@@ -750,7 +764,7 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_teacher_can_update_their_own_uploaded_material(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
+        $classVersionId = $this->versionA->id;
         $subjectId = $this->chapterA->book->subject_id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create', 'chapter_materials.update'], $this->schoolA->id, $this->schoolA->district_id);
@@ -868,7 +882,7 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_my_assignments_returns_only_this_teachers_subject_assignments(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
+        $classVersionId = $this->versionA->id;
         $subjectId = $this->chapterA->book->subject_id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions([], $this->schoolA->id, $this->schoolA->district_id);
@@ -900,7 +914,7 @@ class ChapterMaterialControllerTest extends TestCase
 
     public function test_my_uploads_returns_only_this_teachers_own_materials(): void
     {
-        $classVersionId = $this->chapterA->book->class_version_id;
+        $classVersionId = $this->versionA->id;
         $subjectId = $this->chapterA->book->subject_id;
         $shift = Shift::create(['class_version_id' => $classVersionId, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['saturday']]);
         $teacher = $this->teacherActorWithPermissions(['chapter_materials.create'], $this->schoolA->id, $this->schoolA->district_id);

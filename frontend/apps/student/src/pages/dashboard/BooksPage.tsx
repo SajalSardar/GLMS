@@ -161,7 +161,7 @@ export default function BooksPage() {
   // VideoLecturePage's class filter.
   const needle = search.trim().toLowerCase()
   const visibleBooks = allBooks.filter((book) => {
-    if (classId !== null && book.class_version?.class_id !== classId) return false
+    if (classId !== null && book.class_id !== classId) return false
     if (subjectId !== null && book.subject_id !== subjectId) return false
     if (needle && !book.name.toLowerCase().includes(needle) && !(book.bn_name ?? '').toLowerCase().includes(needle)) {
       return false
@@ -262,7 +262,7 @@ export default function BooksPage() {
               </thead>
               <tbody>
                 {pagedBooks.map((book, index) => {
-                  const schoolClass = book.class_version?.class_id ? classesById.get(book.class_version.class_id) : undefined
+                  const schoolClass = classesById.get(book.class_id)
 
                   return (
                     <tr key={book.id} className="border-t border-gray-100">
@@ -276,7 +276,7 @@ export default function BooksPage() {
                         {schoolClass ? pickLocalized(locale, schoolClass.name, schoolClass.bn_name) : ''}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">
-                        {book.class_version ? pickLocalized(locale, book.class_version.name, book.class_version.bn_name) : ''}
+                        {book.version ? pickLocalized(locale, book.version.name, book.version.bn_name) : ''}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{book.academic_year?.name ?? ''}</td>
                       <td className="px-5 py-3.5 whitespace-nowrap">

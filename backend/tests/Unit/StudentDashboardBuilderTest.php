@@ -92,8 +92,8 @@ class StudentDashboardBuilderTest extends TestCase
 
     public function test_video_and_material_counts_exclude_inactive_book_disabled_video_and_archived_material(): void
     {
-        $activeBook = Book::create(['class_version_id' => $this->version->id, 'subject_id' => $this->subject->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Active Book']);
-        $inactiveBook = Book::create(['class_version_id' => $this->version->id, 'subject_id' => $this->subject->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Inactive Book', 'is_active' => false]);
+        $activeBook = Book::create(['class_id' => $this->version->class_id, 'version_id' => $this->version->version_id, 'subject_id' => $this->subject->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Active Book']);
+        $inactiveBook = Book::create(['class_id' => $this->version->class_id, 'version_id' => $this->version->version_id, 'subject_id' => $this->subject->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Inactive Book', 'is_active' => false]);
 
         $chapter = Chapter::create(['book_id' => $activeBook->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Chapter 1']);
         Chapter::create(['book_id' => $inactiveBook->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Hidden Chapter']);
@@ -117,7 +117,7 @@ class StudentDashboardBuilderTest extends TestCase
 
     public function test_materials_accessed_excludes_rows_whose_user_type_is_not_student_user_even_with_a_matching_id(): void
     {
-        $book = Book::create(['class_version_id' => $this->version->id, 'subject_id' => $this->subject->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Book']);
+        $book = Book::create(['class_id' => $this->version->class_id, 'version_id' => $this->version->version_id, 'subject_id' => $this->subject->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Book']);
         $chapter = Chapter::create(['book_id' => $book->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Chapter 1']);
 
         $material = ChapterMaterial::create(['chapter_id' => $chapter->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'type' => 'supplementary', 'title' => 'Material', 'original_filename' => 'c.pdf', 'stored_path' => 'c.pdf', 'disk' => 'local', 'mime_type' => 'application/pdf', 'size_bytes' => 10]);

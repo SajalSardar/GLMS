@@ -17,9 +17,9 @@ class UpdateBookRequest extends FormRequest
     }
 
     /**
-     * class_version_id and subject_id are immutable after creation —
-     * moving a book to a different version/subject isn't supported by
-     * this endpoint.
+     * class_id/version_id/subject_id are immutable after creation —
+     * moving a book to a different class/version/subject isn't supported
+     * by this endpoint.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -31,7 +31,8 @@ class UpdateBookRequest extends FormRequest
             'name' => [
                 'sometimes', 'required', 'string', 'max:255',
                 Rule::unique('books', 'name')->ignore($book)
-                    ->where('class_version_id', $book->class_version_id)
+                    ->where('class_id', $book->class_id)
+                    ->where('version_id', $book->version_id)
                     ->where('subject_id', $book->subject_id),
             ],
             'bn_name' => ['nullable', 'string', 'max:255'],

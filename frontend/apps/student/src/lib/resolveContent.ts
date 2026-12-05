@@ -8,6 +8,7 @@ import {
   listClassVersions,
   listStudentProfiles,
   listSubjects,
+  listVersions,
   type Book,
   type Chapter,
   type ChapterVideo,
@@ -15,6 +16,7 @@ import {
   type SchoolClass,
   type StudentDashboard,
   type Subject,
+  type Version,
 } from '@nep/api-client'
 
 // The full, unfiltered national class/subject lists — cached for the same
@@ -43,6 +45,20 @@ export function allSubjects(): Promise<Subject[]> {
   }
 
   return allSubjectsPromise
+}
+
+// The national Bangla/English catalog — cached for the same reason as
+// allClasses()/allSubjects() above. Used to label a book/video card with
+// its version name (a book's version_id now points directly here, not at a
+// school-specific ClassVersion).
+let allVersionsPromise: Promise<Version[]> | null = null
+
+export function allVersions(): Promise<Version[]> {
+  if (!allVersionsPromise) {
+    allVersionsPromise = listVersions({ perPage: 10 }).then((result) => result.data)
+  }
+
+  return allVersionsPromise
 }
 
 // The logged-in student's own class_id (the generic SchoolClass, e.g.
@@ -204,12 +220,10 @@ export async function currentYearBooks(): Promise<Book[]> {
   return academicYearId === null ? books : books.filter((book) => book.academic_year_id === academicYearId)
 }
 
-// Books (and, one level deeper, chapters/videos) aren't nationally unified —
-// each school has its own `ClassVersion` row for a given class, and that
-// version carries its own books. So browsing "Class Six Math" means every
-// school's version of that class. This is the shared first stage used by
-// both BooksPage (which stops here) and VideoLecturePage (which continues
-// on to chapters and videos).
+// Books are national curriculum content — class_id/version_id are plain
+// columns on the Book row itself (no school in the picture at all). This is
+// the shared first stage used by both BooksPage (which stops here) and
+// VideoLecturePage (which continues on to chapters and videos).
 //
 // Results are further filtered down to the current academic year's books
 // only — a book created for a past/future year shouldn't appear to a
@@ -217,17 +231,11 @@ export async function currentYearBooks(): Promise<Book[]> {
 export async function booksForClassAndSubject(classId: number | null, subjectId: number | null): Promise<Book[]> {
   if (!classId) return []
 
-  const [versions, academicYearId, books] = await Promise.all([
-    classVersionsForClass(classId),
-    currentAcademicYearId(),
-    allBooks(),
-  ])
-
-  const versionIds = new Set(versions.map((version) => version.id))
+  const [academicYearId, books] = await Promise.all([currentAcademicYearId(), allBooks()])
 
   return books.filter(
     (book) =>
-      versionIds.has(book.class_version_id) &&
+      book.class_id === classId &&
       (subjectId === null || book.subject_id === subjectId) &&
       (academicYearId === null || book.academic_year_id === academicYearId),
   )
@@ -307,40 +315,36 @@ export async function chaptersWithVideosForClassAndSubject(
 export interface ClassSubjectPair {
   classId: number
   subjectId: number
-  // Every ClassVersion (school's own offering of this class) that
-  // contributed at least one video to this pair — since chapters pool
-  // cross-school, a subject can have videos from more than one version.
-  // The page decides what to do with more than one (e.g. only label the
-  // card with a version name when there's exactly one).
+  // Every national Version (Bangla/English) that contributed at least one
+  // video to this pair — since chapters pool across whichever version(s)
+  // the class/subject's books were written in, a subject can have videos
+  // from more than one version. The page decides what to do with more than
+  // one (e.g. only label the card with a version name when there's exactly
+  // one).
   versionIds: number[]
 }
 
 // The "browse everything" entry point for VideoLecturePage's default view —
 // every (class, subject) pair that has at least one video, ACROSS every
 // class. Built entirely from the cached allBooks()/allChapters()/
-// allChapterVideos() plus one ClassVersion fetch, so this costs a handful
-// of requests total regardless of how many classes/subjects/chapters exist
-// — see the cache comment above for why that matters here specifically.
+// allChapterVideos(), so this costs a handful of requests total regardless
+// of how many classes/subjects/chapters exist — see the cache comment above
+// for why that matters here specifically.
 export async function classSubjectPairsWithVideos(): Promise<ClassSubjectPair[]> {
-  const [versions, academicYearId, books, chapters, videos] = await Promise.all([
-    allClassVersions(),
+  const [academicYearId, books, chapters, videos] = await Promise.all([
     currentAcademicYearId(),
     allBooks(),
     allChapters(),
     allChapterVideos(),
   ])
 
-  const classIdByVersionId = new Map(versions.map((version) => [version.id, version.class_id]))
   const chapterIdsWithVideo = new Set(videos.map((video) => video.chapter_id))
 
   const classAndSubjectByBookId = new Map<number, { classId: number; subjectId: number; versionId: number }>()
   for (const book of books) {
     if (academicYearId !== null && book.academic_year_id !== academicYearId) continue
 
-    const classId = classIdByVersionId.get(book.class_version_id)
-    if (classId === undefined) continue
-
-    classAndSubjectByBookId.set(book.id, { classId, subjectId: book.subject_id, versionId: book.class_version_id })
+    classAndSubjectByBookId.set(book.id, { classId: book.class_id, subjectId: book.subject_id, versionId: book.version_id })
   }
 
   const pairsWithVideo = new Map<string, { classId: number; subjectId: number; versionIds: Set<number> }>()

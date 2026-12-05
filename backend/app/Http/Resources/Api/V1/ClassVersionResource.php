@@ -28,6 +28,13 @@ class ClassVersionResource extends JsonResource
             'bn_name' => $this->bn_name,
             'is_active' => $this->is_active,
             'class' => new ClassResource($this->whenLoaded('schoolClass')),
+            // name/bn_name are just "Bangla"/"English" (see
+            // ClassVersion::name()) — indistinguishable across schools
+            // nationally, so a school_id-less actor (e.g. national_admin,
+            // whose requests TenantScope leaves unrestricted) needs the
+            // school itself to tell two otherwise-identical class_versions
+            // rows apart in a dropdown.
+            'school' => new SchoolResource($this->whenLoaded('school')),
             'subjects' => SubjectResource::collection($this->whenLoaded('subjects')),
             'shifts' => ShiftResource::collection($this->whenLoaded('shifts')),
         ];

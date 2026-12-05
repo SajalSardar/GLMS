@@ -54,11 +54,16 @@ class ChapterControllerTest extends TestCase
         $classA = SchoolClass::create(['name' => 'Class 6']);
         $classB = SchoolClass::create(['name' => 'Class 6 B']);
 
+        // Still two distinct, real ClassVersion rows (Shifts/Sections/etc.
+        // still need that per-school concept) — just no longer what a
+        // chapter's book is reached through. Kept only as a convenient
+        // source of a real class_id/version_id pair for two different
+        // classes.
         $this->versionA = ClassVersion::create(['class_id' => $classA->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
         $this->versionB = ClassVersion::create(['class_id' => $classB->id, 'school_id' => $this->schoolB->id, 'district_id' => $this->schoolB->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
 
-        $this->bookA = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
-        $this->bookB = Book::create(['class_version_id' => $this->versionB->id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
+        $this->bookA = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
+        $this->bookB = Book::create(['class_id' => $this->versionB->class_id, 'version_id' => $this->versionB->version_id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
     }
 
     public function test_store_and_update_are_authorized(): void
@@ -94,8 +99,8 @@ class ChapterControllerTest extends TestCase
     }
 
     /**
-     * class_id filters by the class the chapter's book's class_version
-     * belongs to (via that relation chain), not a column Chapter has.
+     * class_id filters by the class the chapter's book belongs to (via
+     * that relation), not a column Chapter has directly.
      */
     public function test_index_filters_by_class_id(): void
     {
@@ -114,22 +119,20 @@ class ChapterControllerTest extends TestCase
 
     /**
      * version_id filters by the national versions catalog (Bangla/
-     * English), crossing school/class boundaries the same way the
-     * equivalent Book filter does.
+     * English), not by a specific class_versions row — a chapter whose
+     * book links to the same global version as another chapter (even
+     * across different classes) matches too.
      */
     public function test_index_filters_by_the_national_version_id(): void
     {
         $englishVersion = ClassVersion::create(['class_id' => $this->versionB->class_id, 'school_id' => $this->schoolB->id, 'district_id' => $this->schoolB->district_id, 'version_id' => Version::where('name', 'English')->value('id')]);
-        $englishBook = Book::create(['class_version_id' => $englishVersion->id, 'subject_id' => $this->subject->id, 'name' => 'English Book']);
+        $englishBook = Book::create(['class_id' => $englishVersion->class_id, 'version_id' => $englishVersion->version_id, 'subject_id' => $this->subject->id, 'name' => 'English Book']);
 
-        Chapter::create(['book_id' => $this->bookA->id, 'name' => 'Bangla Chapter (School A)']);
-        Chapter::create(['book_id' => $this->bookB->id, 'name' => 'Bangla Chapter (School B)']);
+        Chapter::create(['book_id' => $this->bookA->id, 'name' => 'Bangla Chapter (Class A)']);
+        Chapter::create(['book_id' => $this->bookB->id, 'name' => 'Bangla Chapter (Class B)']);
         Chapter::create(['book_id' => $englishBook->id, 'name' => 'English Chapter']);
 
-        // Unscoped (national_admin-shaped: no school_id/district_id) —
-        // ClassVersion is TenantScoped, so whereHas('book.classVersion', ...)
-        // is itself narrowed by the acting user's own school/district.
-        $actor = $this->actorWithPermissions(['chapters.view'], null, null);
+        $actor = $this->actorWithPermissions(['chapters.view'], $this->schoolA->id, $this->schoolA->district_id);
         $banglaId = Version::where('name', 'Bangla')->value('id');
 
         $response = $this->actingAs($actor, 'sanctum')
@@ -138,12 +141,20 @@ class ChapterControllerTest extends TestCase
 
         $response->assertJsonCount(2, 'data');
         $this->assertSame(
-            ['Bangla Chapter (School A)', 'Bangla Chapter (School B)'],
+            ['Bangla Chapter (Class A)', 'Bangla Chapter (Class B)'],
             collect($response->json('data'))->pluck('name')->sort()->values()->all(),
         );
     }
 
-    public function test_index_restricts_a_school_scoped_actor_to_their_own_school(): void
+    /**
+     * Chapters are national content (reached through book, itself
+     * national — see the migration that moved books off
+     * class_version_id) — a school-scoped actor sees every chapter
+     * regardless of which book it belongs to, same as a national_admin
+     * would. There is no "own school's chapters" subset left to
+     * restrict to.
+     */
+    public function test_a_school_scoped_actor_sees_every_chapter_regardless_of_book(): void
     {
         $chapterA = Chapter::create(['book_id' => $this->bookA->id, 'name' => 'Chapter A']);
         Chapter::create(['book_id' => $this->bookB->id, 'name' => 'Chapter B']);
@@ -152,38 +163,8 @@ class ChapterControllerTest extends TestCase
 
         $response = $this->actingAs($actor, 'sanctum')->getJson('/api/v1/chapters')->assertOk();
 
-        $response->assertJsonCount(1, 'data');
-        $response->assertJsonPath('data.0.id', $chapterA->id);
-    }
-
-    public function test_show_404s_a_school_scoped_actor_for_another_schools_chapter(): void
-    {
-        $chapterB = Chapter::create(['book_id' => $this->bookB->id, 'name' => 'Chapter B']);
-
-        $actor = $this->actorWithPermissions(['chapters.view'], $this->schoolA->id, $this->schoolA->district_id);
-
-        $this->actingAs($actor, 'sanctum')
-            ->getJson("/api/v1/chapters/{$chapterB->id}")
-            ->assertNotFound();
-    }
-
-    public function test_store_rejects_a_school_scoped_actor_targeting_another_schools_book(): void
-    {
-        $actor = $this->actorWithPermissions(['chapters.create'], $this->schoolA->id, $this->schoolA->district_id);
-
-        $this->actingAs($actor, 'sanctum')
-            ->postJson('/api/v1/chapters', ['book_id' => $this->bookB->id, 'name' => 'Cross School Chapter'])
-            ->assertNotFound();
-    }
-
-    public function test_national_admin_still_sees_every_schools_chapters(): void
-    {
-        Chapter::create(['book_id' => $this->bookA->id, 'name' => 'Chapter A']);
-        Chapter::create(['book_id' => $this->bookB->id, 'name' => 'Chapter B']);
-
-        $actor = $this->actorWithPermissions(['chapters.view']);
-
-        $this->actingAs($actor, 'sanctum')->getJson('/api/v1/chapters')->assertOk()->assertJsonCount(2, 'data');
+        $response->assertJsonCount(2, 'data');
+        $this->assertContains($chapterA->id, collect($response->json('data'))->pluck('id')->all());
     }
 
     /**
@@ -192,7 +173,7 @@ class ChapterControllerTest extends TestCase
     public function test_index_filters_by_subject_id(): void
     {
         $scienceSubject = Subject::create(['name' => 'Science']);
-        $scienceBook = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $scienceSubject->id, 'name' => 'Science Book']);
+        $scienceBook = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $scienceSubject->id, 'name' => 'Science Book']);
 
         Chapter::create(['book_id' => $this->bookA->id, 'name' => 'Math Chapter']);
         Chapter::create(['book_id' => $scienceBook->id, 'name' => 'Science Chapter']);
@@ -218,7 +199,7 @@ class ChapterControllerTest extends TestCase
             'end_date' => '2026-12-31',
             'is_current' => true,
         ]);
-        $bookWithYear = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'academic_year_id' => $academicYear->id, 'name' => 'Book With Year']);
+        $bookWithYear = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'academic_year_id' => $academicYear->id, 'name' => 'Book With Year']);
 
         Chapter::create(['book_id' => $this->bookA->id, 'name' => 'No Year Chapter']);
         Chapter::create(['book_id' => $bookWithYear->id, 'name' => 'Year Chapter']);
@@ -233,7 +214,13 @@ class ChapterControllerTest extends TestCase
         $response->assertJsonPath('data.0.name', 'Year Chapter');
     }
 
-    public function test_actor_with_permission_can_update_a_chapter_belonging_to_a_different_schools_book(): void
+    /**
+     * Any actor holding chapters.update may update any chapter — chapters
+     * carry no school at all (reached through book, itself national; see
+     * the migration that moved books off class_version_id), so there's no
+     * "belongs to a different school" to guard against here anymore.
+     */
+    public function test_any_actor_with_the_update_permission_can_update_any_chapter(): void
     {
         $chapter = Chapter::create(['book_id' => $this->bookB->id, 'name' => 'School B Chapter']);
 

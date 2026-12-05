@@ -249,16 +249,16 @@ export default function ClassMaterialsPage() {
 
   // Only the current academic year's books, plus "evergreen" books that
   // have no academic_year_id at all — a distant year's book never shows
-  // up here even though it technically matches the subject/class version.
+  // up here even though it technically matches the subject/class/version.
   useEffect(() => {
-    if (!selectedAssignment || selectedAssignment.class_version_id === null) {
+    if (!selectedAssignment || selectedAssignment.class_id === null || selectedAssignment.version_id === null) {
       setBooks([])
       setBookId(null)
       return
     }
 
     let active = true
-    listBooks({ classVersionId: selectedAssignment.class_version_id, subjectId: selectedAssignment.subject_id })
+    listBooks({ classId: selectedAssignment.class_id, versionId: selectedAssignment.version_id, subjectId: selectedAssignment.subject_id })
       .then((result) => {
         if (!active) return
         setBooks(result.data.filter((book) => book.academic_year_id === null || book.academic_year_id === currentAcademicYearId))

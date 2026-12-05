@@ -85,8 +85,13 @@ class UpdateExamRequest extends FormRequest
                 return;
             }
 
+            $classVersion = $exam->classVersion;
+
             $chapterIds = Chapter::query()
-                ->whereHas('book', fn ($query) => $query->where('class_version_id', $exam->class_version_id)->where('subject_id', $exam->subject_id))
+                ->whereHas('book', fn ($query) => $query
+                    ->where('class_id', $classVersion?->class_id)
+                    ->where('version_id', $classVersion?->version_id)
+                    ->where('subject_id', $exam->subject_id))
                 ->pluck('id');
 
             $allowedChapterIds = $exam->randomChapters()->pluck('chapters.id');

@@ -44,10 +44,9 @@ class BookPdfControllerTest extends TestCase
         $subject = Subject::create(['name' => 'Mathematics']);
 
         $this->book = Book::create([
-            'class_version_id' => $version->id,
+            'class_id' => $version->class_id,
+            'version_id' => $version->version_id,
             'subject_id' => $subject->id,
-            'school_id' => $version->school_id,
-            'district_id' => $version->district_id,
             'name' => 'Mathematics Book',
         ]);
     }
@@ -396,58 +395,6 @@ class BookPdfControllerTest extends TestCase
 
         $this->assertCount(1, $visibleSchools);
         $this->assertSame($this->school->id, $visibleSchools->first()->id);
-    }
-
-    /**
-     * pdfDownloadLink() carries the same cross-school abort_if guard
-     * show() uses (BookController.php) — this is the exact mechanism a
-     * background security review flagged as bypassable by an unauthenticated
-     * guest. That bypass is accepted (books are public per the 2026-12-04
-     * decision), but the guard must still hold for an *authenticated*
-     * school-scoped actor, same as show()'s own regression test
-     * (BookControllerTest::test_show_404s_a_school_scoped_actor_for_another_schools_book)
-     * asserts for that method.
-     */
-    public function test_download_link_404s_a_school_scoped_actor_for_another_schools_book(): void
-    {
-        $otherSchool = School::create([
-            'division_id' => $this->school->division_id,
-            'district_id' => $this->school->district_id,
-            'upazila_id' => $this->school->upazila_id,
-            'name' => 'Other School',
-        ]);
-        // SchoolClass names are national, not school-scoped (unlike
-        // ClassVersion) — "Class 6" already exists from setUp(), so the
-        // other school's version reuses that same row rather than
-        // creating a second "Class 6".
-        $otherVersion = ClassVersion::create([
-            'class_id' => SchoolClass::where('name', 'Class 6')->value('id'),
-            'school_id' => $otherSchool->id,
-            'district_id' => $otherSchool->district_id,
-            'version_id' => Version::where('name', 'Bangla')->value('id'),
-        ]);
-        $otherBook = Book::create([
-            'class_version_id' => $otherVersion->id,
-            'subject_id' => Subject::first()->id,
-            'school_id' => $otherVersion->school_id,
-            'district_id' => $otherVersion->district_id,
-            'name' => 'Other School Book',
-        ]);
-        Storage::disk('local')->put('books/pdf/other.pdf', 'fake-pdf-bytes');
-        $otherBook->update([
-            'pdf_original_filename' => 'other.pdf',
-            'pdf_stored_path' => 'books/pdf/other.pdf',
-            'pdf_disk' => 'local',
-            'pdf_mime_type' => 'application/pdf',
-            'pdf_size_bytes' => 14,
-            'pdf_status' => 'active',
-        ]);
-
-        $actor = $this->actorWithPermissions(['books.view'], $this->school->id, $this->school->district_id);
-
-        $this->actingAs($actor, 'sanctum')
-            ->postJson("/api/v1/books/{$otherBook->id}/pdf/download-link")
-            ->assertNotFound();
     }
 
     public function test_preview_link_returns_a_working_signed_url_that_logs_access(): void

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { type SchoolClass, type Subject } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
-import { allClasses, allClassVersions, allSubjects, classSubjectPairsWithVideos, ownClassId } from '../../lib/resolveContent'
+import { allClasses, allSubjects, allVersions, classSubjectPairsWithVideos, ownClassId } from '../../lib/resolveContent'
 import { useLocale } from '../../lib/locale'
 import { pickLocalized, type Locale } from '@nep/i18n'
 import SearchableSelect from './components/SearchableSelect'
@@ -129,7 +129,7 @@ export default function VideoLecturePage() {
     let active = true
     setLoading(true)
 
-    Promise.all([allClasses(), allSubjects(), allClassVersions(), classSubjectPairsWithVideos()])
+    Promise.all([allClasses(), allSubjects(), allVersions(), classSubjectPairsWithVideos()])
       .then(([classesList, subjectsList, versions, pairs]) => {
         if (!active) return
 

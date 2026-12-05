@@ -58,18 +58,37 @@ class BookControllerTest extends TestCase
         $classA = SchoolClass::create(['name' => 'Class 6']);
         $classB = SchoolClass::create(['name' => 'Class 6 B']);
 
+        // Still two distinct, real ClassVersion rows (Shifts/Sections/etc.
+        // still need that per-school concept) — just no longer what a
+        // book is reached through. Kept only as a convenient source of a
+        // real class_id/version_id pair for each of two different classes.
         $this->versionA = ClassVersion::create(['class_id' => $classA->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
         $this->versionB = ClassVersion::create(['class_id' => $classB->id, 'school_id' => $this->schoolB->id, 'district_id' => $this->schoolB->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function bookPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'class_id' => $this->versionA->class_id,
+            'version_id' => $this->versionA->version_id,
+            'subject_id' => $this->subject->id,
+            'academic_year_id' => $this->academicYear->id,
+            'name' => 'New Book',
+        ], $overrides);
     }
 
     public function test_store_and_update_are_authorized(): void
     {
         $book = Book::create([
-            'class_version_id' => $this->versionA->id,
+            'class_id' => $this->versionA->class_id,
+            'version_id' => $this->versionA->version_id,
             'subject_id' => $this->subject->id,
             'name' => 'Existing Book',
         ]);
-        $payload = ['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'academic_year_id' => $this->academicYear->id, 'name' => 'New Book'];
+        $payload = $this->bookPayload();
 
         $denied = $this->actorWithNoPermissions($this->schoolA->id, $this->schoolA->district_id);
         $this->actingAs($denied, 'sanctum')->postJson('/api/v1/books', $payload)->assertForbidden();
@@ -91,22 +110,32 @@ class BookControllerTest extends TestCase
         $allowed = $this->actorWithPermissions(['books.create'], $this->schoolA->id, $this->schoolA->district_id);
 
         $this->actingAs($allowed, 'sanctum')
-            ->postJson('/api/v1/books', ['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'academic_year_id' => $this->academicYear->id, 'name' => 'Mathematics'])
+            ->postJson('/api/v1/books', $this->bookPayload(['name' => 'Mathematics']))
             ->assertCreated();
 
         $this->actingAs($allowed, 'sanctum')
-            ->postJson('/api/v1/books', ['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'academic_year_id' => $this->academicYear->id, 'name' => 'Mathematics Practice Book'])
+            ->postJson('/api/v1/books', $this->bookPayload(['name' => 'Mathematics Practice Book']))
             ->assertCreated();
 
-        $this->assertSame(2, Book::where('class_version_id', $this->versionA->id)->where('subject_id', $this->subject->id)->count());
+        $this->assertSame(
+            2,
+            Book::where('class_id', $this->versionA->class_id)->where('version_id', $this->versionA->version_id)->where('subject_id', $this->subject->id)->count(),
+        );
     }
 
-    public function test_actor_with_permission_can_update_a_book_belonging_to_a_different_schools_version(): void
+    /**
+     * Any actor holding books.update may update any book — books carry no
+     * school at all (see the migration that moved them off
+     * class_version_id), so there's no "belongs to a different school" to
+     * guard against here anymore.
+     */
+    public function test_any_actor_with_the_update_permission_can_update_any_book(): void
     {
         $book = Book::create([
-            'class_version_id' => $this->versionB->id,
+            'class_id' => $this->versionB->class_id,
+            'version_id' => $this->versionB->version_id,
             'subject_id' => $this->subject->id,
-            'name' => 'School B Book',
+            'name' => 'Book B',
         ]);
 
         $actor = $this->actorWithPermissions(['books.update'], $this->schoolA->id, $this->schoolA->district_id);
@@ -120,7 +149,8 @@ class BookControllerTest extends TestCase
     public function test_store_restores_a_soft_deleted_book_with_the_same_identity(): void
     {
         $book = Book::create([
-            'class_version_id' => $this->versionA->id,
+            'class_id' => $this->versionA->class_id,
+            'version_id' => $this->versionA->version_id,
             'subject_id' => $this->subject->id,
             'name' => 'Mathematics',
         ]);
@@ -129,7 +159,7 @@ class BookControllerTest extends TestCase
         $allowed = $this->actorWithPermissions(['books.create'], $this->schoolA->id, $this->schoolA->district_id);
 
         $this->actingAs($allowed, 'sanctum')
-            ->postJson('/api/v1/books', ['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'academic_year_id' => $this->academicYear->id, 'name' => 'Mathematics'])
+            ->postJson('/api/v1/books', $this->bookPayload(['name' => 'Mathematics']))
             ->assertCreated()
             ->assertJsonPath('data.id', $book->id);
     }
@@ -137,28 +167,23 @@ class BookControllerTest extends TestCase
     /**
      * The management Books page can't show which class a book belongs to
      * (or filter by it) unless the response actually carries the class —
-     * index()/show() must eager-load classVersion.schoolClass, not just
-     * classVersion.
+     * index()/show() must eager-load the class/version relations.
      */
     public function test_index_includes_the_books_class_name(): void
     {
-        Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics']);
+        Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics']);
 
         $allowed = $this->actorWithPermissions(['books.view'], $this->schoolA->id, $this->schoolA->district_id);
 
         $response = $this->actingAs($allowed, 'sanctum')->getJson('/api/v1/books')->assertOk();
 
-        $response->assertJsonPath('data.0.class_version.class.name', 'Class 6');
+        $response->assertJsonPath('data.0.class.name', 'Class 6');
     }
 
-    /**
-     * class_id filters by the class the book's class_version belongs to
-     * (via that relation), not a column Book has directly.
-     */
     public function test_index_filters_by_class_id(): void
     {
-        Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'name' => 'Class A Book']);
-        Book::create(['class_version_id' => $this->versionB->id, 'subject_id' => $this->subject->id, 'name' => 'Class B Book']);
+        Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'name' => 'Class A Book']);
+        Book::create(['class_id' => $this->versionB->class_id, 'version_id' => $this->versionB->version_id, 'subject_id' => $this->subject->id, 'name' => 'Class B Book']);
 
         $allowed = $this->actorWithPermissions(['books.view'], $this->schoolA->id, $this->schoolA->district_id);
 
@@ -172,26 +197,18 @@ class BookControllerTest extends TestCase
 
     /**
      * version_id filters by the national versions catalog (Bangla/
-     * English), not by a specific class_versions row — a book whose
-     * class_version links to the same global version as another book
-     * (even across different classes/schools) matches too.
+     * English) directly — a plain column on books itself now, not reached
+     * through any relation.
      */
     public function test_index_filters_by_the_national_version_id(): void
     {
-        $englishVersion = ClassVersion::create(['class_id' => $this->versionB->class_id, 'school_id' => $this->schoolB->id, 'district_id' => $this->schoolB->district_id, 'version_id' => Version::where('name', 'English')->value('id')]);
+        $englishVersionId = Version::where('name', 'English')->value('id');
 
-        Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'name' => 'Bangla Book (School A)']);
-        Book::create(['class_version_id' => $this->versionB->id, 'subject_id' => $this->subject->id, 'name' => 'Bangla Book (School B)']);
-        Book::create(['class_version_id' => $englishVersion->id, 'subject_id' => $this->subject->id, 'name' => 'English Book']);
+        Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'name' => 'Bangla Book (Class A)']);
+        Book::create(['class_id' => $this->versionB->class_id, 'version_id' => $this->versionB->version_id, 'subject_id' => $this->subject->id, 'name' => 'Bangla Book (Class B)']);
+        Book::create(['class_id' => $this->versionB->class_id, 'version_id' => $englishVersionId, 'subject_id' => $this->subject->id, 'name' => 'English Book']);
 
-        // Unscoped (national_admin-shaped: no school_id/district_id) —
-        // ClassVersion is TenantScoped, so whereHas('classVersion', ...)
-        // is itself narrowed by the acting user's own school/district,
-        // the same as any other query against that model. A School-A-
-        // scoped actor would correctly see only School A's Bangla book
-        // here; this test is specifically about version_id crossing
-        // school/class boundaries, so it needs an actor who can see both.
-        $allowed = $this->actorWithPermissions(['books.view']);
+        $allowed = $this->actorWithPermissions(['books.view'], $this->schoolA->id, $this->schoolA->district_id);
         $banglaId = Version::where('name', 'Bangla')->value('id');
 
         $response = $this->actingAs($allowed, 'sanctum')
@@ -200,57 +217,23 @@ class BookControllerTest extends TestCase
 
         $response->assertJsonCount(2, 'data');
         $this->assertSame(
-            ['Bangla Book (School A)', 'Bangla Book (School B)'],
+            ['Bangla Book (Class A)', 'Bangla Book (Class B)'],
             collect($response->json('data'))->pluck('name')->sort()->values()->all(),
         );
     }
 
-    public function test_index_restricts_a_school_scoped_actor_to_their_own_school(): void
+    /**
+     * Books are national content — a school-scoped actor (teacher/
+     * school_admin) sees every book regardless of which class/version it
+     * was authored under, same as a national_admin would. There is no
+     * "own school's books" subset left to restrict to.
+     */
+    public function test_a_school_scoped_actor_sees_every_book_regardless_of_class(): void
     {
-        $bookA = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'name' => 'Book A']);
-        Book::create(['class_version_id' => $this->versionB->id, 'subject_id' => $this->subject->id, 'name' => 'Book B']);
+        Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'name' => 'Book A']);
+        Book::create(['class_id' => $this->versionB->class_id, 'version_id' => $this->versionB->version_id, 'subject_id' => $this->subject->id, 'name' => 'Book B']);
 
         $actor = $this->actorWithPermissions(['books.view'], $this->schoolA->id, $this->schoolA->district_id);
-
-        $response = $this->actingAs($actor, 'sanctum')
-            ->getJson('/api/v1/books')
-            ->assertOk();
-
-        $response->assertJsonCount(1, 'data');
-        $response->assertJsonPath('data.0.id', $bookA->id);
-    }
-
-    public function test_show_404s_a_school_scoped_actor_for_another_schools_book(): void
-    {
-        $bookB = Book::create(['class_version_id' => $this->versionB->id, 'subject_id' => $this->subject->id, 'name' => 'Book B']);
-
-        $actor = $this->actorWithPermissions(['books.view'], $this->schoolA->id, $this->schoolA->district_id);
-
-        $this->actingAs($actor, 'sanctum')
-            ->getJson("/api/v1/books/{$bookB->id}")
-            ->assertNotFound();
-    }
-
-    public function test_store_rejects_a_school_scoped_actor_targeting_another_schools_class_version(): void
-    {
-        $actor = $this->actorWithPermissions(['books.create'], $this->schoolA->id, $this->schoolA->district_id);
-
-        $this->actingAs($actor, 'sanctum')
-            ->postJson('/api/v1/books', [
-                'class_version_id' => $this->versionB->id,
-                'subject_id' => $this->subject->id,
-                'academic_year_id' => $this->academicYear->id,
-                'name' => 'Cross School Book',
-            ])
-            ->assertNotFound();
-    }
-
-    public function test_national_admin_still_sees_every_schools_books(): void
-    {
-        $bookA = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'name' => 'Book A']);
-        $bookB = Book::create(['class_version_id' => $this->versionB->id, 'subject_id' => $this->subject->id, 'name' => 'Book B']);
-
-        $actor = $this->actorWithPermissions(['books.view']);
 
         $response = $this->actingAs($actor, 'sanctum')
             ->getJson('/api/v1/books')
@@ -262,7 +245,8 @@ class BookControllerTest extends TestCase
     public function test_destroy_is_blocked_while_the_book_still_has_chapters(): void
     {
         $book = Book::create([
-            'class_version_id' => $this->versionA->id,
+            'class_id' => $this->versionA->class_id,
+            'version_id' => $this->versionA->version_id,
             'subject_id' => $this->subject->id,
             'name' => 'Mathematics',
         ]);

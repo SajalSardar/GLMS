@@ -32,7 +32,7 @@ class ExamEligibleRandomQuestionIdsTest extends TestCase
         $class = SchoolClass::create(['school_id' => $school->id, 'district_id' => $school->district_id, 'name' => 'Class 6']);
         $version = ClassVersion::create(['class_id' => $class->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
         $academicYear = AcademicYear::create(['school_id' => $school->id, 'district_id' => $school->district_id, 'name' => '2026', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31']);
-        $book = Book::create(['class_version_id' => $version->id, 'subject_id' => $subject->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'name' => 'Mathematics Book']);
+        $book = Book::create(['class_id' => $version->class_id, 'version_id' => $version->version_id, 'subject_id' => $subject->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'name' => 'Mathematics Book']);
         $chapterA = Chapter::create(['book_id' => $book->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'name' => 'Chapter 1']);
         $chapterB = Chapter::create(['book_id' => $book->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'name' => 'Chapter 2']);
 

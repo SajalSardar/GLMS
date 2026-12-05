@@ -54,7 +54,7 @@ class AcademicQuestionControllerTest extends TestCase
             'district_id' => $this->school->district_id,
             'version_id' => $this->versionId,
         ]);
-        $book = Book::create(['class_version_id' => $classVersion->id, 'subject_id' => $subject->id, 'name' => "{$subject->name} Book"]);
+        $book = Book::create(['class_id' => $classVersion->class_id, 'version_id' => $classVersion->version_id, 'subject_id' => $subject->id, 'name' => "{$subject->name} Book"]);
 
         return Chapter::create(['book_id' => $book->id, 'name' => 'Prose']);
     }

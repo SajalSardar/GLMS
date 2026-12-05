@@ -162,7 +162,8 @@ class StudentDashboardControllerTest extends TestCase
         $this->version->subjects()->attach($this->subject->id);
 
         $book = Book::create([
-            'class_version_id' => $this->version->id,
+            'class_id' => $this->version->class_id,
+            'version_id' => $this->version->version_id,
             'subject_id' => $this->subject->id,
             'name' => 'Mathematics Book',
         ]);

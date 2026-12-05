@@ -43,7 +43,7 @@ class GuestExamAttemptControllerTest extends TestCase
         $class = SchoolClass::create(['name' => 'Class 6']);
         $this->version = ClassVersion::create(['class_id' => $class->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
 
-        $book = Book::create(['class_version_id' => $this->version->id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
+        $book = Book::create(['class_id' => $this->version->class_id, 'version_id' => $this->version->version_id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
         $this->chapter = Chapter::create(['book_id' => $book->id, 'name' => 'Chapter 1']);
     }
 

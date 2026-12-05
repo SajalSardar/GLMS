@@ -37,7 +37,7 @@ class StudentDashboardBuilder
         $classVersion = ClassVersion::findOrFail($classVersionId);
 
         $subjects = $classVersion->subjects->map(
-            fn (Subject $subject) => $this->buildSubjectRollup($profile, $classVersionId, $academicYearId, $subject)
+            fn (Subject $subject) => $this->buildSubjectRollup($profile, $classVersion, $academicYearId, $subject)
         )->values()->all();
 
         return [
@@ -51,13 +51,15 @@ class StudentDashboardBuilder
     /**
      * @return array<string, mixed>
      */
-    private function buildSubjectRollup(StudentProfile $profile, int $classVersionId, int $academicYearId, Subject $subject): array
+    private function buildSubjectRollup(StudentProfile $profile, ClassVersion $classVersion, int $academicYearId, Subject $subject): array
     {
         $userId = $profile->user_id;
+        $classVersionId = $classVersion->id;
 
         $chapters = Chapter::query()
             ->whereHas('book', fn ($query) => $query
-                ->where('class_version_id', $classVersionId)
+                ->where('class_id', $classVersion->class_id)
+                ->where('version_id', $classVersion->version_id)
                 ->where('subject_id', $subject->id)
                 ->where('is_active', true))
             ->orderBy('book_id')

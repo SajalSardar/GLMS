@@ -4,14 +4,14 @@ import {
   ApiError,
   listChapterVideos,
   type ChapterVideo,
-  type ClassVersion,
   type SchoolClass,
   type Subject,
+  type Version,
 } from '@nep/api-client'
 import {
   allClasses,
+  allVersions,
   chaptersWithVideosForClassAndSubject,
-  classVersionsForClass,
   subjectsForClass,
   type ChapterWithVideoCount,
 } from '../lib/resolveContent'
@@ -61,7 +61,7 @@ export default function VideoPlaylistPage() {
   // visitor to have come from VideoLecturePage first.
   const [classes, setClasses] = useState<SchoolClass[]>([])
   const [subjects, setSubjects] = useState<Subject[]>([])
-  const [versions, setVersions] = useState<ClassVersion[]>([])
+  const [versions, setVersions] = useState<Version[]>([])
 
   const [chapters, setChapters] = useState<ChapterWithVideoCount[]>([])
   const [chaptersLoading, setChaptersLoading] = useState(true)
@@ -97,7 +97,7 @@ export default function VideoPlaylistPage() {
   useEffect(() => {
     let active = true
 
-    classVersionsForClass(classId)
+    allVersions()
       .then((result) => {
         if (active) setVersions(result)
       })
@@ -108,7 +108,7 @@ export default function VideoPlaylistPage() {
     return () => {
       active = false
     }
-  }, [classId])
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -185,7 +185,7 @@ export default function VideoPlaylistPage() {
 
   const versionsById = new Map(versions.map((version) => [version.id, version]))
   const selectedChapterEntry = chapters.find((entry) => entry.chapter.id === chapterId)
-  const selectedVersion = selectedChapterEntry ? versionsById.get(selectedChapterEntry.book.class_version_id) : undefined
+  const selectedVersion = selectedChapterEntry ? versionsById.get(selectedChapterEntry.book.version_id) : undefined
   const versionName = selectedVersion ? pickLocalized(locale, selectedVersion.name, selectedVersion.bn_name) : ''
 
   const breadcrumb = [className, subjectName, versionName].filter(Boolean).join(' : ')

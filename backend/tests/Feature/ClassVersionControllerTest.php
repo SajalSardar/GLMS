@@ -108,4 +108,37 @@ class ClassVersionControllerTest extends TestCase
             'version_id' => $inactive->id,
         ])->assertStatus(422);
     }
+
+    /**
+     * index() is a public, unauthenticated route — the same TenantScope
+     * gap a school_id-less authenticated actor (e.g. national_admin) hits
+     * applies here too, so no actor at all is the simplest way to
+     * reproduce "every school's identically-named class_versions row, all
+     * nationally, with nothing to tell them apart". The fix is the
+     * 'school' field this asserts, not narrowing the query itself.
+     */
+    public function test_index_includes_the_school_to_disambiguate_identically_named_rows_across_schools(): void
+    {
+        $otherDistrict = District::create(['division_id' => $this->school->division_id, 'name' => 'Other District', 'bn_name' => 'অন্য জেলা']);
+        $otherUpazila = Upazila::create(['district_id' => $otherDistrict->id, 'name' => 'Other Upazila', 'bn_name' => 'অন্য উপজেলা']);
+        $otherSchool = School::create([
+            'division_id' => $this->school->division_id,
+            'district_id' => $otherDistrict->id,
+            'upazila_id' => $otherUpazila->id,
+            'name' => 'School B',
+        ]);
+
+        $class = SchoolClass::create(['name' => 'Class Six']);
+        ClassSchool::create(['class_id' => $class->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+        ClassSchool::create(['class_id' => $class->id, 'school_id' => $otherSchool->id, 'district_id' => $otherSchool->district_id]);
+        $bangla = Version::where('name', 'Bangla')->first();
+
+        ClassVersion::create(['class_id' => $class->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'version_id' => $bangla->id]);
+        ClassVersion::create(['class_id' => $class->id, 'school_id' => $otherSchool->id, 'district_id' => $otherSchool->district_id, 'version_id' => $bangla->id]);
+
+        $response = $this->getJson("/api/v1/class-versions?class_id={$class->id}")->assertOk();
+
+        $schoolNames = collect($response->json('data'))->pluck('school.name')->sort()->values()->all();
+        $this->assertSame(['School A', 'School B'], $schoolNames);
+    }
 }

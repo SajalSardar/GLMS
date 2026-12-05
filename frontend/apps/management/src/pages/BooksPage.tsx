@@ -9,14 +9,12 @@ import {
   listAcademicYears,
   listBooks,
   listClasses,
-  listClassVersions,
   listSubjects,
   listVersions,
   updateBook,
   uploadBookPdf,
   type AcademicYear,
   type Book,
-  type ClassVersion,
   type SchoolClass,
   type Subject,
   type Version,
@@ -48,88 +46,9 @@ function ActiveBadge({ isActive }: { isActive: boolean }) {
   )
 }
 
-// A book's "Class Version" dropdown used to list every class_versions row
-// nationally, labeled only "Bangla"/"English" — indistinguishable between
-// classes. This cascade fixes that: pick a Class first (from the national
-// list), then the Version dropdown only ever shows that one class's
-// class_versions rows, so "Bangla"/"English" alone is unambiguous again.
-// Owns its own class-scoped fetch (keyed on `classId`) since this
-// component only ever sees `values`/`onChange` through GeoCrudTable's
-// renderFields callback, not as page-level state it could otherwise
-// effect on directly.
-function ClassVersionCascadeFields({
-  classId,
-  classVersionId,
-  classes,
-  onChange,
-  fieldErrors,
-}: {
-  classId: string
-  classVersionId: string
-  classes: SchoolClass[]
-  onChange: (key: string, value: string) => void
-  fieldErrors: Record<string, string>
-}) {
-  const [classVersions, setClassVersions] = useState<ClassVersion[]>([])
-
-  useEffect(() => {
-    if (!classId) {
-      setClassVersions([])
-      return
-    }
-
-    let active = true
-
-    listClassVersions({ classId: Number(classId), perPage: 500 })
-      .then((result) => {
-        if (active) setClassVersions(result.data)
-      })
-      .catch(() => {
-        if (active) setClassVersions([])
-      })
-
-    return () => {
-      active = false
-    }
-  }, [classId])
-
-  const classOptions = classes.map((schoolClass) => ({ value: String(schoolClass.id), label: schoolClass.name }))
-  const versionOptions = classVersions.map((version) => ({ value: String(version.id), label: version.name }))
-
-  return (
-    <>
-      <GeoField label={t['management.fields.class']} required error={fieldErrors.class_id}>
-        <SearchableSelect
-          value={classId}
-          onChange={(next) => {
-            onChange('class_id', next)
-            onChange('class_version_id', '')
-          }}
-          placeholder={t['management.fields.class']}
-          searchPlaceholder={t['management.table.search']}
-          noMatchesLabel={t['management.table.noMatches']}
-          options={classOptions}
-        />
-      </GeoField>
-
-      <GeoField label={t['management.fields.version']} required error={fieldErrors.class_version_id}>
-        <SearchableSelect
-          value={classVersionId}
-          onChange={(next) => onChange('class_version_id', next)}
-          placeholder={t['management.fields.version']}
-          searchPlaceholder={t['management.table.search']}
-          noMatchesLabel={t['management.table.noMatches']}
-          options={versionOptions}
-          className={!classId ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
-        />
-      </GeoField>
-    </>
-  )
-}
-
 const initialValues = {
   class_id: '',
-  class_version_id: '',
+  version_id: '',
   subject_id: '',
   academic_year_id: '',
   name: '',
@@ -139,11 +58,12 @@ const initialValues = {
   is_active: 'true',
 }
 
-const requiredFields = ['class_id', 'class_version_id', 'subject_id', 'academic_year_id', 'name']
+const requiredFields = ['class_id', 'version_id', 'subject_id', 'academic_year_id', 'name']
 
 function toCreatePayload(values: Record<string, string>) {
   return {
-    class_version_id: Number(values.class_version_id),
+    class_id: Number(values.class_id),
+    version_id: Number(values.version_id),
     subject_id: Number(values.subject_id),
     academic_year_id: Number(values.academic_year_id),
     name: values.name,
@@ -192,9 +112,8 @@ export default function BooksPage() {
       .then((result) => setSubjects(result.data))
       .catch(() => setSubjects([]))
 
-    // The national Bangla/English catalog — used only for the top-of-page
-    // filter, which is deliberately a simple 2-option toggle rather than
-    // the per-class class_versions list the create form's cascade uses.
+    // The national Bangla/English catalog — used for both the top-of-page
+    // filter and the create form's Version picker.
     listVersions({ perPage: 10 })
       .then((result) => setVersions(result.data))
       .catch(() => setVersions([]))
@@ -237,13 +156,13 @@ export default function BooksPage() {
     {
       key: 'class',
       label: t['management.fields.class'],
-      render: (row) => row.class_version?.class?.name ?? '—',
+      render: (row) => row.class?.name ?? '—',
     },
     { key: 'subject', label: t['management.fields.subject'], render: (row) => row.subject?.name ?? row.subject_id },
     {
       key: 'version',
       label: t['management.fields.version'],
-      render: (row) => row.class_version?.name ?? row.class_version_id,
+      render: (row) => row.version?.name ?? row.version_id,
     },
     {
       key: 'academic_year',
@@ -278,14 +197,12 @@ export default function BooksPage() {
         initialValues={initialValues}
         requiredFields={requiredFields}
         valuesFromRow={(row) => ({
-          class_id: row.class_version?.class_id != null ? String(row.class_version.class_id) : '',
-          class_version_id: String(row.class_version_id),
-          // Edit-mode display only (class_id/class_version_id are immutable
-          // after creation, same as subject_id/academic_year_id below) —
-          // read straight off the row rather than re-fetched, since the
-          // cascade's own class-scoped list isn't loaded in edit mode.
-          class_name: row.class_version?.class?.name ?? '',
-          version_name: row.class_version?.name ?? '',
+          class_id: String(row.class_id),
+          version_id: String(row.version_id),
+          // Edit-mode display only (class_id/version_id are immutable
+          // after creation, same as subject_id/academic_year_id below).
+          class_name: row.class?.name ?? '',
+          version_name: row.version?.name ?? '',
           subject_id: String(row.subject_id),
           academic_year_id: row.academic_year_id ? String(row.academic_year_id) : '',
           name: row.name,
@@ -308,13 +225,29 @@ export default function BooksPage() {
                 </GeoField>
               </>
             ) : (
-              <ClassVersionCascadeFields
-                classId={values.class_id}
-                classVersionId={values.class_version_id}
-                classes={classes}
-                onChange={onChange}
-                fieldErrors={fieldErrors}
-              />
+              <>
+                <GeoField label={t['management.fields.class']} required error={fieldErrors.class_id}>
+                  <SearchableSelect
+                    value={values.class_id}
+                    onChange={(next) => onChange('class_id', next)}
+                    placeholder={t['management.fields.class']}
+                    searchPlaceholder={t['management.table.search']}
+                    noMatchesLabel={t['management.table.noMatches']}
+                    options={classes.map((schoolClass) => ({ value: String(schoolClass.id), label: schoolClass.name }))}
+                  />
+                </GeoField>
+
+                <GeoField label={t['management.fields.version']} required error={fieldErrors.version_id}>
+                  <SearchableSelect
+                    value={values.version_id}
+                    onChange={(next) => onChange('version_id', next)}
+                    placeholder={t['management.fields.version']}
+                    searchPlaceholder={t['management.table.search']}
+                    noMatchesLabel={t['management.table.noMatches']}
+                    options={versions.map((version) => ({ value: String(version.id), label: version.name }))}
+                  />
+                </GeoField>
+              </>
             )}
   
             {editingId ? (

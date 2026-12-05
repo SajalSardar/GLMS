@@ -43,7 +43,7 @@ class ExamGradingTest extends TestCase
         $subject = Subject::create(['name' => 'Math']);
         $class = SchoolClass::create(['name' => 'Class One']);
         $classVersion = ClassVersion::create(['class_id' => $class->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
-        $book = Book::create(['class_version_id' => $classVersion->id, 'subject_id' => $subject->id, 'name' => 'Book']);
+        $book = Book::create(['class_id' => $classVersion->class_id, 'version_id' => $classVersion->version_id, 'subject_id' => $subject->id, 'name' => 'Book']);
 
         return Chapter::create(['book_id' => $book->id, 'name' => 'Chapter 1']);
     }

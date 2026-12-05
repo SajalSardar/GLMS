@@ -137,10 +137,15 @@ class Exam extends Model
         // SetExamRandomChaptersRequest already requires any chapter it
         // accepts to belong to the exam's own class_version_id/subject_id,
         // so for those exams this is the exact same set as before.
+        $classVersion = $this->classVersion;
+
         $chapterIds = $allowedChapterIds->isNotEmpty()
             ? $allowedChapterIds
             : Chapter::query()
-                ->whereHas('book', fn ($query) => $query->where('class_version_id', $this->class_version_id)->where('subject_id', $this->subject_id))
+                ->whereHas('book', fn ($query) => $query
+                    ->where('class_id', $classVersion?->class_id)
+                    ->where('version_id', $classVersion?->version_id)
+                    ->where('subject_id', $this->subject_id))
                 ->pluck('id');
 
         return Question::query()

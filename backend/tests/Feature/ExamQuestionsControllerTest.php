@@ -51,7 +51,7 @@ class ExamQuestionsControllerTest extends TestCase
         $classA = SchoolClass::create(['school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => 'Class 6']);
         $this->versionA = ClassVersion::create(['class_id' => $classA->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
 
-        $book = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'school_id' => $this->versionA->school_id, 'district_id' => $this->versionA->district_id, 'name' => 'Mathematics Book']);
+        $book = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'school_id' => $this->versionA->school_id, 'district_id' => $this->versionA->district_id, 'name' => 'Mathematics Book']);
         $this->chapterA = Chapter::create(['book_id' => $book->id, 'name' => 'Chapter 1']);
 
         $academicYear = AcademicYear::create(['school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'name' => '2026', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31']);
@@ -107,7 +107,7 @@ class ExamQuestionsControllerTest extends TestCase
     public function test_set_questions_rejects_a_question_from_an_unrelated_subject(): void
     {
         $otherSubject = Subject::create(['name' => 'Science']);
-        $otherBook = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $otherSubject->id, 'school_id' => $this->versionA->school_id, 'district_id' => $this->versionA->district_id, 'name' => 'Science Book']);
+        $otherBook = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $otherSubject->id, 'school_id' => $this->versionA->school_id, 'district_id' => $this->versionA->district_id, 'name' => 'Science Book']);
         $otherChapter = Chapter::create(['book_id' => $otherBook->id, 'name' => 'Chapter 1']);
         $foreignQuestion = Question::create(['chapter_id' => $otherChapter->id, 'question_type' => 'mcq_single', 'question_text' => 'Foreign']);
 
@@ -266,7 +266,7 @@ class ExamQuestionsControllerTest extends TestCase
     public function test_set_random_chapters_rejects_a_chapter_from_an_unrelated_subject(): void
     {
         $otherSubject = Subject::create(['name' => 'Science']);
-        $otherBook = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $otherSubject->id, 'school_id' => $this->versionA->school_id, 'district_id' => $this->versionA->district_id, 'name' => 'Science Book']);
+        $otherBook = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $otherSubject->id, 'school_id' => $this->versionA->school_id, 'district_id' => $this->versionA->district_id, 'name' => 'Science Book']);
         $foreignChapter = Chapter::create(['book_id' => $otherBook->id, 'name' => 'Foreign Chapter']);
 
         $allowed = $this->actorWithPermissions(['exams.update'], $this->schoolA->id, $this->schoolA->district_id);

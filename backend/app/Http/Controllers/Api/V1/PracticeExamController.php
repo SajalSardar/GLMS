@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StorePracticeExamRequest;
 use App\Models\AcademicYear;
 use App\Models\Chapter;
+use App\Models\ClassVersion;
 use App\Models\Exam;
 use App\Models\Question;
 use Illuminate\Http\JsonResponse;
@@ -155,10 +156,12 @@ class PracticeExamController extends Controller
      * student who requested this practice exam. A guest — or an
      * authenticated actor with no usable student profile/section/shift,
      * mirroring the frontend's existing "403 falls through to guest"
-     * pattern in ExamRunnerPage.tsx — falls back to the first selected
-     * chapter's own book's class_version/school/district and the
-     * current academic year; this is cosmetic/reporting-only for a
-     * guest, since guests never reach that enrollment check at all.
+     * pattern in ExamRunnerPage.tsx — falls back to whichever school
+     * happens to offer the first selected chapter's own book's (class,
+     * version) pair (books themselves carry no school at all; see the
+     * migration that moved them off class_version_id) and the current
+     * academic year; this is cosmetic/reporting-only for a guest, since
+     * guests never reach that enrollment check at all.
      *
      * @param  list<int>  $chapterIds
      * @return array{0: int, 1: int, 2: int, 3: int}
@@ -173,12 +176,20 @@ class PracticeExamController extends Controller
             return [$shift->class_version_id, $shift->academic_year_id, $section->school_id, $section->district_id];
         }
 
-        // Book carries no school_id/district_id of its own (dropped in
-        // migration 2026_11_18_100100_drop_tenant_columns_from_books_table —
-        // only class_version_id/subject_id remain), so those two come
-        // from the book's own ClassVersion instead.
-        $firstChapter = Chapter::with('book.classVersion')->findOrFail($chapterIds[0]);
-        $classVersion = $firstChapter->book->classVersion;
+        $book = Chapter::with('book')->findOrFail($chapterIds[0])->book;
+
+        $classVersion = ClassVersion::where('class_id', $book->class_id)
+            ->where('version_id', $book->version_id)
+            ->first();
+
+        // No school currently offers this exact class/version — nothing
+        // cosmetic left to attribute the exam's tenant columns to.
+        if ($classVersion === null) {
+            throw ValidationException::withMessages([
+                'chapter_ids' => 'No school currently offers this chapter\'s class and version.',
+            ]);
+        }
+
         $academicYearId = AcademicYear::where('is_current', true)->first()?->id;
 
         // exams.academic_year_id is a NOT NULL FK: without this guard a

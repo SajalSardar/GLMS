@@ -62,8 +62,8 @@ class ChapterVideoControllerTest extends TestCase
         $this->versionA = ClassVersion::create(['class_id' => $classA->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
         $this->versionB = ClassVersion::create(['class_id' => $classB->id, 'school_id' => $this->schoolB->id, 'district_id' => $this->schoolB->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
 
-        $this->bookA = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
-        $this->bookB = Book::create(['class_version_id' => $this->versionB->id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
+        $this->bookA = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
+        $this->bookB = Book::create(['class_id' => $this->versionB->class_id, 'version_id' => $this->versionB->version_id, 'subject_id' => $this->subject->id, 'name' => 'Mathematics Book']);
 
         $this->chapterA = Chapter::create(['book_id' => $this->bookA->id, 'name' => 'Chapter 1']);
         $this->chapterB = Chapter::create(['book_id' => $this->bookB->id, 'name' => 'Chapter 1']);
@@ -111,7 +111,12 @@ class ChapterVideoControllerTest extends TestCase
             ->assertUnprocessable();
     }
 
-    public function test_actor_with_permission_can_update_a_video_belonging_to_a_different_schools_chapter(): void
+    /**
+     * Any actor holding chapter_videos.update may update any video —
+     * videos carry no school at all (reached through chapter.book, itself
+     * national; see the migration that moved books off class_version_id).
+     */
+    public function test_any_actor_with_the_update_permission_can_update_any_video(): void
     {
         $video = ChapterVideo::create([
             'chapter_id' => $this->chapterB->id,
@@ -208,17 +213,14 @@ class ChapterVideoControllerTest extends TestCase
     public function test_index_filters_by_the_national_version_id(): void
     {
         $englishVersion = ClassVersion::create(['class_id' => $this->versionB->class_id, 'school_id' => $this->schoolB->id, 'district_id' => $this->schoolB->district_id, 'version_id' => Version::where('name', 'English')->value('id')]);
-        $englishBook = Book::create(['class_version_id' => $englishVersion->id, 'subject_id' => $this->subject->id, 'name' => 'English Book']);
+        $englishBook = Book::create(['class_id' => $englishVersion->class_id, 'version_id' => $englishVersion->version_id, 'subject_id' => $this->subject->id, 'name' => 'English Book']);
         $englishChapter = Chapter::create(['book_id' => $englishBook->id, 'name' => 'Chapter 1']);
 
         $videoA = ChapterVideo::create(['chapter_id' => $this->chapterA->id, 'youtube_video_id' => 'aaaaaaaaaaa', 'title' => 'Bangla Video (School A)']);
         $videoB = ChapterVideo::create(['chapter_id' => $this->chapterB->id, 'youtube_video_id' => 'bbbbbbbbbbb', 'title' => 'Bangla Video (School B)']);
         ChapterVideo::create(['chapter_id' => $englishChapter->id, 'youtube_video_id' => 'ccccccccccc', 'title' => 'English Video']);
 
-        // Unscoped (national_admin-shaped: no school_id/district_id) —
-        // ClassVersion is TenantScoped, so whereHas(..., 'classVersion', ...)
-        // is itself narrowed by the acting user's own school/district.
-        $actor = $this->actorWithPermissions(['chapter_videos.view'], null, null);
+        $actor = $this->actorWithPermissions(['chapter_videos.view'], $this->schoolA->id, $this->schoolA->district_id);
         $banglaId = Version::where('name', 'Bangla')->value('id');
 
         $response = $this->actingAs($actor, 'sanctum')
@@ -232,51 +234,27 @@ class ChapterVideoControllerTest extends TestCase
         );
     }
 
-    public function test_index_restricts_a_school_scoped_actor_to_their_own_school(): void
+    /**
+     * Videos are national content (reached through chapter.book, itself
+     * national — see the migration that moved books off class_version_id)
+     * — a school-scoped actor sees every video regardless of which
+     * chapter it belongs to, same as a national_admin would. There is no
+     * "own school's videos" subset left to restrict to.
+     */
+    public function test_a_school_scoped_actor_sees_every_video_regardless_of_chapter(): void
     {
         $videoA = ChapterVideo::create(['chapter_id' => $this->chapterA->id, 'youtube_video_id' => 'aaaaaaaaaaa', 'title' => 'Video A']);
-        ChapterVideo::create(['chapter_id' => $this->chapterB->id, 'youtube_video_id' => 'bbbbbbbbbbb', 'title' => 'Video B']);
+        $videoB = ChapterVideo::create(['chapter_id' => $this->chapterB->id, 'youtube_video_id' => 'bbbbbbbbbbb', 'title' => 'Video B']);
 
         $actor = $this->actorWithPermissions(['chapter_videos.view'], $this->schoolA->id, $this->schoolA->district_id);
 
         $response = $this->actingAs($actor, 'sanctum')->getJson('/api/v1/chapter-videos')->assertOk();
 
-        $response->assertJsonCount(1, 'data');
-        $response->assertJsonPath('data.0.id', $videoA->id);
-    }
-
-    public function test_show_404s_a_school_scoped_actor_for_another_schools_video(): void
-    {
-        $videoB = ChapterVideo::create(['chapter_id' => $this->chapterB->id, 'youtube_video_id' => 'bbbbbbbbbbb', 'title' => 'Video B']);
-
-        $actor = $this->actorWithPermissions(['chapter_videos.view'], $this->schoolA->id, $this->schoolA->district_id);
-
-        $this->actingAs($actor, 'sanctum')
-            ->getJson("/api/v1/chapter-videos/{$videoB->id}")
-            ->assertNotFound();
-    }
-
-    public function test_store_rejects_a_school_scoped_actor_targeting_another_schools_chapter(): void
-    {
-        $actor = $this->actorWithPermissions(['chapter_videos.create'], $this->schoolA->id, $this->schoolA->district_id);
-
-        $this->actingAs($actor, 'sanctum')
-            ->postJson('/api/v1/chapter-videos', [
-                'chapter_id' => $this->chapterB->id,
-                'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ',
-                'title' => 'Cross School Video',
-            ])
-            ->assertNotFound();
-    }
-
-    public function test_national_admin_still_sees_every_schools_videos(): void
-    {
-        ChapterVideo::create(['chapter_id' => $this->chapterA->id, 'youtube_video_id' => 'aaaaaaaaaaa', 'title' => 'Video A']);
-        ChapterVideo::create(['chapter_id' => $this->chapterB->id, 'youtube_video_id' => 'bbbbbbbbbbb', 'title' => 'Video B']);
-
-        $actor = $this->actorWithPermissions(['chapter_videos.view']);
-
-        $this->actingAs($actor, 'sanctum')->getJson('/api/v1/chapter-videos')->assertOk()->assertJsonCount(2, 'data');
+        $response->assertJsonCount(2, 'data');
+        $this->assertSame(
+            [$videoA->id, $videoB->id],
+            collect($response->json('data'))->pluck('id')->sort()->values()->all(),
+        );
     }
 
     /**
@@ -285,7 +263,7 @@ class ChapterVideoControllerTest extends TestCase
     public function test_index_filters_by_subject_id(): void
     {
         $scienceSubject = Subject::create(['name' => 'Science']);
-        $scienceBook = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $scienceSubject->id, 'name' => 'Science Book']);
+        $scienceBook = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $scienceSubject->id, 'name' => 'Science Book']);
         $scienceChapter = Chapter::create(['book_id' => $scienceBook->id, 'name' => 'Chapter 1']);
 
         $mathVideo = ChapterVideo::create(['chapter_id' => $this->chapterA->id, 'youtube_video_id' => 'aaaaaaaaaaa', 'title' => 'Math Video']);
@@ -313,7 +291,7 @@ class ChapterVideoControllerTest extends TestCase
             'end_date' => '2026-12-31',
             'is_current' => true,
         ]);
-        $bookWithYear = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'academic_year_id' => $academicYear->id, 'name' => 'Book With Year']);
+        $bookWithYear = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'academic_year_id' => $academicYear->id, 'name' => 'Book With Year']);
         $chapterWithYear = Chapter::create(['book_id' => $bookWithYear->id, 'name' => 'Chapter 1']);
 
         ChapterVideo::create(['chapter_id' => $this->chapterA->id, 'youtube_video_id' => 'aaaaaaaaaaa', 'title' => 'No Year Video']);

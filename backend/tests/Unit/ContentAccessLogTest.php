@@ -30,10 +30,9 @@ class ContentAccessLogTest extends TestCase
         $subject = Subject::create(['name' => 'Mathematics']);
 
         return Book::create([
-            'class_version_id' => $version->id,
+            'class_id' => $version->class_id,
+            'version_id' => $version->version_id,
             'subject_id' => $subject->id,
-            'school_id' => $version->school_id,
-            'district_id' => $version->district_id,
             'name' => 'Mathematics Book',
         ]);
     }

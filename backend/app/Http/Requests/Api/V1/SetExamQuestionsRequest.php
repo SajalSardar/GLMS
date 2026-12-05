@@ -53,9 +53,14 @@ class SetExamQuestionsRequest extends FormRequest
                 return;
             }
 
+            $classVersion = $exam->classVersion;
+
             $matching = Question::query()
                 ->whereIn('id', $ids)
-                ->whereHas('chapter.book', fn ($query) => $query->where('class_version_id', $exam->class_version_id)->where('subject_id', $exam->subject_id))
+                ->whereHas('chapter.book', fn ($query) => $query
+                    ->where('class_id', $classVersion?->class_id)
+                    ->where('version_id', $classVersion?->version_id)
+                    ->where('subject_id', $exam->subject_id))
                 ->count();
 
             if ($matching !== count(array_unique($ids))) {

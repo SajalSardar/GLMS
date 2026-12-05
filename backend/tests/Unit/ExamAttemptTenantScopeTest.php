@@ -64,7 +64,7 @@ class ExamAttemptTenantScopeTest extends TestCase
         $this->examA = Exam::create(['class_version_id' => $versionA->id, 'subject_id' => $subject->id, 'academic_year_id' => $academicYearA->id, 'school_id' => $versionA->school_id, 'district_id' => $versionA->district_id, 'name' => 'Midterm', 'selection_mode' => 'manual']);
         $examB = Exam::create(['class_version_id' => $versionB->id, 'subject_id' => $subject->id, 'academic_year_id' => $academicYearB->id, 'school_id' => $versionB->school_id, 'district_id' => $versionB->district_id, 'name' => 'Midterm', 'selection_mode' => 'manual']);
 
-        $book = Book::create(['class_version_id' => $versionA->id, 'subject_id' => $subject->id, 'school_id' => $this->examA->school_id, 'district_id' => $this->examA->district_id, 'name' => 'Mathematics Book']);
+        $book = Book::create(['class_id' => $versionA->class_id, 'version_id' => $versionA->version_id, 'subject_id' => $subject->id, 'school_id' => $this->examA->school_id, 'district_id' => $this->examA->district_id, 'name' => 'Mathematics Book']);
         $chapter = Chapter::create(['book_id' => $book->id, 'school_id' => $this->examA->school_id, 'district_id' => $this->examA->district_id, 'name' => 'Chapter 1']);
         $this->questionA = Question::create(['chapter_id' => $chapter->id, 'school_id' => $this->examA->school_id, 'district_id' => $this->examA->district_id, 'question_type' => 'mcq_single', 'question_text' => 'Q1']);
 

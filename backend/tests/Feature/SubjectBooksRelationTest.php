@@ -30,7 +30,7 @@ class SubjectBooksRelationTest extends TestCase
         $version = ClassVersion::create(['class_id' => $class->id, 'school_id' => $school->id, 'district_id' => $school->district_id, 'version_id' => Version::where('name', 'Bangla')->value('id')]);
 
         $subject = Subject::create(['name' => 'Mathematics']);
-        Book::create(['class_version_id' => $version->id, 'subject_id' => $subject->id, 'school_id' => $version->school_id, 'district_id' => $version->district_id, 'name' => 'Mathematics Book']);
+        Book::create(['class_id' => $version->class_id, 'version_id' => $version->version_id, 'subject_id' => $subject->id, 'school_id' => $version->school_id, 'district_id' => $version->district_id, 'name' => 'Mathematics Book']);
 
         $actor = $this->actorWithPermissions(['subjects.delete'], null, null);
 

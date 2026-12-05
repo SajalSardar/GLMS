@@ -116,7 +116,7 @@ class ExamTenantScopeTest extends TestCase
 
     public function test_total_marks_sums_attached_questions_for_manual_mode(): void
     {
-        $book = Book::create(['class_version_id' => $this->versionA->id, 'subject_id' => $this->subject->id, 'school_id' => $this->versionA->school_id, 'district_id' => $this->versionA->district_id, 'name' => 'Mathematics Book']);
+        $book = Book::create(['class_id' => $this->versionA->class_id, 'version_id' => $this->versionA->version_id, 'subject_id' => $this->subject->id, 'school_id' => $this->versionA->school_id, 'district_id' => $this->versionA->district_id, 'name' => 'Mathematics Book']);
         $chapter = Chapter::create(['book_id' => $book->id, 'name' => 'Chapter 1']);
 
         $q1 = Question::create(['chapter_id' => $chapter->id, 'question_type' => 'mcq_single', 'question_text' => 'Q1', 'marks' => 2]);

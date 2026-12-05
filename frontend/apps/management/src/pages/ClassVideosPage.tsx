@@ -7,7 +7,6 @@ import {
   listChapters,
   listChapterVideos,
   listClasses,
-  listClassVersions,
   listSubjects,
   listVersions,
   updateChapterVideo,
@@ -15,7 +14,6 @@ import {
   type Book,
   type Chapter,
   type ChapterVideo,
-  type ClassVersion,
   type SchoolClass,
   type Subject,
   type Version,
@@ -36,63 +34,43 @@ function matchesSearch(title: string, bnTitle: string | null, search: string): b
 
 // A video only ever stores a chapter_id — there's no direct class/subject/
 // version/academic-year/book column to pick from. This cascade resolves a
-// Chapter from those dimensions instead: Class narrows the per-class
-// Version list (same as BooksPage's own cascade), Subject + Academic Year
-// narrow the Book list (a book is only unique per class_version+subject+
-// name, not per academic year, so more than one can still match), and the
-// chosen Book finally narrows the Chapter list.
+// Chapter from those dimensions instead: Class + Version + Subject +
+// Academic Year narrow the Book list (a book is only unique per
+// class_id+version_id+subject+name, not per academic year, so more than
+// one can still match), and the chosen Book finally narrows the Chapter
+// list.
 function ChapterVideoCascadeFields({
   classId,
-  classVersionId,
+  versionId,
   subjectId,
   academicYearId,
   bookId,
   chapterId,
   classes,
+  versions,
   subjects,
   academicYears,
   onChange,
   fieldErrors,
 }: {
   classId: string
-  classVersionId: string
+  versionId: string
   subjectId: string
   academicYearId: string
   bookId: string
   chapterId: string
   classes: SchoolClass[]
+  versions: Version[]
   subjects: Subject[]
   academicYears: AcademicYear[]
   onChange: (key: string, value: string) => void
   fieldErrors: Record<string, string>
 }) {
-  const [classVersions, setClassVersions] = useState<ClassVersion[]>([])
   const [books, setBooks] = useState<Book[]>([])
   const [chapters, setChapters] = useState<Chapter[]>([])
 
   useEffect(() => {
-    if (!classId) {
-      setClassVersions([])
-      return
-    }
-
-    let active = true
-
-    listClassVersions({ classId: Number(classId), perPage: 500 })
-      .then((result) => {
-        if (active) setClassVersions(result.data)
-      })
-      .catch(() => {
-        if (active) setClassVersions([])
-      })
-
-    return () => {
-      active = false
-    }
-  }, [classId])
-
-  useEffect(() => {
-    if (!classVersionId || !subjectId || !academicYearId) {
+    if (!classId || !versionId || !subjectId || !academicYearId) {
       setBooks([])
       return
     }
@@ -100,7 +78,8 @@ function ChapterVideoCascadeFields({
     let active = true
 
     listBooks({
-      classVersionId: Number(classVersionId),
+      classId: Number(classId),
+      versionId: Number(versionId),
       subjectId: Number(subjectId),
       academicYearId: Number(academicYearId),
     })
@@ -114,7 +93,7 @@ function ChapterVideoCascadeFields({
     return () => {
       active = false
     }
-  }, [classVersionId, subjectId, academicYearId])
+  }, [classId, versionId, subjectId, academicYearId])
 
   useEffect(() => {
     if (!bookId) {
@@ -138,12 +117,12 @@ function ChapterVideoCascadeFields({
   }, [bookId])
 
   const classOptions = classes.map((schoolClass) => ({ value: String(schoolClass.id), label: schoolClass.name }))
-  const versionOptions = classVersions.map((version) => ({ value: String(version.id), label: version.name }))
+  const versionOptions = versions.map((version) => ({ value: String(version.id), label: version.name }))
   const subjectOptions = subjects.map((subject) => ({ value: String(subject.id), label: subject.name }))
   const academicYearOptions = academicYears.map((year) => ({ value: String(year.id), label: year.name }))
   const bookOptions = books.map((book) => ({ value: String(book.id), label: book.name }))
   const chapterOptions = chapters.map((chapter) => ({ value: String(chapter.id), label: chapter.name }))
-  const bookEnabled = Boolean(classVersionId) && Boolean(subjectId) && Boolean(academicYearId)
+  const bookEnabled = Boolean(classId) && Boolean(versionId) && Boolean(subjectId) && Boolean(academicYearId)
 
   return (
     <>
@@ -152,7 +131,6 @@ function ChapterVideoCascadeFields({
           value={classId}
           onChange={(next) => {
             onChange('class_id', next)
-            onChange('class_version_id', '')
             onChange('book_id', '')
             onChange('chapter_id', '')
           }}
@@ -163,11 +141,11 @@ function ChapterVideoCascadeFields({
         />
       </GeoField>
 
-      <GeoField label={t['management.fields.version']} required error={fieldErrors.class_version_id}>
+      <GeoField label={t['management.fields.version']} required error={fieldErrors.version_id}>
         <SearchableSelect
-          value={classVersionId}
+          value={versionId}
           onChange={(next) => {
-            onChange('class_version_id', next)
+            onChange('version_id', next)
             onChange('book_id', '')
             onChange('chapter_id', '')
           }}
@@ -175,7 +153,6 @@ function ChapterVideoCascadeFields({
           searchPlaceholder={t['management.table.search']}
           noMatchesLabel={t['management.table.noMatches']}
           options={versionOptions}
-          className={!classId ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
         />
       </GeoField>
 
@@ -241,7 +218,7 @@ function ChapterVideoCascadeFields({
 
 const initialValues = {
   class_id: '',
-  class_version_id: '',
+  version_id: '',
   subject_id: '',
   academic_year_id: '',
   book_id: '',
@@ -260,7 +237,7 @@ const initialValues = {
 
 const requiredFields = [
   'class_id',
-  'class_version_id',
+  'version_id',
   'subject_id',
   'academic_year_id',
   'book_id',
@@ -285,10 +262,8 @@ export default function ClassVideosPage() {
       .then((result) => setSubjects(result.data))
       .catch(() => setSubjects([]))
 
-    // The national Bangla/English catalog — used only for the top-of-page
-    // filter, same reasoning as BooksPage/AllChaptersPage: a simple
-    // 2-option toggle rather than the per-class class_versions list the
-    // create form's cascade uses.
+    // The national Bangla/English catalog — used for both the top-of-page
+    // filter and the create form's Version picker.
     listVersions({ perPage: 10 })
       .then((result) => setVersions(result.data))
       .catch(() => setVersions([]))
@@ -310,7 +285,7 @@ export default function ClassVideosPage() {
     {
       key: 'class',
       label: t['management.fields.class'],
-      render: (row) => row.chapter?.book?.class_version?.class?.name ?? '—',
+      render: (row) => row.chapter?.book?.class?.name ?? '—',
     },
     {
       key: 'subject',
@@ -320,7 +295,7 @@ export default function ClassVideosPage() {
     {
       key: 'version',
       label: t['management.fields.version'],
-      render: (row) => row.chapter?.book?.class_version?.name ?? '—',
+      render: (row) => row.chapter?.book?.version?.name ?? '—',
     },
     {
       key: 'academic_year',
@@ -364,8 +339,8 @@ export default function ClassVideosPage() {
         // class/subject/version/academic-year/book fields.
         chapter_name: row.chapter?.name ?? '',
         book_name: row.chapter?.book?.name ?? '',
-        class_name: row.chapter?.book?.class_version?.class?.name ?? '',
-        version_name: row.chapter?.book?.class_version?.name ?? '',
+        class_name: row.chapter?.book?.class?.name ?? '',
+        version_name: row.chapter?.book?.version?.name ?? '',
         subject_name: row.chapter?.book?.subject?.name ?? '',
         academic_year_name: row.chapter?.book?.academic_year?.name ?? '',
         // Real values (not blanked) — GeoCrudTable's requiredFields check
@@ -373,8 +348,8 @@ export default function ClassVideosPage() {
         // fields are immutable on update anyway (the update payload below
         // never sends them), so keeping the actual ids here just satisfies
         // that validation without changing what's sent to the server.
-        class_id: row.chapter?.book?.class_version?.class_id != null ? String(row.chapter.book.class_version.class_id) : '',
-        class_version_id: row.chapter?.book ? String(row.chapter.book.class_version_id) : '',
+        class_id: row.chapter?.book ? String(row.chapter.book.class_id) : '',
+        version_id: row.chapter?.book ? String(row.chapter.book.version_id) : '',
         subject_id: row.chapter?.book ? String(row.chapter.book.subject_id) : '',
         academic_year_id: row.chapter?.book?.academic_year_id ? String(row.chapter.book.academic_year_id) : '',
         book_id: row.chapter ? String(row.chapter.book_id) : '',
@@ -421,12 +396,13 @@ export default function ClassVideosPage() {
           ) : (
             <ChapterVideoCascadeFields
               classId={values.class_id}
-              classVersionId={values.class_version_id}
+              versionId={values.version_id}
               subjectId={values.subject_id}
               academicYearId={values.academic_year_id}
               bookId={values.book_id}
               chapterId={values.chapter_id}
               classes={classes}
+              versions={versions}
               subjects={subjects}
               academicYears={academicYears}
               onChange={onChange}

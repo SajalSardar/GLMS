@@ -26,6 +26,7 @@ import {
 } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { getCommonStrings } from '@nep/i18n'
+import { classVersionLabel } from '../components/classVersionOptions'
 import DateTimePickerField from '../components/DateTimePickerField'
 import GeoCrudTable, { GeoField, toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
 import SearchableSelect from '../components/SearchableSelect'
@@ -41,11 +42,12 @@ function matchesSearch(name: string, bnName: string | null, search: string): boo
 }
 
 // Class -> this school's ClassVersion — same cascade as BooksPage's
-// ClassVersionCascadeFields (and the same known ambiguity it documents:
-// the Version dropdown is labeled only "Bangla"/"English", indistinguishable
-// between schools when several share a class). class_version_id/subject_id/
-// academic_year_id/selection_mode are immutable after creation, so this
-// cascade only ever renders on create — edit mode shows them as fixed text.
+// ClassVersionCascadeFields, including the same classVersionLabel()
+// disambiguation (see that helper's own comment) for a school_id-less
+// actor who sees every school's class_versions row nationally.
+// class_version_id/subject_id/academic_year_id/selection_mode are
+// immutable after creation, so this cascade only ever renders on create —
+// edit mode shows them as fixed text.
 function ExamCascadeFields({
   schoolClassId,
   classVersionId,
@@ -104,7 +106,10 @@ function ExamCascadeFields({
           placeholder={t['management.fields.classVersion']}
           searchPlaceholder={t['management.table.search']}
           noMatchesLabel={t['management.table.noMatches']}
-          options={classVersions.map((version) => ({ value: String(version.id), label: version.name }))}
+          options={classVersions.map((version) => ({
+            value: String(version.id),
+            label: classVersionLabel(classVersions, version),
+          }))}
           className={!schoolClassId ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
         />
       </GeoField>
