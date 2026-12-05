@@ -1249,6 +1249,7 @@
   "management.questionBank.colClass": "Class",
   "management.questionBank.colSubject": "Subject",
   "management.questionBank.colChapter": "Chapter",
+  "management.questionBank.colQuestion": "Question",
   "management.questionBank.colType": "Type",
   "management.questionBank.colMarks": "Marks",
   "management.questionBank.colActive": "Active",

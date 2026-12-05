@@ -24,6 +24,23 @@ import { inputClass } from '../components/styles'
 
 const t = getCommonStrings('en')
 
+// cq/mcq isn't an id-based filter like every other GeoCrudTable parent
+// filter, but the shared component only knows how to filter by a numeric
+// id — so this maps the two question_type values onto fake ids 1/2
+// purely for that picker, converted back to the real string in fetchPage.
+const TYPE_FILTER_OPTIONS: Array<{ id: number; value: AcademicQuestionType; label: string }> = [
+  { id: 1, value: 'cq', label: t['management.questionBank.typeCq'] },
+  { id: 2, value: 'mcq', label: t['management.questionBank.typeMcq'] },
+]
+
+// Strips HTML tags and collapses whitespace for a compact plain-text
+// table-cell preview of the rich (HTML) question_text — not meant to be a
+// full HTML parser.
+function questionPreview(html: string): string {
+  const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  return text.length > 120 ? `${text.slice(0, 120)}…` : text
+}
+
 const initialValues = {
   school_class_id: '',
   subject_id: '',
@@ -173,8 +190,7 @@ export default function AcademicQuestionsPage() {
   const columns: GeoColumn<AcademicQuestion>[] = [
     { key: 'class', label: t['management.questionBank.colClass'], render: (row) => row.school_class?.name ?? '—' },
     { key: 'subject', label: t['management.questionBank.colSubject'], render: (row) => row.subject?.name ?? '—' },
-    { key: 'version', label: t['management.fields.version'], render: (row) => row.version?.name ?? '—' },
-    { key: 'chapter', label: t['management.questionBank.colChapter'], render: (row) => row.chapter?.name ?? '—' },
+    { key: 'question', label: t['management.questionBank.colQuestion'], render: (row) => questionPreview(row.question_text) },
     {
       key: 'type',
       label: t['management.questionBank.colType'],
@@ -302,6 +318,7 @@ export default function AcademicQuestionsPage() {
         listAcademicQuestions({
           schoolClassId: filters.parentId,
           subjectId: filters.secondaryParentId,
+          questionType: TYPE_FILTER_OPTIONS.find((option) => option.id === filters.tertiaryParentId)?.value,
           page,
           search: filters.search,
         }, token ?? undefined)
@@ -352,6 +369,11 @@ export default function AcademicQuestionsPage() {
         label: t['management.fields.subject'],
         allLabel: t['management.fields.allSubjects'],
         options: subjects.map((subject) => ({ id: subject.id, label: subject.name })),
+      }}
+      tertiaryFilter={{
+        label: t['management.questionBank.colType'],
+        allLabel: t['management.questionBank.allTypes'],
+        options: TYPE_FILTER_OPTIONS.map(({ id, label }) => ({ id, label })),
       }}
     />
   )

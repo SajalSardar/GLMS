@@ -1249,6 +1249,7 @@
   "management.questionBank.colClass": "শ্রেণি",
   "management.questionBank.colSubject": "বিষয়",
   "management.questionBank.colChapter": "অধ্যায়",
+  "management.questionBank.colQuestion": "প্রশ্ন",
   "management.questionBank.colType": "ধরন",
   "management.questionBank.colMarks": "নম্বর",
   "management.questionBank.colActive": "সক্রিয়",
