@@ -110,12 +110,12 @@ function initialSelectionFromState(state: unknown): InitialSelection | null {
 // The chapter pool is deliberately merged across every school's version of
 // the chosen class — this is a global/national practice exam, not scoped to
 // the student's own school, so the label intentionally omits which school a
-// chapter came from (unlike e.g. VideoPlaylistPage's version chip).
+// chapter came from (unlike e.g. VideoPlaylistPage's version chip). Just the
+// chapter's own name — the student already picked the subject one step
+// earlier, so repeating the book's (subject's) name on every row here is
+// redundant.
 function chapterLabel(entry: ChapterWithBook, locale: Locale): string {
-  const chapterName = pickLocalized(locale, entry.chapter.name, entry.chapter.bn_name)
-  const bookName = pickLocalized(locale, entry.book.name, entry.book.bn_name)
-
-  return `${chapterName} — ${bookName}`
+  return pickLocalized(locale, entry.chapter.name, entry.chapter.bn_name)
 }
 
 // Dashboard-only variant of the public website's ExamsPage (src/pages/
@@ -422,22 +422,26 @@ export default function ExamsPage() {
             <p className="mt-2 text-sm text-primary-600">{t['student.practiceExam.noChapters']}</p>
           )}
 
-          <div className="mt-3 flex flex-col gap-2">
-            {chapters.map((entry) => (
-              <label
-                key={entry.chapter.id}
-                className="flex items-center gap-3 rounded-md border border-primary-100 px-4 py-3 text-sm text-primary-800"
-              >
-                <input
-                  type="checkbox"
-                  className="h-4 w-4"
-                  checked={checkedChapterIds.has(entry.chapter.id)}
-                  onChange={(event) => toggleChapter(entry.chapter.id, event.target.checked)}
-                />
-                {chapterLabel(entry, locale)}
-              </label>
-            ))}
-          </div>
+          {chapters.length > 0 && (
+            <div className="mt-3 h-80 overflow-y-auto rounded-md border border-primary-100 p-3">
+              <div className="flex flex-col gap-2">
+                {chapters.map((entry) => (
+                  <label
+                    key={entry.chapter.id}
+                    className="flex items-center gap-3 rounded-md border border-primary-100 px-4 py-3 text-sm text-primary-800"
+                  >
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4"
+                      checked={checkedChapterIds.has(entry.chapter.id)}
+                      onChange={(event) => toggleChapter(entry.chapter.id, event.target.checked)}
+                    />
+                    {chapterLabel(entry, locale)}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
 
           {hint && <WarningAlert message={hint} />}
 
