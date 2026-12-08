@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ApiError, getMe, getStudentProfile, updateMyPassword, type GuardianRelation, type Me, type StudentProfile } from '@nep/api-client'
+import { ApiError, getMe, getStudentProfile, updateMe, updateMyPassword, type GuardianRelation, type Me, type StudentProfile } from '@nep/api-client'
 import { pickLocalized } from '@nep/i18n'
 import { useAuth } from '@nep/auth'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
@@ -28,11 +28,10 @@ function SectionCard({ title, children }: { title: string; children: ReactNode }
   )
 }
 
-// Read-only — the student portal never lets a student (or guardian)
-// change their own name/email/phone/academic record from here, only
-// their password (see ChangePasswordForm below). Account identity comes
-// from /me (whoever is actually authenticated — the guardian themselves,
-// for a guardian session), the rest from the active student profile.
+// Read-only for a student session — a student can only change their
+// password here (see ChangePasswordForm below), never their own name/
+// email/phone. Account identity comes from /me (whoever is actually
+// authenticated).
 function AccountInfoView({ me, t }: { me: Me; t: ReturnType<typeof useLocale>['t'] }) {
   return (
     <SectionCard title={t['student.profile.accountInfo']}>
@@ -41,6 +40,94 @@ function AccountInfoView({ me, t }: { me: Me; t: ReturnType<typeof useLocale>['t
       <Field label={t['student.profile.email']} value={me.email ?? t['student.profile.notAvailable']} />
       <Field label={t['student.profile.phone']} value={me.phone ?? t['student.profile.notAvailable']} />
     </SectionCard>
+  )
+}
+
+// Editable — unlike a student session, a guardian session may update
+// their own account details (the child's record below stays read-only
+// either way; only the signed-in guardian's own identity is editable).
+function AccountInfoForm({
+  me,
+  onUpdated,
+  t,
+}: {
+  me: Me
+  onUpdated: (me: Me) => void
+  t: ReturnType<typeof useLocale>['t']
+}) {
+  const { token, setName } = useAuth()
+  const [name, setNameField] = useState(me.name)
+  const [bnName, setBnName] = useState(me.bn_name ?? '')
+  const [email, setEmail] = useState(me.email ?? '')
+  const [phone, setPhone] = useState(me.phone ?? '')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  async function handleSubmit() {
+    if (!token) return
+
+    setSubmitting(true)
+    setErrors({})
+    setFormError(null)
+    setSuccess(false)
+
+    try {
+      const result = await updateMe({ name, bn_name: bnName || null, email: email || null, phone: phone || null }, token)
+      onUpdated(result.data)
+      setName(result.data.name)
+      setSuccess(true)
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.errors) {
+        const mapped: Record<string, string> = {}
+        for (const [key, messages] of Object.entries(caught.errors)) {
+          mapped[key] = messages[0]
+        }
+        setErrors(mapped)
+      } else {
+        setFormError(caught instanceof Error ? caught.message : String(caught))
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="rounded-md bg-white p-5 shadow-sm md:p-6">
+      <h3 className="mb-4 text-base font-semibold text-gray-800">{t['student.profile.accountInfo']}</h3>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium text-gray-700">{t['student.profile.name']}</span>
+          <input className={inputClass} value={name} onChange={(event) => setNameField(event.target.value)} />
+          {errors.name && <span className="text-xs text-danger-500">{errors.name}</span>}
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium text-gray-700">{t['student.profile.bnName']}</span>
+          <input className={inputClass} value={bnName} onChange={(event) => setBnName(event.target.value)} />
+          {errors.bn_name && <span className="text-xs text-danger-500">{errors.bn_name}</span>}
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium text-gray-700">{t['student.profile.email']}</span>
+          <input className={inputClass} type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+          {errors.email && <span className="text-xs text-danger-500">{errors.email}</span>}
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium text-gray-700">{t['student.profile.phone']}</span>
+          <input className={inputClass} value={phone} onChange={(event) => setPhone(event.target.value)} />
+          {errors.phone && <span className="text-xs text-danger-500">{errors.phone}</span>}
+        </label>
+      </div>
+
+      {formError && <p className="mt-4 rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{formError}</p>}
+      {success && <p className="mt-4 rounded-md bg-success-50 px-4 py-3 text-sm text-success-700">{t['student.profile.updateSuccess']}</p>}
+
+      <div className="mt-5">
+        <button type="button" className={buttonPrimary} onClick={handleSubmit} disabled={submitting}>
+          {submitting ? t['student.profile.saving'] : t['student.profile.save']}
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -200,9 +287,10 @@ function ChangePasswordForm({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
 }
 
 export default function MyProfilePage() {
-  const { token } = useAuth()
+  const { token, role } = useAuth()
   const { t, locale } = useLocale()
   const { studentProfileId } = useActiveStudentProfile()
+  const isGuardian = role === 'parent_guardian'
   const [me, setMe] = useState<Me | null>(null)
   const [profile, setProfile] = useState<StudentProfile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -245,10 +333,10 @@ export default function MyProfilePage() {
     <section className="space-y-5 px-4 py-6 lg:px-6">
       <div>
         <h2 className="text-xl font-semibold text-gray-800">{t['student.profile.title']}</h2>
-        <p className="mt-1 text-sm text-gray-500">{t['student.profile.subtitle']}</p>
+        <p className="mt-1 text-sm text-gray-500">{t[isGuardian ? 'student.profile.subtitleGuardian' : 'student.profile.subtitle']}</p>
       </div>
 
-      {me && <AccountInfoView me={me} t={t} />}
+      {me && (isGuardian ? <AccountInfoForm me={me} onUpdated={setMe} t={t} /> : <AccountInfoView me={me} t={t} />)}
 
       {loading && <p className="text-sm text-gray-500">{t['student.profile.loading']}</p>}
 

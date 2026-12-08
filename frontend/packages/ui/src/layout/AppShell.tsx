@@ -26,6 +26,11 @@ export interface AppShellProps {
   // left of the account menu — optional so existing consumers (management)
   // are unaffected.
   headerExtra?: ReactNode
+  // Extra content rendered in the sidebar, between the logo and the nav
+  // items — e.g. the student portal's "currently viewing" child banner for
+  // a guardian session. Optional, same as headerExtra, so existing
+  // consumers are unaffected.
+  sidebarExtra?: ReactNode
   // Override the <main> wrapper's classes. Defaults to this shell's own
   // p-4 lg:p-6 padding; a consumer whose pages already carry their own
   // outer padding (because those same pages also render under a second,
@@ -212,6 +217,7 @@ export default function AppShell({
   onLogout,
   logoutLabel = 'Logout',
   headerExtra,
+  sidebarExtra,
   mainClassName = 'flex-1 p-4 lg:p-6',
 }: AppShellProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
@@ -240,6 +246,7 @@ export default function AppShell({
             <span className="material-symbols-outlined !text-[22px] leading-none">close</span>
           </button>
         </div>
+        {sidebarExtra && <div className="px-4 pt-4">{sidebarExtra}</div>}
         <nav className="px-4 py-5" aria-label="Primary">
           <Sidebar items={navItems} />
         </nav>

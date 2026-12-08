@@ -1,9 +1,59 @@
-import { logout as apiLogout } from '@nep/api-client'
+import { useEffect, useState } from 'react'
+import { listMyChildren, logout as apiLogout, type StudentProfile } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import type { Locale } from '@nep/i18n'
+import { pickLocalized } from '@nep/i18n'
 import { AppShell, type SidebarItem } from '@nep/ui'
+import { useGuardianChild } from '../lib/guardianChild'
 import { useLocale } from '../lib/locale'
 import GuardianChildSwitcher from './GuardianChildSwitcher'
+
+// The guardian's currently-selected child, highlighted above the nav
+// items — so which child's data every dashboard page is scoped to is
+// always visible, not just reachable via the header's "switch child"
+// link. Re-fetches the guardian's full children list on every mount
+// rather than threading the name through GuardianChildContext — that
+// list is small and already fetched the same way on SelectChildPage, and
+// keeping the context to a bare id avoids also having to persist the
+// name across a page reload.
+function SelectedChildBanner({ label }: { label: string }) {
+  const { token } = useAuth()
+  const { selectedChildId } = useGuardianChild()
+  const { locale } = useLocale()
+  const [child, setChild] = useState<StudentProfile | null>(null)
+
+  useEffect(() => {
+    if (!token || !selectedChildId) {
+      setChild(null)
+      return
+    }
+
+    let active = true
+
+    listMyChildren(token)
+      .then((result) => {
+        if (active) setChild(result.data.find((candidate) => candidate.id === selectedChildId) ?? null)
+      })
+      .catch(() => {
+        if (active) setChild(null)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [token, selectedChildId])
+
+  if (!child) return null
+
+  return (
+    <div className="rounded-md border border-primary-200 bg-primary-50 px-3 py-2.5">
+      <p className="text-[11px] font-medium tracking-wide text-primary-500 uppercase">{label}</p>
+      <p className="truncate text-sm font-semibold text-primary-800">
+        {pickLocalized(locale, child.user?.name, child.user?.bn_name) || child.student_id}
+      </p>
+    </div>
+  )
+}
 
 function LanguageSwitcher({
   locale,
@@ -97,6 +147,7 @@ export default function StudentAppShell() {
       onLogout={handleLogout}
       logoutLabel={t['student.nav.logout']}
       mainClassName="flex-1"
+      sidebarExtra={isGuardian ? <SelectedChildBanner label={t['student.guardian.viewing']} /> : undefined}
       headerExtra={
         <div className="flex flex-wrap items-center gap-2">
           {isGuardian && <GuardianChildSwitcher label={t['student.guardian.switchChild']} />}
