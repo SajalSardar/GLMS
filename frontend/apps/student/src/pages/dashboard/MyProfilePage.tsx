@@ -141,6 +141,8 @@ function StudentInfoView({ profile, t, locale }: { profile: StudentProfile; t: R
 
   return (
     <SectionCard title={t['student.profile.studentInfo']}>
+      <Field label={t['student.profile.name']} value={profile.user?.name ?? na} />
+      <Field label={t['student.profile.bnName']} value={profile.user?.bn_name ?? na} />
       <Field label={t['student.profile.school']} value={profile.school ? pickLocalized(locale, profile.school.name, profile.school.bn_name) : na} />
       <Field label={t['student.profile.district']} value={profile.district ? pickLocalized(locale, profile.district.name, profile.district.bn_name) : na} />
       <Field label={t['student.profile.class']} value={profile.class ? pickLocalized(locale, profile.class.name, profile.class.bn_name) : na} />
