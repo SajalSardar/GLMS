@@ -7,6 +7,9 @@ use App\Models\ClassVersion;
 use App\Models\District;
 use App\Models\Division;
 use App\Models\Guardian;
+use App\Models\GuardianUser;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Section;
@@ -261,6 +264,95 @@ class StudentProfileAuthorizationTest extends TestCase
         $response->assertJsonPath('data.0.guardians.0.id', $guardian->id);
         $response->assertJsonPath('data.0.guardians.0.relation', 'father');
         $response->assertJsonPath('data.0.guardians.0.is_primary', true);
+    }
+
+    /**
+     * Regression test: student_profiles.view is held broadly by the
+     * student role (see RolePermissionSeeder), for the self-lookup
+     * useActiveStudentProfile() does via listStudentProfiles({userId}) —
+     * index() must pin a StudentUser's query to their own row regardless
+     * of the user_id filter they supply, or any student could list any
+     * other student's full profile just by passing a different id.
+     */
+    public function test_index_for_a_student_ignores_the_user_id_filter_and_only_returns_their_own_profile(): void
+    {
+        $self = StudentUser::factory()->create(['school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+        $ownProfile = StudentProfile::create(['user_id' => $self->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+
+        $other = StudentUser::factory()->create(['school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+        StudentProfile::create(['user_id' => $other->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+
+        $role = Role::create(['name' => 'student_index_scope_test', 'label' => 'Student']);
+        $permission = Permission::firstOrCreate(['name' => 'student_profiles.view'], ['label' => 'View student profiles']);
+        $role->permissions()->attach($permission);
+        $self->update(['role_id' => $role->id]);
+
+        $response = $this->actingAs($self, 'sanctum')
+            ->getJson("/api/v1/student-profiles?user_id={$other->id}")
+            ->assertOk();
+
+        $response->assertJsonCount(1, 'data');
+        $response->assertJsonPath('data.0.id', $ownProfile->id);
+    }
+
+    /**
+     * Same scoping, for the parent_guardian role: index() must restrict
+     * the result set to only the guardian's own linked children.
+     */
+    public function test_index_for_a_guardian_only_returns_their_linked_childrens_profiles(): void
+    {
+        $role = Role::create(['name' => 'guardian_index_scope_test', 'label' => 'Guardian']);
+        $permission = Permission::firstOrCreate(['name' => 'student_profiles.view'], ['label' => 'View student profiles']);
+        $role->permissions()->attach($permission);
+
+        $guardianUser = GuardianUser::factory()->create([
+            'role_id' => $role->id,
+            'school_id' => $this->school->id,
+            'district_id' => $this->school->district_id,
+        ]);
+        $guardian = Guardian::create(['user_id' => $guardianUser->id, 'name' => 'Guardian', 'phone' => '01700000003']);
+
+        $childUser = StudentUser::factory()->create(['school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+        $linkedChild = StudentProfile::create(['user_id' => $childUser->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+        $guardian->students()->attach($linkedChild->id, ['relation' => 'father', 'is_primary' => true]);
+
+        $otherUser = StudentUser::factory()->create(['school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+        StudentProfile::create(['user_id' => $otherUser->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+
+        $response = $this->actingAs($guardianUser, 'sanctum')
+            ->getJson('/api/v1/student-profiles')
+            ->assertOk();
+
+        $response->assertJsonCount(1, 'data');
+        $response->assertJsonPath('data.0.id', $linkedChild->id);
+    }
+
+    /**
+     * End-to-end regression test for the same show() IDOR: a student's
+     * own token must still fetch their own profile, but must get a 403
+     * (not their data) for any other student's.
+     */
+    public function test_show_for_a_student_is_forbidden_for_another_students_profile(): void
+    {
+        $self = StudentUser::factory()->create(['school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+        $ownProfile = StudentProfile::create(['user_id' => $self->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+
+        $other = StudentUser::factory()->create(['school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+        $othersProfile = StudentProfile::create(['user_id' => $other->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id]);
+
+        $role = Role::create(['name' => 'student_show_scope_test', 'label' => 'Student']);
+        $permission = Permission::firstOrCreate(['name' => 'student_profiles.view'], ['label' => 'View student profiles']);
+        $role->permissions()->attach($permission);
+        $self->update(['role_id' => $role->id]);
+
+        $this->actingAs($self, 'sanctum')
+            ->getJson("/api/v1/student-profiles/{$ownProfile->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $ownProfile->id);
+
+        $this->actingAs($self, 'sanctum')
+            ->getJson("/api/v1/student-profiles/{$othersProfile->id}")
+            ->assertForbidden();
     }
 
     /**

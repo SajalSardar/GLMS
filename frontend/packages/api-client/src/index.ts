@@ -2280,6 +2280,17 @@ export function listMyChildren(token: string): Promise<{ data: StudentProfile[] 
   })
 }
 
+// A single profile with its full detail (school/district/class/section/
+// guardians eager-loaded — see StudentProfileController::show()). A
+// student gets this for their own profile only, a guardian only for a
+// linked child (StudentProfilePolicy::view()); staff with
+// student_profiles.view get any.
+export function getStudentProfile(id: number, token: string): Promise<{ data: StudentProfile }> {
+  return apiFetch<{ data: StudentProfile }>(`/student-profiles/${id}`, {
+    headers: authHeaders(token),
+  })
+}
+
 export function createStudentProfile(payload: StudentProfilePayload, token: string): Promise<{ data: StudentProfile }> {
   return createGeo<StudentProfile, StudentProfilePayload>('student-profiles', payload, token)
 }

@@ -10,6 +10,7 @@ use App\Http\Requests\Api\V1\UpdateStudentProfileRequest;
 use App\Http\Resources\Api\V1\StudentProfileResource;
 use App\Http\Resources\Api\V1\StudentSectionTransferResource;
 use App\Models\ClassSchool;
+use App\Models\GuardianUser;
 use App\Models\Scopes\TenantScope;
 use App\Models\Section;
 use App\Models\StudentProfile;
@@ -37,14 +38,30 @@ class StudentProfileController extends Controller
     {
         $this->authorize('viewAny', StudentProfile::class);
 
-        $profiles = StudentProfile::query()
-            ->with(['user', 'school', 'district', 'schoolClass', 'section', 'guardians'])
-            ->when($request->integer('school_id'), fn ($query, $schoolId) => $query->where('school_id', $schoolId))
-            ->when($request->integer('district_id'), fn ($query, $districtId) => $query->where('district_id', $districtId))
-            ->when($request->integer('class_id'), fn ($query, $classId) => $query->where('class_id', $classId))
-            ->when($request->integer('user_id'), fn ($query, $userId) => $query->where('user_id', $userId))
-            ->orderBy('id')
-            ->paginate($request->integer('per_page', 15));
+        $actor = $request->user();
+        $query = StudentProfile::query()->with(['user', 'school', 'district', 'schoolClass', 'section', 'guardians']);
+
+        if ($actor instanceof StudentUser) {
+            // student_profiles.view is held broadly by the student role
+            // (see RolePermissionSeeder) for the self-lookup every
+            // student-portal dashboard page does via
+            // useActiveStudentProfile() — without pinning the query to
+            // the actor's own row here, any filter a student supplied (or
+            // omitted) would return every other student's full profile
+            // too, same as StudentProfilePolicy::view() had to guard
+            // against for show().
+            $query->where('user_id', $actor->id);
+        } elseif ($actor instanceof GuardianUser) {
+            $query->whereIn('id', $actor->profile?->students()->pluck('student_profiles.id') ?? []);
+        } else {
+            $query
+                ->when($request->integer('school_id'), fn ($q, $schoolId) => $q->where('school_id', $schoolId))
+                ->when($request->integer('district_id'), fn ($q, $districtId) => $q->where('district_id', $districtId))
+                ->when($request->integer('class_id'), fn ($q, $classId) => $q->where('class_id', $classId))
+                ->when($request->integer('user_id'), fn ($q, $userId) => $q->where('user_id', $userId));
+        }
+
+        $profiles = $query->orderBy('id')->paginate($request->integer('per_page', 15));
 
         return StudentProfileResource::collection($profiles);
     }

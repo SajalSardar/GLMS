@@ -14,8 +14,29 @@ class StudentProfilePolicy
         return $user->hasPermission('student_profiles.view');
     }
 
+    /**
+     * student_profiles.view is held broadly by the student and
+     * parent_guardian roles too (see RolePermissionSeeder) — for the
+     * self/linked-child lookup every student-portal dashboard page does
+     * via useActiveStudentProfile(), not for browsing other students. A
+     * bare permission check here would let any student view any other
+     * student's full profile (DOB, blood group, home address, guardians'
+     * contact info) by id, and any guardian any non-linked student's —
+     * the same pitfall viewDashboard() above already guards against for
+     * its own ability. Staff roles (national_admin, school_admin,
+     * district_officer, auditor, teacher, office_staff) are never a
+     * StudentUser or GuardianUser, so their access is unchanged.
+     */
     public function view(Authenticatable $user, StudentProfile $profile): bool
     {
+        if ($user instanceof StudentUser) {
+            return $user->getAuthIdentifier() === $profile->user_id;
+        }
+
+        if ($user instanceof GuardianUser) {
+            return $user->profile !== null && $user->profile->students()->where('student_profiles.id', $profile->id)->exists();
+        }
+
         return $user->hasPermission('student_profiles.view');
     }
 
