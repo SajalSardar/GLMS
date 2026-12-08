@@ -869,6 +869,7 @@
   "management.attendance.statusPresent": "P",
   "management.attendance.statusAbsent": "A",
   "management.attendance.statusLeave": "L",
+  "management.attendance.print": "Print",
 
   "management.publishResults.title": "Publish Exam Results",
   "management.publishResults.selectSection": "Select section",

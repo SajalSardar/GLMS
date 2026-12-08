@@ -869,6 +869,7 @@
   "management.attendance.statusPresent": "উ",
   "management.attendance.statusAbsent": "অ",
   "management.attendance.statusLeave": "ছ",
+  "management.attendance.print": "প্রিন্ট করুন",
 
   "management.publishResults.title": "পরীক্ষার ফলাফল প্রকাশ করুন",
   "management.publishResults.selectSection": "শাখা নির্বাচন করুন",

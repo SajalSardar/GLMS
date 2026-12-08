@@ -230,9 +230,16 @@ export default function AttendanceReportPage() {
 
   return (
     <section>
-      <h1 className="text-2xl font-bold text-gray-900">{t['management.attendance.title']}</h1>
+      <style>{`
+        @media print {
+          @page { size: A4 landscape; margin: 10mm; }
+          body { background: white !important; }
+        }
+      `}</style>
 
-      <div className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-white p-4 shadow-sm">
+      <h1 className="text-2xl font-bold text-gray-900 print:hidden">{t['management.attendance.title']}</h1>
+
+      <div className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-white p-4 shadow-sm print:hidden">
         <label className="flex w-full flex-col gap-1.5 text-sm sm:w-auto">
           <span className="font-medium text-gray-700">{t['management.attendance.selectSchool']}</span>
           <SearchableSelect
@@ -294,6 +301,15 @@ export default function AttendanceReportPage() {
             }}
           />
         </label>
+
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-300"
+        >
+          <span className="material-symbols-outlined !text-[18px] leading-none">print</span>
+          {t['management.attendance.print']}
+        </button>
       </div>
 
       {!effectiveSectionId && <p className="mt-6 text-sm text-gray-500">{t['management.attendance.noSection']}</p>}
@@ -305,7 +321,7 @@ export default function AttendanceReportPage() {
       )}
 
       {effectiveSectionId && !loading && report && report.students.length > 0 && (
-        <div className="mt-4 rounded-md bg-white p-5 shadow-sm">
+        <div className="mt-4 rounded-md bg-white p-5 shadow-sm print:mt-0 print:rounded-none print:p-0 print:shadow-none">
           <div className="mb-4 text-center text-sm text-gray-700">
             <p className="text-base font-semibold text-gray-900">{report.section.school_name}</p>
             {report.section.school_address && <p className="text-xs text-gray-500">{report.section.school_address}</p>}
@@ -321,7 +337,7 @@ export default function AttendanceReportPage() {
             )}
           </div>
 
-          <div className="max-h-[28rem] overflow-x-auto overflow-y-auto rounded-md border border-gray-100">
+          <div className="max-h-[28rem] overflow-x-auto overflow-y-auto rounded-md border border-gray-100 print:max-h-none print:overflow-visible print:border-none">
             <table className="w-full text-xs">
               <thead className="font-medium tracking-wide text-gray-500 uppercase">
                 <tr>
