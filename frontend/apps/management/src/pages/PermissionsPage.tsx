@@ -1,7 +1,7 @@
 import { listPermissions, type Permission } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { getCommonStrings } from '@nep/i18n'
-import GeoCrudTable, { toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
+import GeoCrudTable, { toClientPage, type GeoColumn } from '../components/GeoCrudTable'
 
 const t = getCommonStrings('en')
 
@@ -23,7 +23,7 @@ export default function PermissionsPage() {
     <GeoCrudTable<Permission>
       title={t['management.permissions.title']}
       columns={columns}
-      fetchPage={(_page, filters) => {
+      fetchPage={(page, filters) => {
         if (!token) return Promise.reject(new Error('Not authenticated'))
 
         const search = filters.search.trim().toLowerCase()
@@ -36,7 +36,7 @@ export default function PermissionsPage() {
               )
             : result.data
 
-          return toSinglePage(filtered)
+          return toClientPage(filtered, page)
         })
       }}
       deleteRow={() => Promise.resolve()}

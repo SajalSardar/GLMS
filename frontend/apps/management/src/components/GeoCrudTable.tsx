@@ -39,6 +39,23 @@ export function toSinglePage<T>(items: T[]): PaginatedResponse<T> {
   }
 }
 
+// Same unpaginated-endpoint situation as toSinglePage above, but for a
+// catalog that can grow past one screen (e.g. the 172-row permission
+// catalog) — slices the full array into real pages of `perPage` size so
+// GeoCrudTable's pagination controls actually page through it, instead of
+// rendering every row on a single fake "page 1 of 1".
+export function toClientPage<T>(items: T[], page: number, perPage = 15): PaginatedResponse<T> {
+  const total = items.length
+  const lastPage = Math.max(1, Math.ceil(total / perPage))
+  const currentPage = Math.min(Math.max(1, page), lastPage)
+  const start = (currentPage - 1) * perPage
+
+  return {
+    data: items.slice(start, start + perPage),
+    meta: { current_page: currentPage, last_page: lastPage, per_page: perPage, total },
+  }
+}
+
 export function GeoField({
   label,
   required,
