@@ -2237,10 +2237,9 @@ export interface StudentProfilePayload {
   // Only meaningful on create — a first section assignment, not a move.
   // The server derives class_id/shift_id/class_version_id from it and
   // ignores a separately-submitted class_id when this is set. Changing
-  // an existing profile's section is a different action server-side
-  // (POST /student-profiles/{id}/transfer-section, not wrapped here yet)
-  // — sending this on an update is a no-op (UpdateStudentProfileRequest
-  // doesn't accept it).
+  // an existing profile's section is a different action server-side —
+  // see transferStudentSection() below — sending this on an update is a
+  // no-op (UpdateStudentProfileRequest doesn't accept it).
   section_id?: number | null
   student_id?: string | null
   roll_number?: string | null
@@ -2291,6 +2290,35 @@ export function updateStudentProfile(
   token: string,
 ): Promise<{ data: StudentProfile }> {
   return updateGeo<StudentProfile, Partial<Omit<StudentProfilePayload, 'user_id'>>>('student-profiles', id, payload, token)
+}
+
+export interface StudentSectionTransfer {
+  id: number
+  student_profile_id: number
+  from_section_id: number | null
+  to_section_id: number
+  transferred_by: number | null
+  reason: string | null
+  transferred_at: string | null
+}
+
+// Moves an existing profile to a different section — the only supported
+// way to change class_id/class_version_id/shift_id/section_id after
+// creation (StudentProfileController::transferSection()). Unlike a plain
+// updateStudentProfile() call, the server derives class_id/shift_id/
+// class_version_id from the target section itself, checks section
+// capacity and roll-number collisions, and records a StudentSectionTransfer
+// audit row — all in one transaction.
+export function transferStudentSection(
+  studentProfileId: number,
+  payload: { to_section_id: number; reason?: string | null; override_capacity?: boolean },
+  token: string,
+): Promise<{ data: StudentSectionTransfer }> {
+  return apiFetch<{ data: StudentSectionTransfer }>(`/student-profiles/${studentProfileId}/transfer-section`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  })
 }
 
 export interface TeacherStudentGuardian {

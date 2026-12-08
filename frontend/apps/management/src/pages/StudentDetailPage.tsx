@@ -14,6 +14,7 @@ import {
   listSections,
   listShifts,
   listStudentProfiles,
+  transferStudentSection,
   updateGuardian,
   updateStudentProfile,
   updateStudentUser,
@@ -85,9 +86,10 @@ const emptyValues: Record<string, string> = {
   password: '',
   school_id: '',
   class_id: '',
-  // Create-only — a first section assignment, not a move. See
-  // StudentForm's class_version_id/shift_id/section_id GeoFields and
-  // handleSave's profilePayload for why only section_id is ever sent.
+  // On create, a first section assignment (sent via profilePayload.
+  // section_id). On edit, changing these moves the student to a
+  // different section via the dedicated transferStudentSection() call —
+  // see handleSave.
   class_version_id: '',
   shift_id: '',
   section_id: '',
@@ -110,6 +112,9 @@ function valuesFromStudentAndProfile(student: StudentUser, profile: StudentProfi
     password: '',
     school_id: student.school ? String(student.school.id) : '',
     class_id: profile?.class_id != null ? String(profile.class_id) : '',
+    class_version_id: profile?.class_version_id != null ? String(profile.class_version_id) : '',
+    shift_id: profile?.shift_id != null ? String(profile.shift_id) : '',
+    section_id: profile?.section_id != null ? String(profile.section_id) : '',
     student_id: profile?.student_id ?? '',
     roll_number: profile?.roll_number ?? '',
     admission_date: profile?.admission_date ?? '',
@@ -285,11 +290,13 @@ function StudentForm({
   isCreate: boolean
   schoolOptions: Array<{ value: string; label: string }>
   classOptions: Array<{ value: string; label: string }>
-  // Create-only cascade (Class -> Class Version -> Shift -> Section),
-  // already scoped to the selected school — filtered here by whichever
-  // of class_id/class_version_id/shift_id is currently selected, the
-  // same way SchoolDetailPage's AddHierarchyModal filters its own copy
-  // of this chain.
+  // Class -> Class Version -> Shift -> Section cascade, scoped to the
+  // selected school and filtered here by whichever of class_id/
+  // class_version_id/shift_id is currently selected, the same way
+  // SchoolDetailPage's AddHierarchyModal filters its own copy of this
+  // chain. On create this is the student's first section assignment; on
+  // edit, changing it moves the student via transferStudentSection() —
+  // see handleSave.
   classVersions: ClassVersion[]
   shifts: Shift[]
   sections: Section[]
@@ -392,64 +399,62 @@ function StudentForm({
           />
         </GeoField>
 
-        {isCreate && (
-          <>
-            <GeoField label={t['management.fields.classVersion']} error={fieldErrors.class_version_id}>
-              <SearchableSelect
-                value={values.class_version_id}
-                onChange={(next) => {
-                  onChange('class_version_id', next)
-                  onChange('shift_id', '')
-                  onChange('section_id', '')
-                }}
-                placeholder={t['management.fields.classVersion']}
-                searchPlaceholder={t['management.table.search']}
-                noMatchesLabel={t['management.table.noMatches']}
-                options={versionOptions}
-                className={!values.class_id ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
-              />
-            </GeoField>
+        <GeoField label={t['management.fields.classVersion']} error={fieldErrors.class_version_id}>
+          <SearchableSelect
+            value={values.class_version_id}
+            onChange={(next) => {
+              onChange('class_version_id', next)
+              onChange('shift_id', '')
+              onChange('section_id', '')
+            }}
+            placeholder={t['management.fields.classVersion']}
+            searchPlaceholder={t['management.table.search']}
+            noMatchesLabel={t['management.table.noMatches']}
+            options={versionOptions}
+            className={!values.class_id ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
+          />
+        </GeoField>
 
-            <GeoField label={t['management.fields.shift']} error={fieldErrors.shift_id}>
-              <SearchableSelect
-                value={values.shift_id}
-                onChange={(next) => {
-                  onChange('shift_id', next)
-                  onChange('section_id', '')
-                }}
-                placeholder={t['management.fields.shift']}
-                searchPlaceholder={t['management.table.search']}
-                noMatchesLabel={t['management.table.noMatches']}
-                options={shiftOptions}
-                className={!values.class_version_id ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
-              />
-            </GeoField>
+        <GeoField label={t['management.fields.shift']} error={fieldErrors.shift_id}>
+          <SearchableSelect
+            value={values.shift_id}
+            onChange={(next) => {
+              onChange('shift_id', next)
+              onChange('section_id', '')
+            }}
+            placeholder={t['management.fields.shift']}
+            searchPlaceholder={t['management.table.search']}
+            noMatchesLabel={t['management.table.noMatches']}
+            options={shiftOptions}
+            className={!values.class_version_id ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
+          />
+        </GeoField>
 
-            <GeoField label={t['management.fields.section']} error={fieldErrors.section_id}>
-              <SearchableSelect
-                value={values.section_id}
-                onChange={(next) => onChange('section_id', next)}
-                placeholder={t['management.fields.section']}
-                searchPlaceholder={t['management.table.search']}
-                noMatchesLabel={t['management.table.noMatches']}
-                options={sectionOptions}
-                className={!values.shift_id ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
-              />
-            </GeoField>
-          </>
-        )}
+        <GeoField label={t['management.fields.section']} error={fieldErrors.section_id}>
+          <SearchableSelect
+            value={values.section_id}
+            onChange={(next) => onChange('section_id', next)}
+            placeholder={t['management.fields.section']}
+            searchPlaceholder={t['management.table.search']}
+            noMatchesLabel={t['management.table.noMatches']}
+            options={sectionOptions}
+            className={!values.shift_id ? `${inputClass} cursor-not-allowed opacity-60` : undefined}
+          />
+        </GeoField>
 
-        <GeoField label={t['management.fields.studentId']} error={fieldErrors.student_id}>
+        {/* Server-generated and immutable through this form once a profile
+            exists — correcting it (vs. moving the student) isn't a
+            supported action, so it's always shown read-only, same as
+            School above. */}
+        <GeoField label={t['management.fields.studentId']}>
           {isCreate ? (
             <p className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2 text-sm text-gray-500">
               {t['management.fields.studentIdAutoHint']}
             </p>
           ) : (
-            <input
-              className={inputClass}
-              value={values.student_id}
-              onChange={(event) => onChange('student_id', event.target.value)}
-            />
+            <p className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+              {values.student_id || '—'}
+            </p>
           )}
         </GeoField>
 
@@ -1157,9 +1162,10 @@ export default function StudentDetailPage() {
   }, [values.school_id])
 
   useEffect(() => {
-    // Only needed on the Add Student page — an existing profile's
-    // section is changed via the dedicated transfer flow, not this form.
-    if (!isCreate || !values.school_id) {
+    // Needed on both the Add and Edit forms now that the cascade is
+    // editable in both — scoped to the (fixed, in edit mode) school, same
+    // as schoolClasses above.
+    if (!values.school_id) {
       return
     }
 
@@ -1188,7 +1194,7 @@ export default function StudentDetailPage() {
     return () => {
       active = false
     }
-  }, [isCreate, values.school_id])
+  }, [values.school_id])
 
   const schoolOptions = schools.map((school) => ({ value: String(school.id), label: schoolLabel(school) }))
   // Derived rather than reset via the effect above: with no school
@@ -1225,6 +1231,13 @@ export default function StudentDetailPage() {
     const missing: Record<string, string> = {}
     if (!values.name.trim()) missing.name = REQUIRED_MESSAGE
     if (isCreate && !values.password.trim()) missing.password = REQUIRED_MESSAGE
+    // Editing an existing profile that already has a section: the Class/
+    // Version/Shift/Section cascade resets everything below whichever
+    // level changes (see StudentForm's onChange handlers), so a blank
+    // section_id here means the user started changing the student's
+    // class but didn't finish picking a new section — block the save
+    // rather than silently leaving class_id and section_id mismatched.
+    if (!isCreate && profile?.section_id != null && !values.section_id) missing.section_id = REQUIRED_MESSAGE
 
     // Each guardian card is entirely optional, but a name and phone are
     // both needed to create that guardian — so a card left half-filled
@@ -1265,15 +1278,15 @@ export default function StudentDetailPage() {
         // Create-only: a first section assignment, not a move — the
         // server derives class_id/shift_id/class_version_id from it and
         // ignores the class_id above when this is set (see
-        // StudentProfileController::store()). Sending it on an update is
-        // a no-op (UpdateStudentProfileRequest doesn't accept it), but
-        // kept out explicitly anyway for clarity.
+        // StudentProfileController::store()). On edit, a changed section
+        // is instead submitted via transferStudentSection() below, once
+        // this call succeeds — sending it here would be a no-op
+        // (UpdateStudentProfileRequest doesn't accept it).
         ...(isCreate ? { section_id: values.section_id ? Number(values.section_id) : null } : {}),
-        // student_id is never sent on create — it's always server-
-        // generated (StoreStudentProfileRequest rejects a client-
-        // supplied value outright); only an edit of an already-created
-        // profile can touch it, to correct a mistake.
-        ...(isCreate ? {} : { student_id: values.student_id || null }),
+        // student_id is always server-generated and never sent — on
+        // create, StoreStudentProfileRequest rejects a client-supplied
+        // value outright; on edit, the Student ID field is read-only
+        // (see StudentForm).
         roll_number: values.roll_number || null,
         admission_date: values.admission_date || null,
         date_of_birth: values.date_of_birth || null,
@@ -1323,6 +1336,15 @@ export default function StudentDetailPage() {
       try {
         if (profile) {
           await updateStudentProfile(profile.id, profilePayload, token)
+
+          // A completed cascade pointing at a different section than the
+          // one loaded — move the student there via the dedicated,
+          // audited endpoint (capacity + roll-number checks, a
+          // StudentSectionTransfer row) rather than a bare class_id write.
+          const nextSectionId = values.section_id ? Number(values.section_id) : null
+          if (nextSectionId !== null && nextSectionId !== profile.section_id) {
+            await transferStudentSection(profile.id, { to_section_id: nextSectionId }, token)
+          }
         } else if (savedProfileId !== null) {
           await updateStudentProfile(savedProfileId, profilePayload, token)
         } else if (isCreate || hasProfileData) {
@@ -1340,7 +1362,10 @@ export default function StudentDetailPage() {
         if (error instanceof ApiError && error.errors) {
           const mapped: Record<string, string> = {}
           for (const [key, messages] of Object.entries(error.errors)) {
-            mapped[key] = messages[0]
+            // transferStudentSection's errors are keyed by its own
+            // to_section_id field — remap to section_id so they land
+            // under the form's Section GeoField instead of being dropped.
+            mapped[key === 'to_section_id' ? 'section_id' : key] = messages[0]
           }
           setFieldErrors(mapped)
           showToast({ type: 'error', message: error.message })
@@ -1547,9 +1572,9 @@ export default function StudentDetailPage() {
                 isCreate={false}
                 schoolOptions={schoolOptions}
                 classOptions={classOptions}
-                classVersions={[]}
-                shifts={[]}
-                sections={[]}
+                classVersions={classVersions}
+                shifts={shifts}
+                sections={sections}
               />
 
               {formError && <p className="rounded-md bg-danger-50 px-4 py-3 text-sm text-danger-600">{formError}</p>}

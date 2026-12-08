@@ -38,7 +38,7 @@ class StudentProfileController extends Controller
         $this->authorize('viewAny', StudentProfile::class);
 
         $profiles = StudentProfile::query()
-            ->with(['user', 'school', 'district', 'schoolClass', 'guardians'])
+            ->with(['user', 'school', 'district', 'schoolClass', 'section', 'guardians'])
             ->when($request->integer('school_id'), fn ($query, $schoolId) => $query->where('school_id', $schoolId))
             ->when($request->integer('district_id'), fn ($query, $districtId) => $query->where('district_id', $districtId))
             ->when($request->integer('class_id'), fn ($query, $classId) => $query->where('class_id', $classId))
@@ -130,7 +130,7 @@ class StudentProfileController extends Controller
     {
         $this->authorize('view', $student_profile);
 
-        return new StudentProfileResource($student_profile->load(['user', 'school', 'district', 'schoolClass', 'guardians']));
+        return new StudentProfileResource($student_profile->load(['user', 'school', 'district', 'schoolClass', 'section', 'guardians']));
     }
 
     /**
@@ -197,7 +197,7 @@ class StudentProfileController extends Controller
             $profile = StudentProfile::create($attributes);
         }
 
-        return (new StudentProfileResource($profile->load(['user', 'school', 'district', 'schoolClass'])))
+        return (new StudentProfileResource($profile->load(['user', 'school', 'district', 'schoolClass', 'section'])))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
@@ -217,7 +217,7 @@ class StudentProfileController extends Controller
 
         $student_profile->update($data);
 
-        return new StudentProfileResource($student_profile->load(['user', 'school', 'district', 'schoolClass']));
+        return new StudentProfileResource($student_profile->load(['user', 'school', 'district', 'schoolClass', 'section']));
     }
 
     /**
