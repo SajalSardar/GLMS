@@ -145,7 +145,18 @@ class SectionBackfillSeeder extends Seeder
                 );
             });
 
-            StudentProfile::where('class_id', $class->id)->where('school_id', $schoolId)->update(['section_id' => $section->id]);
+            // shift_id/class_version_id are denormalized from section_id
+            // (see StudentProfileController::transferSection()) — this is
+            // a raw backfill, not a call through that endpoint, so all
+            // three must be set together here or ClassRoutineController::
+            // mine()'s exact-match lookup on all three columns will never
+            // find a profile backfilled by an older version of this
+            // seeder that only set section_id.
+            StudentProfile::where('class_id', $class->id)->where('school_id', $schoolId)->update([
+                'section_id' => $section->id,
+                'shift_id' => $shift->id,
+                'class_version_id' => $version->id,
+            ]);
         });
     }
 }
