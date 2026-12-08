@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from '@nep/auth'
 import { LocaleProvider } from './lib/locale'
-import { GuardianChildProvider } from './lib/guardianChild'
+import { GuardianChildProvider, useGuardianChild } from './lib/guardianChild'
 import SiteShell from './components/SiteShell'
 import StudentAppShell from './components/StudentAppShell'
 import LandingLogin from './pages/LandingLogin'
@@ -73,6 +73,20 @@ function RequireNotGuardian() {
   return role === 'parent_guardian' ? <Navigate to="/dashboard" replace /> : <Outlet />
 }
 
+// Every child-scoped dashboard page reads useActiveStudentProfile()'s
+// studentProfileId and silently renders empty/loading-forever when it's
+// null — which it always is for a guardian with more than one linked
+// child until they actually pick one on SelectChildPage. Nothing in the
+// sidebar (StudentAppShell) disables those links in the meantime, so a
+// guardian could click straight into a dead page. This catches that the
+// same way RequireNotGuardian catches a guardian hitting /video-lecture:
+// redirect back to the picker instead of rendering nothing.
+function RequireChildSelected() {
+  const { role } = useAuth()
+  const { selectedChildId } = useGuardianChild()
+  return role === 'parent_guardian' && selectedChildId === null ? <Navigate to="/select-child" replace /> : <Outlet />
+}
+
 function App() {
   return (
     <LocaleProvider>
@@ -88,15 +102,17 @@ function App() {
               <Route element={<StudentAreaShell />}>
                 <Route element={<RequireAuth />}>
                   <Route path="select-child" element={<SelectChildPage />} />
-                  <Route path="dashboard" element={<DashboardHomePage />} />
-                  <Route path="class-materials" element={<DashboardClassMaterialsPage />} />
-                  <Route path="class-routine" element={<DashboardClassRoutinePage />} />
-                  <Route path="class-exams" element={<DashboardClassExamsPage />} />
-                  <Route path="leave-application" element={<DashboardLeaveApplicationPage />} />
                   <Route path="holidays" element={<DashboardHolidayCalendarPage />} />
-                  <Route path="attendance" element={<DashboardAttendancePage />} />
-                  <Route path="results" element={<DashboardResultsPage />} />
-                  <Route path="profile" element={<DashboardMyProfilePage />} />
+                  <Route element={<RequireChildSelected />}>
+                    <Route path="dashboard" element={<DashboardHomePage />} />
+                    <Route path="class-materials" element={<DashboardClassMaterialsPage />} />
+                    <Route path="class-routine" element={<DashboardClassRoutinePage />} />
+                    <Route path="class-exams" element={<DashboardClassExamsPage />} />
+                    <Route path="leave-application" element={<DashboardLeaveApplicationPage />} />
+                    <Route path="attendance" element={<DashboardAttendancePage />} />
+                    <Route path="results" element={<DashboardResultsPage />} />
+                    <Route path="profile" element={<DashboardMyProfilePage />} />
+                  </Route>
                 </Route>
                 <Route path="books" element={<BooksRoute />} />
                 <Route path="books/:id" element={<BookDetailPage />} />
