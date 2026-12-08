@@ -343,7 +343,10 @@ export default function MyProfilePage() {
       {!loading && profile && (
         <>
           <StudentInfoView profile={profile} t={t} locale={locale} />
-          <GuardiansView profile={profile} t={t} />
+          {/* A guardian viewing their child's profile already knows who
+              the child's guardians are — this section is only useful to
+              the student themselves. */}
+          {!isGuardian && <GuardiansView profile={profile} t={t} />}
         </>
       )}
 
