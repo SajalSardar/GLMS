@@ -51,6 +51,15 @@ function isEnglishSubjectPaper(paper: QuestionPaper): boolean {
   return paper.subject?.name === 'English'
 }
 
+const BANGLA_DIGITS = '০১২৩৪৫৬৭৮৯'
+
+// Auto-numbered questions (no custom serial_label) follow the same
+// medium convention as optionLetter() below — Bangla digits unless the
+// paper's subject is English.
+function toBanglaDigits(value: string): string {
+  return value.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[Number(digit)]!)
+}
+
 // ক/খ/গ/ঘ are four consecutive Unicode code points (U+0995..U+0998) —
 // exactly matching the 4-option MCQ shape, same convention as the
 // sample exam papers this feature's design was based on; A/B/C/D for
@@ -124,7 +133,7 @@ function PrintableQuestionPaper({ paper }: { paper: QuestionPaper }) {
           }
 
           questionNumber += 1
-          const displayNumber = item.serial_label ?? String(questionNumber)
+          const displayNumber = item.serial_label ?? (english ? String(questionNumber) : toBanglaDigits(String(questionNumber)))
 
           return (
             <div key={item.id} style={indentStyle} className="flex items-start justify-between gap-4">

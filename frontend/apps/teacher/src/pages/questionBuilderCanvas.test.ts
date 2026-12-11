@@ -34,7 +34,7 @@ describe('addQuestionToCanvas', () => {
       type: 'question',
       questionType: 'cq',
       questionText: 'Explain photosynthesis.',
-      marks: 7,
+      marks: '7',
       indentLevel: 0,
     })
     expect(result[0].uid).toBeTruthy()
@@ -82,7 +82,7 @@ describe('removeCanvasItem', () => {
   it('removes exactly the item with the matching uid', () => {
     const items: CanvasItem[] = [
       { uid: 'a', type: 'heading', text: 'Prose', indentLevel: 0 },
-      { uid: 'b', type: 'question', questionType: 'cq', questionText: 'Q', marks: 5, indentLevel: 0 },
+      { uid: 'b', type: 'question', questionType: 'cq', questionText: 'Q', marks: '5', indentLevel: 0 },
     ]
 
     expect(removeCanvasItem(items, 'a')).toEqual([items[1]])
@@ -125,8 +125,8 @@ describe('reorderCanvasItems', () => {
 describe('setQuestionText', () => {
   it('edits the wording of the matching item, leaving others untouched', () => {
     const items: CanvasItem[] = [
-      { uid: 'a', type: 'question', questionType: 'cq', questionText: 'Original', marks: 5, indentLevel: 0 },
-      { uid: 'b', type: 'question', questionType: 'cq', questionText: 'Other', marks: 5, indentLevel: 0 },
+      { uid: 'a', type: 'question', questionType: 'cq', questionText: 'Original', marks: '5', indentLevel: 0 },
+      { uid: 'b', type: 'question', questionType: 'cq', questionText: 'Other', marks: '5', indentLevel: 0 },
     ]
 
     const result = setQuestionText(items, 'a', 'Edited for this paper only')
@@ -138,7 +138,7 @@ describe('setQuestionText', () => {
 
 describe('setQuestionOption', () => {
   it('sets one option by index, defaulting the other three to empty strings', () => {
-    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'mcq', questionText: 'Q', marks: 1, options: null, indentLevel: 0 }]
+    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'mcq', questionText: 'Q', marks: '1', options: null, indentLevel: 0 }]
 
     const result = setQuestionOption(items, 'a', 2, 'Paris')
 
@@ -147,7 +147,7 @@ describe('setQuestionOption', () => {
 
   it('updates just the given index of an existing options array', () => {
     const items: CanvasItem[] = [
-      { uid: 'a', type: 'question', questionType: 'mcq', questionText: 'Q', marks: 1, options: ['a', 'b', 'c', 'd'], indentLevel: 0 },
+      { uid: 'a', type: 'question', questionType: 'mcq', questionText: 'Q', marks: '1', options: ['a', 'b', 'c', 'd'], indentLevel: 0 },
     ]
 
     const result = setQuestionOption(items, 'a', 0, 'z')
@@ -159,29 +159,36 @@ describe('setQuestionOption', () => {
 describe('setQuestionMarks', () => {
   it('sets the marks on the matching item, leaving others untouched', () => {
     const items: CanvasItem[] = [
-      { uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: 10, indentLevel: 0 },
-      { uid: 'b', type: 'question', questionType: 'cq', questionText: 'Q', marks: 10, indentLevel: 0 },
+      { uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: '10', indentLevel: 0 },
+      { uid: 'b', type: 'question', questionType: 'cq', questionText: 'Q', marks: '10', indentLevel: 0 },
     ]
 
     const result = setQuestionMarks(items, 'a', '15')
 
-    expect(result[0].marks).toBe(15)
-    expect(result[1].marks).toBe(10)
+    expect(result[0].marks).toBe('15')
+    expect(result[1].marks).toBe('10')
   })
 
   it('clears back to undefined for an empty value', () => {
-    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: 15, indentLevel: 0 }]
+    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: '15', indentLevel: 0 }]
 
     expect(setQuestionMarks(items, 'a', '')[0].marks).toBeUndefined()
     expect(setQuestionMarks(items, 'a', '   ')[0].marks).toBeUndefined()
+  })
+
+  it('stores Bangla digits exactly as typed, with no script conversion', () => {
+    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: '5', indentLevel: 0 }]
+
+    expect(setQuestionMarks(items, 'a', '১৫')[0].marks).toBe('১৫')
+    expect(setQuestionMarks(items, 'a', '১০')[0].marks).toBe('১০')
   })
 })
 
 describe('setQuestionSerialLabel', () => {
   it('sets the label on the matching item, leaving others untouched', () => {
     const items: CanvasItem[] = [
-      { uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: 5, indentLevel: 0 },
-      { uid: 'b', type: 'question', questionType: 'cq', questionText: 'Q', marks: 5, indentLevel: 0 },
+      { uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: '5', indentLevel: 0 },
+      { uid: 'b', type: 'question', questionType: 'cq', questionText: 'Q', marks: '5', indentLevel: 0 },
     ]
 
     const result = setQuestionSerialLabel(items, 'a', '1(a)')
@@ -191,7 +198,7 @@ describe('setQuestionSerialLabel', () => {
   })
 
   it('clears the label back to undefined (auto-number) for an empty value', () => {
-    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: 5, serialLabel: '1(a)', indentLevel: 0 }]
+    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: '5', serialLabel: '1(a)', indentLevel: 0 }]
 
     expect(setQuestionSerialLabel(items, 'a', '')[0].serialLabel).toBeUndefined()
     expect(setQuestionSerialLabel(items, 'a', '   ')[0].serialLabel).toBeUndefined()
@@ -200,7 +207,7 @@ describe('setQuestionSerialLabel', () => {
 
 describe('indentItem / outdentItem', () => {
   it('increases and decreases the indent level of the matching item', () => {
-    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: 5, indentLevel: 0 }]
+    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: '5', indentLevel: 0 }]
 
     const indented = indentItem(items, 'a')
     expect(indented[0].indentLevel).toBe(1)
@@ -210,13 +217,13 @@ describe('indentItem / outdentItem', () => {
   })
 
   it('never goes below 0', () => {
-    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: 5, indentLevel: 0 }]
+    const items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: '5', indentLevel: 0 }]
 
     expect(outdentItem(items, 'a')[0].indentLevel).toBe(0)
   })
 
   it('caps at the maximum indent level', () => {
-    let items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: 5, indentLevel: 0 }]
+    let items: CanvasItem[] = [{ uid: 'a', type: 'question', questionType: 'cq', questionText: 'Q', marks: '5', indentLevel: 0 }]
 
     for (let i = 0; i < 10; i += 1) {
       items = indentItem(items, 'a')

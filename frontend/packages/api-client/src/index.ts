@@ -3724,7 +3724,7 @@ export interface QuestionPaperItem {
   question_type: AcademicQuestionType | null
   question_text: string | null
   options: string[] | null
-  marks: number | null
+  marks: string | null
   serial_label: string | null
   text_content: string | null
 }
@@ -3737,7 +3737,7 @@ export interface QuestionPaperItemInput {
   question_type?: AcademicQuestionType | null
   question_text?: string | null
   options?: string[] | null
-  marks?: number | null
+  marks?: string | null
   serial_label?: string | null
   indent_level?: number
   text_content?: string | null

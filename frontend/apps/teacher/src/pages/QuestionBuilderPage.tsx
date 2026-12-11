@@ -98,6 +98,25 @@ function sanitizeDigitInput(value: string): string {
   return value.replace(/[^0-9০-৯]/g, '')
 }
 
+const BANGLA_DIGITS = '০১২৩৪৫৬৭৮৯'
+
+// Auto-numbered serial labels (no custom serial_label typed) follow the
+// same medium convention PrintableQuestionPaper/isEnglishSubjectPaper
+// already use for option lettering (ক/খ/গ/ঘ vs A/B/C/D): a Bangla-version
+// paper numbers in Bangla digits, UNLESS the subject itself is English,
+// which always reads in English regardless of the paper's own version.
+function toBanglaDigits(value: string): string {
+  return value.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[Number(digit)]!)
+}
+
+// The bank's own Marks filter sends a plain number to listAcademicQuestions
+// (unlike time/full marks, this one was never switched to a free-text
+// backend column), so a Bangla-digit entry is converted back before it's
+// used as the API filter value.
+function toEnglishDigits(value: string): string {
+  return value.replace(/[০-৯]/g, (digit) => String(BANGLA_DIGITS.indexOf(digit)))
+}
+
 function BankQuestionCard({ question }: { question: AcademicQuestion }) {
   const { t } = useLocale()
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -169,6 +188,7 @@ function IndentControls({ onIndent, onOutdent, indentLevel }: { onIndent: () => 
 function CanvasItemCard({
   item,
   index,
+  useBanglaNumerals,
   onRemove,
   onMarksChange,
   onSerialChange,
@@ -179,6 +199,7 @@ function CanvasItemCard({
 }: {
   item: CanvasItem
   index: number
+  useBanglaNumerals: boolean
   onRemove: () => void
   onMarksChange: (value: string) => void
   onSerialChange: (value: string) => void
@@ -252,7 +273,7 @@ function CanvasItemCard({
         >
           <input
             type="text"
-            value={item.serialLabel ?? String(index + 1)}
+            value={item.serialLabel ?? (useBanglaNumerals ? toBanglaDigits(String(index + 1)) : String(index + 1))}
             onChange={(event) => onSerialChange(event.target.value)}
             className="w-14 rounded border border-gray-200 px-1.5 py-0.5 text-sm font-medium outline-none focus:border-primary-500"
           />
@@ -262,10 +283,10 @@ function CanvasItemCard({
           </span>
           <div className="flex items-center gap-1.5 text-xs text-gray-400">
             <input
-              type="number"
-              min={0}
+              type="text"
+              inputMode="numeric"
               value={item.marks ?? ''}
-              onChange={(event) => onMarksChange(event.target.value)}
+              onChange={(event) => onMarksChange(sanitizeDigitInput(event.target.value))}
               className="w-16 rounded border border-gray-200 px-1.5 py-0.5 text-xs outline-none focus:border-primary-500"
             />
             <span>{t['teacher.questionBuilder.marksFilter']}</span>
@@ -310,6 +331,7 @@ function CanvasItemCard({
 
 function CanvasDropZone({
   items,
+  useBanglaNumerals,
   onRemove,
   onMarksChange,
   onSerialChange,
@@ -319,6 +341,7 @@ function CanvasDropZone({
   onOutdent,
 }: {
   items: CanvasItem[]
+  useBanglaNumerals: boolean
   onRemove: (uid: string) => void
   onMarksChange: (uid: string, value: string) => void
   onSerialChange: (uid: string, value: string) => void
@@ -345,6 +368,7 @@ function CanvasDropZone({
             key={item.uid}
             item={item}
             index={index}
+            useBanglaNumerals={useBanglaNumerals}
             onRemove={() => onRemove(item.uid)}
             onMarksChange={(value) => onMarksChange(item.uid, value)}
             onSerialChange={(value) => onSerialChange(item.uid, value)}
@@ -509,7 +533,7 @@ export default function QuestionBuilderPage() {
         versionId: versionId ? Number(versionId) : undefined,
         subjectId: subjectId ? Number(subjectId) : undefined,
         questionType: (filterType || undefined) as AcademicQuestionType | undefined,
-        marks: filterMarks ? Number(filterMarks) : undefined,
+        marks: filterMarks ? Number(toEnglishDigits(filterMarks)) : undefined,
         // Every matching question across every chapter of this subject at
         // once, not just a page of them — this builds the paper-builder's
         // own browsable bank list (see listAcademicQuestions' own comment
@@ -567,7 +591,10 @@ export default function QuestionBuilderPage() {
     setAddingText(false)
   }
 
-  const computedFullMarks = items.reduce((sum, item) => sum + (item.type === 'question' ? (item.marks ?? 0) : 0), 0)
+  const computedFullMarks = items.reduce(
+    (sum, item) => sum + (item.type === 'question' && item.marks ? Number(toEnglishDigits(item.marks)) || 0 : 0),
+    0,
+  )
 
   const detailsComplete = Boolean(schoolClassId && versionId && subjectId)
 
@@ -629,6 +656,13 @@ export default function QuestionBuilderPage() {
   const selectedClass = classes.find((schoolClass) => String(schoolClass.id) === schoolClassId)
   const selectedClassName = selectedClass ? pickLocalized(locale, selectedClass.name, selectedClass.bn_name) : undefined
   const selectedSubjectName = subjects.find((subject) => String(subject.id) === subjectId)?.name
+  const selectedVersionName = versions.find((version) => String(version.id) === versionId)?.name
+
+  // Matches isEnglishSubjectPaper()/optionLetter() in MyQuestionPapersPage.tsx
+  // (and the management portal's own copy) — a Bangla-version paper is
+  // numbered in Bangla digits, UNLESS the subject itself is English,
+  // which always reads in English regardless of the paper's version.
+  const useBanglaNumerals = selectedVersionName === 'Bangla' && selectedSubjectName !== 'English'
 
   return (
     <section className="flex flex-col gap-4 px-4 py-6 lg:px-6">
@@ -744,12 +778,12 @@ export default function QuestionBuilderPage() {
                     <option value="mcq">{t['teacher.questionBuilder.mcqLabel']}</option>
                   </select>
                   <input
-                    type="number"
-                    min={1}
+                    type="text"
+                    inputMode="numeric"
                     placeholder={t['teacher.questionBuilder.marksFilter']}
                     className={`${selectClass} w-28`}
                     value={filterMarks}
-                    onChange={(event) => setFilterMarks(event.target.value)}
+                    onChange={(event) => setFilterMarks(sanitizeDigitInput(event.target.value))}
                   />
                 </div>
 
@@ -804,6 +838,7 @@ export default function QuestionBuilderPage() {
 
                 <CanvasDropZone
                   items={items}
+                  useBanglaNumerals={useBanglaNumerals}
                   onRemove={(uid) => setItems((prev) => removeCanvasItem(prev, uid))}
                   onMarksChange={(uid, value) => setItems((prev) => setQuestionMarks(prev, uid, value))}
                   onSerialChange={(uid, value) => setItems((prev) => setQuestionSerialLabel(prev, uid, value))}

@@ -38,7 +38,9 @@ class UpdateQuestionPaperRequest extends FormRequest
             'items.*.question_text' => ['nullable', 'string', 'max:50000'],
             'items.*.options' => ['nullable', 'array', 'size:4'],
             'items.*.options.*' => ['required', 'string', 'max:500'],
-            'items.*.marks' => ['nullable', 'integer', 'min:1'],
+            // A digit string, not a parsed integer — see
+            // time_duration_minutes/full_marks above for why.
+            'items.*.marks' => ['nullable', 'string', 'max:10', 'regex:/^[0-9০-৯]+$/u'],
             'items.*.serial_label' => ['nullable', 'string', 'max:20'],
             'items.*.indent_level' => ['nullable', 'integer', 'min:0', 'max:5'],
             'items.*.text_content' => ['nullable', 'string', 'max:255'],

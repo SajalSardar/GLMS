@@ -25,7 +25,10 @@ export interface CanvasItem {
   questionType?: AcademicQuestionType
   questionText?: string
   options?: string[] | null
-  marks?: number
+  // A plain digit string, not a parsed number — question_paper_items.marks
+  // is itself a free-text column (see StoreQuestionPaperRequest's regex
+  // rule), kept exactly as typed (Bangla numerals included).
+  marks?: string
   serialLabel?: string
   // Every item type — a plain visual nesting depth (0 = normal item,
   // 1+ = indented further right, like a nested <li>), independent of
@@ -42,7 +45,7 @@ export function addQuestionToCanvas(items: CanvasItem[], question: CanvasQuestio
       questionType: question.question_type,
       questionText: question.question_text,
       options: question.options,
-      marks: question.marks,
+      marks: String(question.marks),
       indentLevel: 0,
     },
   ]
@@ -102,11 +105,12 @@ export function setQuestionOption(items: CanvasItem[], uid: string, optionIndex:
   })
 }
 
-// Empty string clears back to "no marks set" — callers pass the raw
-// <input> value, so parsing happens once, here.
+// Empty string clears back to "no marks set" — the raw <input> value is
+// stored verbatim (already digit-only, either script, by the time it
+// reaches here — see QuestionBuilderPage.tsx's own input filter).
 export function setQuestionMarks(items: CanvasItem[], uid: string, rawValue: string): CanvasItem[] {
   const trimmed = rawValue.trim()
-  return updateItem(items, uid, { marks: trimmed === '' ? undefined : Number(trimmed) })
+  return updateItem(items, uid, { marks: trimmed === '' ? undefined : trimmed })
 }
 
 // Empty string clears back to "auto-number as usual".

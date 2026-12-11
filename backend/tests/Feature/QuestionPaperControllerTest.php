@@ -55,7 +55,7 @@ class QuestionPaperControllerTest extends TestCase
             'type' => 'question',
             'question_type' => 'cq',
             'question_text' => 'Read the passage and answer in your own words.',
-            'marks' => 10,
+            'marks' => '10',
         ], $overrides);
     }
 
@@ -95,7 +95,7 @@ class QuestionPaperControllerTest extends TestCase
             ->assertJsonPath('data.items.0.item_type', 'heading')
             ->assertJsonPath('data.items.1.item_type', 'question')
             ->assertJsonPath('data.items.1.question_text', 'Read the passage and answer in your own words.')
-            ->assertJsonPath('data.items.1.marks', 10);
+            ->assertJsonPath('data.items.1.marks', '10');
 
         $this->assertDatabaseHas('question_papers', ['teacher_id' => $teacher->id, 'school_id' => $this->schoolA->id]);
     }
@@ -138,6 +138,37 @@ class QuestionPaperControllerTest extends TestCase
             ->assertJsonValidationErrors('time_duration_minutes');
     }
 
+    /**
+     * items.*.marks is a plain digit string too, same as
+     * time_duration_minutes/full_marks above.
+     */
+    public function test_item_marks_accept_and_preserve_bangla_digits(): void
+    {
+        $teacher = $this->teacherActorWithPermissions(['question_papers.create'], $this->schoolA->id, $this->schoolA->district_id);
+
+        $response = $this->actingAs($teacher, 'sanctum')
+            ->postJson('/api/v1/question-papers', $this->paperPayload([
+                $this->questionItem(['marks' => '১৫']),
+            ]))
+            ->assertCreated();
+
+        $response->assertJsonPath('data.items.0.marks', '১৫');
+
+        $this->assertDatabaseHas('question_paper_items', ['marks' => '১৫']);
+    }
+
+    public function test_item_marks_rejects_non_digit_text(): void
+    {
+        $teacher = $this->teacherActorWithPermissions(['question_papers.create'], $this->schoolA->id, $this->schoolA->district_id);
+
+        $this->actingAs($teacher, 'sanctum')
+            ->postJson('/api/v1/question-papers', $this->paperPayload([
+                $this->questionItem(['marks' => 'ten']),
+            ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('items.0.marks');
+    }
+
     public function test_a_text_item_and_a_questions_serial_label_and_indent_level_round_trip(): void
     {
         $teacher = $this->teacherActorWithPermissions(['question_papers.create'], $this->schoolA->id, $this->schoolA->district_id);
@@ -145,14 +176,14 @@ class QuestionPaperControllerTest extends TestCase
         $response = $this->actingAs($teacher, 'sanctum')
             ->postJson('/api/v1/question-papers', $this->paperPayload([
                 ['type' => 'text', 'text_content' => 'Read the following note before answering.'],
-                $this->questionItem(['marks' => 15, 'serial_label' => '1(a)', 'indent_level' => 1]),
+                $this->questionItem(['marks' => '15', 'serial_label' => '1(a)', 'indent_level' => 1]),
             ]))
             ->assertCreated();
 
         $response->assertJsonPath('data.items.0.item_type', 'text')
             ->assertJsonPath('data.items.0.text_content', 'Read the following note before answering.')
             ->assertJsonPath('data.items.1.item_type', 'question')
-            ->assertJsonPath('data.items.1.marks', 15)
+            ->assertJsonPath('data.items.1.marks', '15')
             ->assertJsonPath('data.items.1.serial_label', '1(a)')
             ->assertJsonPath('data.items.1.indent_level', 1);
     }
@@ -163,7 +194,7 @@ class QuestionPaperControllerTest extends TestCase
 
         $response = $this->actingAs($teacher, 'sanctum')
             ->postJson('/api/v1/question-papers', $this->paperPayload([
-                $this->questionItem(['question_type' => 'mcq', 'marks' => 1, 'options' => ['0', '1', '-1', '10']]),
+                $this->questionItem(['question_type' => 'mcq', 'marks' => '1', 'options' => ['0', '1', '-1', '10']]),
             ]))
             ->assertCreated();
 
@@ -271,7 +302,7 @@ class QuestionPaperControllerTest extends TestCase
         ]))->json('data.id');
 
         $payload = $this->paperPayload([
-            $this->questionItem(['question_text' => 'A brand new question replacing the old one.', 'marks' => 5]),
+            $this->questionItem(['question_text' => 'A brand new question replacing the old one.', 'marks' => '5']),
         ]);
 
         $this->actingAs($teacher, 'sanctum')
@@ -279,7 +310,7 @@ class QuestionPaperControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data.items')
             ->assertJsonPath('data.items.0.question_text', 'A brand new question replacing the old one.')
-            ->assertJsonPath('data.items.0.marks', 5);
+            ->assertJsonPath('data.items.0.marks', '5');
 
         $this->assertDatabaseCount('question_paper_items', 1);
     }
@@ -291,16 +322,16 @@ class QuestionPaperControllerTest extends TestCase
         // ordinary update to this paper's own row, nothing more.
         $teacher = $this->teacherActorWithPermissions(['question_papers.create', 'question_papers.update'], $this->schoolA->id, $this->schoolA->district_id);
         $paperId = $this->actingAs($teacher, 'sanctum')->postJson('/api/v1/question-papers', $this->paperPayload([
-            $this->questionItem(['question_text' => 'Original wording.', 'marks' => 10]),
+            $this->questionItem(['question_text' => 'Original wording.', 'marks' => '10']),
         ]))->json('data.id');
 
         $this->actingAs($teacher, 'sanctum')
             ->putJson("/api/v1/question-papers/{$paperId}", $this->paperPayload([
-                $this->questionItem(['question_text' => 'Edited wording for this paper only.', 'marks' => 12]),
+                $this->questionItem(['question_text' => 'Edited wording for this paper only.', 'marks' => '12']),
             ]))
             ->assertOk()
             ->assertJsonPath('data.items.0.question_text', 'Edited wording for this paper only.')
-            ->assertJsonPath('data.items.0.marks', 12);
+            ->assertJsonPath('data.items.0.marks', '12');
     }
 
     public function test_creator_can_delete_their_own_paper(): void
