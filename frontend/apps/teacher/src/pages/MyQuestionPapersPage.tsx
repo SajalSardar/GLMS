@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DOMPurify from 'dompurify'
 import katex from 'katex'
@@ -8,6 +8,28 @@ import { useAuth } from '@nep/auth'
 import { pickLocalized } from '@nep/i18n'
 import { useToast, ToastViewport } from '../components/Toast'
 import { useLocale } from '../lib/locale'
+import Pagination from '../components/Pagination'
+
+const PAGE_SIZE = 10
+
+/**
+ * First row carrying each distinct, non-null id — same technique
+ * StudentsPage/ClassMaterialsPage use to turn a flat list into cascading
+ * filter options without a dedicated endpoint per level.
+ */
+function uniqueByKey<T, K>(items: T[], keyFn: (item: T) => K | null): T[] {
+  const seen = new Set<K>()
+  const result: T[] = []
+
+  for (const item of items) {
+    const key = keyFn(item)
+    if (key === null || seen.has(key)) continue
+    seen.add(key)
+    result.push(item)
+  }
+
+  return result
+}
 
 // Question text is authored as rich HTML in the management portal's
 // editor — Tailwind's preflight strips default list styling, so bullet/
@@ -166,6 +188,11 @@ export default function MyQuestionPapersPage() {
   const [printingPaper, setPrintingPaper] = useState<QuestionPaper | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
+  const [search, setSearch] = useState('')
+  const [classFilter, setClassFilter] = useState<number | null>(null)
+  const [subjectFilter, setSubjectFilter] = useState<number | null>(null)
+  const [page, setPage] = useState(1)
+
   function loadPapers() {
     if (!token) return
 
@@ -201,6 +228,39 @@ export default function MyQuestionPapersPage() {
     }
   }
 
+  const classOptions = useMemo(
+    () =>
+      uniqueByKey(papers, (paper) => paper.school_class_id).map((paper) => ({
+        id: paper.school_class_id,
+        name: paper.school_class ? pickLocalized(locale, paper.school_class.name, paper.school_class.bn_name) : '—',
+      })),
+    [papers, locale],
+  )
+
+  const subjectOptions = useMemo(
+    () =>
+      uniqueByKey(papers, (paper) => paper.subject_id).map((paper) => ({
+        id: paper.subject_id,
+        name: paper.subject?.name ?? '—',
+      })),
+    [papers],
+  )
+
+  const filteredPapers = useMemo(() => {
+    const query = search.trim().toLowerCase()
+
+    return papers.filter((paper) => {
+      if (classFilter !== null && paper.school_class_id !== classFilter) return false
+      if (subjectFilter !== null && paper.subject_id !== subjectFilter) return false
+      if (query && !paper.title.toLowerCase().includes(query)) return false
+      return true
+    })
+  }, [papers, search, classFilter, subjectFilter])
+
+  const totalPages = Math.max(1, Math.ceil(filteredPapers.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const visiblePapers = filteredPapers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+
   return (
     <div className="px-4 py-6 print:px-0 print:py-0 lg:px-6">
       <style>{`
@@ -221,6 +281,53 @@ export default function MyQuestionPapersPage() {
         </Link>
       </div>
 
+      {!loading && papers.length > 0 && !printingPaper && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm print:hidden">
+          <input
+            type="search"
+            placeholder={t['teacher.myQuestionPapers.searchPlaceholder']}
+            className="h-11 min-w-[220px] flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
+              setPage(1)
+            }}
+          />
+
+          <select
+            className="h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+            value={classFilter ?? ''}
+            onChange={(event) => {
+              setClassFilter(event.target.value ? Number(event.target.value) : null)
+              setPage(1)
+            }}
+          >
+            <option value="">{t['teacher.myQuestionPapers.allClasses']}</option>
+            {classOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+            value={subjectFilter ?? ''}
+            onChange={(event) => {
+              setSubjectFilter(event.target.value ? Number(event.target.value) : null)
+              setPage(1)
+            }}
+          >
+            <option value="">{t['teacher.myQuestionPapers.allSubjects']}</option>
+            {subjectOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {loading && <p className="mt-4 text-sm text-gray-500 print:hidden">{t['teacher.myQuestionPapers.loading']}</p>}
 
       {!loading && papers.length === 0 && (
@@ -229,7 +336,13 @@ export default function MyQuestionPapersPage() {
         </p>
       )}
 
-      {!loading && papers.length > 0 && !printingPaper && (
+      {!loading && papers.length > 0 && filteredPapers.length === 0 && !printingPaper && (
+        <p className="mt-4 rounded-md bg-white p-5 text-sm text-gray-500 shadow-sm print:hidden">
+          {t['teacher.myQuestionPapers.noMatches']}
+        </p>
+      )}
+
+      {!loading && filteredPapers.length > 0 && !printingPaper && (
         <div className="mt-4 overflow-x-auto rounded-md bg-white shadow-sm print:hidden">
           <table className="w-full min-w-[48rem] text-sm">
             <thead className="bg-primary-50 text-xs font-medium tracking-wide text-gray-500 uppercase">
@@ -242,7 +355,7 @@ export default function MyQuestionPapersPage() {
               </tr>
             </thead>
             <tbody>
-              {papers.map((paper) => (
+              {visiblePapers.map((paper) => (
                 <tr key={paper.id} className="border-t border-gray-100">
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{paper.title}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">
@@ -291,6 +404,20 @@ export default function MyQuestionPapersPage() {
               ))}
             </tbody>
           </table>
+          <div className="px-5 py-4">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              visibleCount={visiblePapers.length}
+              total={filteredPapers.length}
+              showingLabel={t['management.table.showing']}
+              ofLabel={t['management.table.of']}
+              resultsLabel={t['management.table.results']}
+              previousLabel={t['teacher.students.previousPage']}
+              nextLabel={t['teacher.students.nextPage']}
+            />
+          </div>
         </div>
       )}
 
