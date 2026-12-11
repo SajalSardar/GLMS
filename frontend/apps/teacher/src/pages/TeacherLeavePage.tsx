@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   ApiError,
   createTeacherLeaveApplication,
@@ -50,6 +50,9 @@ export default function TeacherLeavePage() {
 
   const [loading, setLoading] = useState(true)
   const [applications, setApplications] = useState<TeacherLeaveApplication[]>([])
+  const [statusFilter, setStatusFilter] = useState<TeacherLeaveApplicationStatus | ''>('')
+  const [fromDateFilter, setFromDateFilter] = useState('')
+  const [toDateFilter, setToDateFilter] = useState('')
   const [page, setPage] = useState(1)
 
   function loadApplications() {
@@ -115,9 +118,18 @@ export default function TeacherLeavePage() {
     }
   }
 
-  const totalPages = Math.max(1, Math.ceil(applications.length / PAGE_SIZE))
+  const filteredApplications = useMemo(() => {
+    return applications.filter((application) => {
+      if (statusFilter && application.status !== statusFilter) return false
+      if (fromDateFilter && application.to_date < fromDateFilter) return false
+      if (toDateFilter && application.from_date > toDateFilter) return false
+      return true
+    })
+  }, [applications, statusFilter, fromDateFilter, toDateFilter])
+
+  const totalPages = Math.max(1, Math.ceil(filteredApplications.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
-  const visibleApplications = applications.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const visibleApplications = filteredApplications.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return (
     <section className="px-4 py-6 lg:px-6">
@@ -199,13 +211,60 @@ export default function TeacherLeavePage() {
 
       <h2 className="mt-10 text-lg font-semibold text-primary-800">{t['teacher.teacherLeave.historyTitle']}</h2>
 
+      <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
+        <select
+          className="h-11 min-w-[12rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+          value={statusFilter}
+          onChange={(event) => {
+            setStatusFilter(event.target.value as TeacherLeaveApplicationStatus | '')
+            setPage(1)
+          }}
+        >
+          <option value="">{t['teacher.leaveApplications.filterAllStatus']}</option>
+          <option value="pending">{t['teacher.leaveApplications.statusPending']}</option>
+          <option value="approved">{t['teacher.leaveApplications.statusApproved']}</option>
+          <option value="rejected">{t['teacher.leaveApplications.statusRejected']}</option>
+        </select>
+
+        <div className="w-full sm:w-44">
+          <DatePickerField
+            value={fromDateFilter}
+            onChange={(next) => {
+              setFromDateFilter(next)
+              setPage(1)
+            }}
+            placeholder={t['teacher.leaveApplications.fromDateFilter']}
+            todayLabel={t['management.table.today']}
+            clearLabel={t['management.table.clear']}
+          />
+        </div>
+
+        <div className="w-full sm:w-44">
+          <DatePickerField
+            value={toDateFilter}
+            onChange={(next) => {
+              setToDateFilter(next)
+              setPage(1)
+            }}
+            minDate={fromDateFilter || undefined}
+            placeholder={t['teacher.leaveApplications.toDateFilter']}
+            todayLabel={t['management.table.today']}
+            clearLabel={t['management.table.clear']}
+          />
+        </div>
+      </div>
+
       {loading && <p className="mt-3 text-sm text-primary-600">{t['teacher.teacherLeave.loading']}</p>}
 
       {!loading && applications.length === 0 && (
         <p className="mt-3 text-sm text-gray-500">{t['teacher.teacherLeave.empty']}</p>
       )}
 
-      {!loading && applications.length > 0 && (
+      {!loading && applications.length > 0 && filteredApplications.length === 0 && (
+        <p className="mt-3 text-sm text-gray-500">{t['teacher.leaveApplications.noMatches']}</p>
+      )}
+
+      {!loading && filteredApplications.length > 0 && (
         <>
           <div className="mt-3 overflow-x-auto rounded-md bg-white shadow-sm">
             <table className="w-full min-w-[48rem] text-sm">
@@ -249,7 +308,7 @@ export default function TeacherLeavePage() {
             totalPages={totalPages}
             onPageChange={(targetPage) => setPage(targetPage)}
             visibleCount={visibleApplications.length}
-            total={applications.length}
+            total={filteredApplications.length}
             showingLabel={t['management.table.showing']}
             ofLabel={t['management.table.of']}
             resultsLabel={t['management.table.results']}
