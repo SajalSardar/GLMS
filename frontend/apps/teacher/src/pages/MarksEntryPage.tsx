@@ -69,6 +69,9 @@ export default function MarksEntryPage() {
         setAssignments(assignmentResult.data)
         setYears(yearResult.data)
         setTerms(termResult.data)
+
+        const currentYear = yearResult.data.find((year) => year.is_current)
+        if (currentYear) setAcademicYearId(currentYear.id)
       })
       .catch(() => {
         setAssignments([])
