@@ -52,6 +52,7 @@ class DatabaseSeeder extends Seeder
             AcademicQuestionDemoSeeder::class,
             AttendanceDemoSeeder::class,
             StudentLeaveApplicationDemoSeeder::class,
+            TeacherLeaveApplicationDemoSeeder::class,
             TeacherTrainingDemoSeeder::class,
         ]);
     }
