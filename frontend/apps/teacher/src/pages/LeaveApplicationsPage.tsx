@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ApiError,
   listLeaveApplications,
@@ -9,9 +9,31 @@ import {
 import { useAuth } from '@nep/auth'
 import { pickLocalized, type CommonStrings } from '@nep/i18n'
 import { useLocale } from '../lib/locale'
+import DatePickerField from '../components/DatePickerField'
 import Pagination from '../components/Pagination'
 
 const PAGE_SIZE = 10
+
+/**
+ * First row carrying each distinct, non-null class id — same technique
+ * StudentsPage/ClassMaterialsPage use to turn a flat list into cascading
+ * filter options without a dedicated endpoint per level. Derived from the
+ * (already status-filtered, server-side) `applications` list, not from
+ * the class-filtered result, so picking one class never removes the
+ * others from this dropdown.
+ */
+function uniqueClasses(applications: StudentLeaveApplication[]): Array<{ id: number; name: string }> {
+  const seen = new Set<number>()
+  const result: Array<{ id: number; name: string }> = []
+
+  for (const application of applications) {
+    if (seen.has(application.class_id)) continue
+    seen.add(application.class_id)
+    result.push({ id: application.class_id, name: application.class?.name ?? '—' })
+  }
+
+  return result
+}
 
 const STATUS_BADGE: Record<StudentLeaveApplicationStatus, string> = {
   pending: 'bg-amber-50 text-amber-700',
@@ -268,6 +290,9 @@ export default function LeaveApplicationsPage() {
   const [loading, setLoading] = useState(true)
   const [applications, setApplications] = useState<StudentLeaveApplication[]>([])
   const [statusFilter, setStatusFilter] = useState<StudentLeaveApplicationStatus | ''>('')
+  const [classFilter, setClassFilter] = useState<number | null>(null)
+  const [fromDateFilter, setFromDateFilter] = useState('')
+  const [toDateFilter, setToDateFilter] = useState('')
   const [page, setPage] = useState(1)
   const [reviewing, setReviewing] = useState<StudentLeaveApplication | null>(null)
   const [viewing, setViewing] = useState<StudentLeaveApplication | null>(null)
@@ -286,7 +311,10 @@ export default function LeaveApplicationsPage() {
   // `load` isn't in the dependency array on purpose — it's a plain inline
   // function (new identity every render), not a dependency itself; token
   // and statusFilter are the only two things this effect actually needs
-  // to react to.
+  // to react to. classFilter/fromDateFilter/toDateFilter are applied
+  // client-side below instead of triggering another fetch, so the class
+  // dropdown's own options (derived from this same `applications` list)
+  // never shrink to just whichever class happens to be selected.
   useEffect(() => {
     load()
   }, [token, statusFilter])
@@ -296,9 +324,20 @@ export default function LeaveApplicationsPage() {
     setReviewing(null)
   }
 
-  const totalPages = Math.max(1, Math.ceil(applications.length / PAGE_SIZE))
+  const classOptions = useMemo(() => uniqueClasses(applications), [applications])
+
+  const filteredApplications = useMemo(() => {
+    return applications.filter((application) => {
+      if (classFilter !== null && application.class_id !== classFilter) return false
+      if (fromDateFilter && application.to_date < fromDateFilter) return false
+      if (toDateFilter && application.from_date > toDateFilter) return false
+      return true
+    })
+  }, [applications, classFilter, fromDateFilter, toDateFilter])
+
+  const totalPages = Math.max(1, Math.ceil(filteredApplications.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
-  const visibleApplications = applications.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const visibleApplications = filteredApplications.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return (
     <section className="px-4 py-6 lg:px-6">
@@ -318,6 +357,49 @@ export default function LeaveApplicationsPage() {
           <option value="approved">{t['teacher.leaveApplications.statusApproved']}</option>
           <option value="rejected">{t['teacher.leaveApplications.statusRejected']}</option>
         </select>
+
+        <select
+          className="h-11 min-w-[12rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+          value={classFilter ?? ''}
+          onChange={(event) => {
+            setClassFilter(event.target.value ? Number(event.target.value) : null)
+            setPage(1)
+          }}
+        >
+          <option value="">{t['teacher.leaveApplications.filterAllClasses']}</option>
+          {classOptions.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+
+        <div className="w-full sm:w-44">
+          <DatePickerField
+            value={fromDateFilter}
+            onChange={(next) => {
+              setFromDateFilter(next)
+              setPage(1)
+            }}
+            placeholder={t['teacher.leaveApplications.fromDateFilter']}
+            todayLabel={t['management.table.today']}
+            clearLabel={t['management.table.clear']}
+          />
+        </div>
+
+        <div className="w-full sm:w-44">
+          <DatePickerField
+            value={toDateFilter}
+            onChange={(next) => {
+              setToDateFilter(next)
+              setPage(1)
+            }}
+            minDate={fromDateFilter || undefined}
+            placeholder={t['teacher.leaveApplications.toDateFilter']}
+            todayLabel={t['management.table.today']}
+            clearLabel={t['management.table.clear']}
+          />
+        </div>
       </div>
 
       {loading && <p className="mt-6 text-sm text-gray-500">{t['teacher.leaveApplications.loading']}</p>}
@@ -326,7 +408,11 @@ export default function LeaveApplicationsPage() {
         <p className="mt-6 text-sm text-gray-500">{t['teacher.leaveApplications.empty']}</p>
       )}
 
-      {!loading && applications.length > 0 && (
+      {!loading && applications.length > 0 && filteredApplications.length === 0 && (
+        <p className="mt-6 text-sm text-gray-500">{t['teacher.leaveApplications.noMatches']}</p>
+      )}
+
+      {!loading && filteredApplications.length > 0 && (
         <>
           <div className="mt-6 overflow-x-auto rounded-md bg-white shadow-sm">
             <table className="w-full min-w-[72rem] text-sm">
@@ -423,7 +509,7 @@ export default function LeaveApplicationsPage() {
             totalPages={totalPages}
             onPageChange={(targetPage) => setPage(targetPage)}
             visibleCount={visibleApplications.length}
-            total={applications.length}
+            total={filteredApplications.length}
             showingLabel={t['management.table.showing']}
             ofLabel={t['management.table.of']}
             resultsLabel={t['management.table.results']}

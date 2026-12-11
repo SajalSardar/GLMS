@@ -2512,10 +2512,16 @@ export function listMyLeaveApplications(token: string, studentProfileId?: number
 // sees every application in their own school (TenantScope); each row's
 // `can_review` says whether this actor may act on that specific one.
 export function listLeaveApplications(
-  params: { status?: StudentLeaveApplicationStatus; sectionId?: number } = {},
+  params: { status?: StudentLeaveApplicationStatus; sectionId?: number; classId?: number; fromDate?: string; toDate?: string } = {},
   token: string,
 ): Promise<{ data: StudentLeaveApplication[] }> {
-  const query = buildQuery({ status: params.status, section_id: params.sectionId })
+  const query = buildQuery({
+    status: params.status,
+    section_id: params.sectionId,
+    class_id: params.classId,
+    from_date: params.fromDate,
+    to_date: params.toDate,
+  })
 
   return apiFetch<{ data: StudentLeaveApplication[] }>(`/student-leave-applications${query}`, {
     headers: authHeaders(token),

@@ -10,6 +10,7 @@ use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Shift;
+use App\Models\StudentLeaveApplication;
 use App\Models\StudentProfile;
 use App\Models\StudentUser;
 use App\Models\Upazila;
@@ -323,6 +324,76 @@ class StudentLeaveApplicationControllerTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.class.id', $this->version->class_id)
             ->assertJsonPath('data.0.class.name', 'Class 6');
+    }
+
+    public function test_index_can_filter_by_class(): void
+    {
+        $teacher = $this->teacherActorWithPermissions(['student_leave_applications.view'], $this->school->id, $this->school->district_id);
+
+        $otherClass = SchoolClass::create(['name' => 'Class 7']);
+        $otherVersion = ClassVersion::create(['class_id' => $otherClass->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'version_id' => $this->version->version_id]);
+        $otherShift = Shift::create(['class_version_id' => $otherVersion->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Day Shift', 'start_time' => '08:00', 'end_time' => '13:00', 'days_of_week' => ['sunday']]);
+        $otherSection = Section::create(['shift_id' => $otherShift->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id, 'name' => 'Main']);
+
+        $studentInClass6 = $this->studentActorWithPermissions([], $this->school->id, $this->school->district_id);
+        $profileInClass6 = StudentProfile::create([
+            'user_id' => $studentInClass6->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id,
+            'class_id' => $this->version->class_id, 'section_id' => $this->section->id, 'shift_id' => $this->shift->id, 'class_version_id' => $this->version->id,
+        ]);
+
+        $studentInClass7 = $this->studentActorWithPermissions([], $this->school->id, $this->school->district_id);
+        $profileInClass7 = StudentProfile::create([
+            'user_id' => $studentInClass7->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id,
+            'class_id' => $otherClass->id, 'section_id' => $otherSection->id, 'shift_id' => $otherShift->id, 'class_version_id' => $otherVersion->id,
+        ]);
+
+        $inClass6 = StudentLeaveApplication::create([
+            'student_profile_id' => $profileInClass6->id,
+            'school_id' => $this->school->id, 'district_id' => $this->school->district_id,
+            'class_id' => $this->version->class_id, 'section_id' => $this->section->id, 'shift_id' => $this->shift->id, 'class_version_id' => $this->version->id,
+            'from_date' => '2026-12-01', 'to_date' => '2026-12-02', 'reason' => 'Class 6 student', 'status' => 'pending',
+        ]);
+
+        StudentLeaveApplication::create([
+            'student_profile_id' => $profileInClass7->id,
+            'school_id' => $this->school->id, 'district_id' => $this->school->district_id,
+            'class_id' => $otherClass->id, 'section_id' => $otherSection->id, 'shift_id' => $otherShift->id, 'class_version_id' => $otherVersion->id,
+            'from_date' => '2026-12-01', 'to_date' => '2026-12-02', 'reason' => 'Class 7 student', 'status' => 'pending',
+        ]);
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson("/api/v1/student-leave-applications?class_id={$this->version->class_id}")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $inClass6->id);
+    }
+
+    public function test_index_can_filter_by_a_date_range_overlapping_leave_regardless_of_status(): void
+    {
+        $teacher = $this->teacherActorWithPermissions(['student_leave_applications.view'], $this->school->id, $this->school->district_id);
+        $student = $this->studentActorWithPermissions([], $this->school->id, $this->school->district_id);
+        $profile = StudentProfile::create([
+            'user_id' => $student->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id,
+            'class_id' => $this->version->class_id, 'section_id' => $this->section->id, 'shift_id' => $this->shift->id, 'class_version_id' => $this->version->id,
+        ]);
+
+        $withinRange = StudentLeaveApplication::create([
+            'student_profile_id' => $profile->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id,
+            'class_id' => $this->version->class_id, 'section_id' => $this->section->id, 'shift_id' => $this->shift->id, 'class_version_id' => $this->version->id,
+            'from_date' => '2027-01-05', 'to_date' => '2027-01-07', 'reason' => 'Within the queried range', 'status' => 'approved',
+        ]);
+
+        StudentLeaveApplication::create([
+            'student_profile_id' => $profile->id, 'school_id' => $this->school->id, 'district_id' => $this->school->district_id,
+            'class_id' => $this->version->class_id, 'section_id' => $this->section->id, 'shift_id' => $this->shift->id, 'class_version_id' => $this->version->id,
+            'from_date' => '2027-02-01', 'to_date' => '2027-02-02', 'reason' => 'Outside the queried range', 'status' => 'approved',
+        ]);
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/student-leave-applications?from_date=2027-01-01&to_date=2027-01-10')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $withinRange->id);
     }
 
     public function test_index_is_forbidden_without_the_view_permission(): void

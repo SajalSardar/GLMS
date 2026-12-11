@@ -34,6 +34,12 @@ class StudentLeaveApplicationController extends Controller
      * row's resource carries a `can_review` flag so the frontend can
      * show the approve/reject/comment form only where it's actually
      * allowed, without re-deriving the class-teacher check itself.
+     *
+     * `from_date`+`to_date` narrows to any application whose own range
+     * overlaps the given one (same overlap test
+     * StoreStudentLeaveApplicationRequest has no equivalent for — a
+     * student's own applications are never checked for conflicts, only a
+     * teacher's), independent of status/class — composable with both.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -43,6 +49,13 @@ class StudentLeaveApplicationController extends Controller
             ->with(self::WITH)
             ->when($request->string('status')->toString(), fn ($query, $status) => $query->where('status', $status))
             ->when($request->integer('section_id'), fn ($query, $id) => $query->where('section_id', $id))
+            ->when($request->integer('class_id'), fn ($query, $id) => $query->where('class_id', $id))
+            ->when(
+                $request->filled('from_date') && $request->filled('to_date'),
+                fn ($query) => $query
+                    ->where('from_date', '<=', $request->string('to_date')->toString())
+                    ->where('to_date', '>=', $request->string('from_date')->toString()),
+            )
             ->orderByDesc('created_at')
             ->get();
 
