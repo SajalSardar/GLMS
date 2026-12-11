@@ -352,4 +352,35 @@ class TeacherLeaveApplicationControllerTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $active->id);
     }
+
+    public function test_index_can_filter_by_a_date_range_overlapping_approved_leave(): void
+    {
+        $teacher = $this->teacherActorWithPermissions([], $this->schoolA->id, $this->schoolA->district_id);
+
+        $withinRange = TeacherLeaveApplication::create([
+            'teacher_id' => $teacher->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id,
+            'from_date' => '2027-01-05', 'to_date' => '2027-01-07',
+            'reason' => 'Within the queried range', 'status' => 'approved',
+        ]);
+
+        TeacherLeaveApplication::create([
+            'teacher_id' => $teacher->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id,
+            'from_date' => '2027-02-01', 'to_date' => '2027-02-02',
+            'reason' => 'Outside the queried range', 'status' => 'approved',
+        ]);
+
+        TeacherLeaveApplication::create([
+            'teacher_id' => $teacher->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id,
+            'from_date' => '2027-01-06', 'to_date' => '2027-01-08',
+            'reason' => 'Within range but still pending', 'status' => 'pending',
+        ]);
+
+        $nationalAdmin = $this->actorWithPermissions(['teacher_leave_applications.view']);
+
+        $this->actingAs($nationalAdmin, 'sanctum')
+            ->getJson('/api/v1/teacher-leave-applications?from_date=2027-01-01&to_date=2027-01-10')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $withinRange->id);
+    }
 }

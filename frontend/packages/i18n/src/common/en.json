@@ -581,6 +581,11 @@
   "management.teachersOnLeave.colSchool": "School",
   "management.teachersOnLeave.loading": "Loading...",
   "management.teachersOnLeave.empty": "No teachers are currently on leave.",
+  "management.teachersOnLeave.searchPlaceholder": "Search by teacher name...",
+  "management.teachersOnLeave.allSchools": "All schools",
+  "management.teachersOnLeave.noMatches": "No teachers on leave match your filters.",
+  "management.teachersOnLeave.fromDate": "From date",
+  "management.teachersOnLeave.toDate": "To date",
 
   "management.fields.name": "Name (English)",
   "management.fields.bnName": "Name (Bangla)",

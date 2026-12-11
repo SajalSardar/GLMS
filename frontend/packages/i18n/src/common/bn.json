@@ -581,6 +581,11 @@
   "management.teachersOnLeave.colSchool": "বিদ্যালয়",
   "management.teachersOnLeave.loading": "লোড হচ্ছে...",
   "management.teachersOnLeave.empty": "বর্তমানে কোনো শিক্ষক ছুটিতে নেই।",
+  "management.teachersOnLeave.searchPlaceholder": "শিক্ষকের নাম দিয়ে অনুসন্ধান করুন...",
+  "management.teachersOnLeave.allSchools": "সকল বিদ্যালয়",
+  "management.teachersOnLeave.noMatches": "আপনার ফিল্টারের সাথে মিলে এমন কোনো শিক্ষক নেই।",
+  "management.teachersOnLeave.fromDate": "শুরুর তারিখ",
+  "management.teachersOnLeave.toDate": "শেষ তারিখ",
 
   "management.fields.name": "নাম (ইংরেজি)",
   "management.fields.bnName": "নাম (বাংলা)",

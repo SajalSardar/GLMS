@@ -21,8 +21,13 @@ class TeacherLeaveApplicationController extends Controller
      * Staff listing, scoped by TenantScope (school/district) plus the
      * teacher_leave_applications.view permission. `current=1` narrows to
      * applications in effect right now (approved, today within range) —
-     * the "who is on leave right now" view national_admin uses; omitted,
-     * every status/date is returned.
+     * the "who is on leave right now" view national_admin uses by
+     * default. Passing `from_date`+`to_date` instead widens that to any
+     * approved leave whose own range overlaps the given one (same overlap
+     * test StoreTeacherLeaveApplicationRequest uses to reject a
+     * conflicting request) — lets that same view look at a past or future
+     * window instead of only "right now". Neither flag given, every
+     * status/date is returned.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -35,6 +40,13 @@ class TeacherLeaveApplicationController extends Controller
                 ->where('status', 'approved')
                 ->whereDate('from_date', '<=', now())
                 ->whereDate('to_date', '>=', now()))
+            ->when(
+                $request->filled('from_date') && $request->filled('to_date'),
+                fn ($query) => $query
+                    ->where('status', 'approved')
+                    ->where('from_date', '<=', $request->string('to_date')->toString())
+                    ->where('to_date', '>=', $request->string('from_date')->toString()),
+            )
             ->orderByDesc('created_at')
             ->get();
 

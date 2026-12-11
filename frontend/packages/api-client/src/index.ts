@@ -3547,10 +3547,15 @@ export function listTeacherColleagues(token: string): Promise<{ data: TeacherCol
 // narrows to applications in effect right now (approved, today within
 // range) — the "who is on leave right now" view.
 export function listTeacherLeaveApplications(
-  params: { status?: TeacherLeaveApplicationStatus; current?: boolean } = {},
+  params: { status?: TeacherLeaveApplicationStatus; current?: boolean; fromDate?: string; toDate?: string } = {},
   token: string,
 ): Promise<{ data: TeacherLeaveApplication[] }> {
-  const query = buildQuery({ status: params.status, current: params.current ? 1 : undefined })
+  const query = buildQuery({
+    status: params.status,
+    current: params.current ? 1 : undefined,
+    from_date: params.fromDate,
+    to_date: params.toDate,
+  })
 
   return apiFetch<{ data: TeacherLeaveApplication[] }>(`/teacher-leave-applications${query}`, {
     headers: authHeaders(token),
