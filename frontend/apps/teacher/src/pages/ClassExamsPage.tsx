@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   ApiError,
   createExam,
@@ -24,8 +24,11 @@ import {
 import { useAuth } from '@nep/auth'
 import { pickLocalized } from '@nep/i18n'
 import DateTimePickerField from '../components/DateTimePickerField'
+import Pagination from '../components/Pagination'
 import { useToast, ToastViewport } from '../components/Toast'
 import { useLocale } from '../lib/locale'
+
+const PAGE_SIZE = 10
 
 const selectClass =
   'h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60'
@@ -421,6 +424,11 @@ export default function ClassExamsPage() {
   const [exams, setExams] = useState<Exam[]>([])
   const [loading, setLoading] = useState(true)
 
+  const [search, setSearch] = useState('')
+  const [assignmentFilter, setAssignmentFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'' | 'draft' | 'published'>('')
+  const [page, setPage] = useState(1)
+
   const [formOpen, setFormOpen] = useState(false)
   const [editingExam, setEditingExam] = useState<Exam | null>(null)
   const [manageExamId, setManageExamId] = useState<number | null>(null)
@@ -580,6 +588,21 @@ export default function ClassExamsPage() {
     }
   }
 
+  const filteredExams = useMemo(() => {
+    const query = search.trim().toLowerCase()
+
+    return exams.filter((exam) => {
+      if (assignmentFilter && `${exam.class_version_id}:${exam.subject_id}` !== assignmentFilter) return false
+      if (statusFilter && exam.status !== statusFilter) return false
+      if (query && !pickLocalized(locale, exam.name, exam.bn_name).toLowerCase().includes(query)) return false
+      return true
+    })
+  }, [exams, search, assignmentFilter, statusFilter, locale])
+
+  const totalPages = Math.max(1, Math.ceil(filteredExams.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const visibleExams = filteredExams.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+
   return (
     <section className="flex flex-col gap-4 px-4 py-6 lg:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -590,13 +613,61 @@ export default function ClassExamsPage() {
         </button>
       </div>
 
+      {!loading && exams.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
+          <input
+            type="search"
+            placeholder={t['teacher.classExams.searchPlaceholder']}
+            className="h-11 min-w-[220px] flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
+              setPage(1)
+            }}
+          />
+
+          <select
+            className="h-11 min-w-[12rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+            value={assignmentFilter}
+            onChange={(event) => {
+              setAssignmentFilter(event.target.value)
+              setPage(1)
+            }}
+          >
+            <option value="">{t['teacher.classExams.allClassSubjects']}</option>
+            {assignments.map((assignment) => (
+              <option key={`${assignment.class_version_id}:${assignment.subject_id}`} value={`${assignment.class_version_id}:${assignment.subject_id}`}>
+                {assignmentLabel(assignment)}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value as '' | 'draft' | 'published')
+              setPage(1)
+            }}
+          >
+            <option value="">{t['teacher.classExams.allStatus']}</option>
+            <option value="draft">{t['teacher.classExams.draft']}</option>
+            <option value="published">{t['teacher.classExams.published']}</option>
+          </select>
+        </div>
+      )}
+
       {loading && <p className="text-sm text-gray-500">{t['teacher.classExams.loading']}</p>}
 
       {!loading && exams.length === 0 && (
         <p className="rounded-md bg-white p-5 text-sm text-gray-500 shadow-sm">{t['teacher.classExams.empty']}</p>
       )}
 
-      {!loading && exams.length > 0 && (
+      {!loading && exams.length > 0 && filteredExams.length === 0 && (
+        <p className="rounded-md bg-white p-5 text-sm text-gray-500 shadow-sm">{t['teacher.classExams.noMatches']}</p>
+      )}
+
+      {!loading && filteredExams.length > 0 && (
         <div className="overflow-x-auto rounded-md bg-white shadow-sm">
           <table className="w-full min-w-[48rem] text-sm">
             <thead className="bg-primary-50 text-xs font-medium tracking-wide text-gray-500 uppercase">
@@ -608,7 +679,7 @@ export default function ClassExamsPage() {
               </tr>
             </thead>
             <tbody>
-              {exams.map((exam) => (
+              {visibleExams.map((exam) => (
                 <tr key={exam.id} className="border-t border-gray-100">
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-700">{pickLocalized(locale, exam.name, exam.bn_name)}</td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-gray-500">{t[`teacher.classExams.mode.${exam.selection_mode}`]}</td>
@@ -658,6 +729,20 @@ export default function ClassExamsPage() {
               ))}
             </tbody>
           </table>
+          <div className="px-5 py-4">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              visibleCount={visibleExams.length}
+              total={filteredExams.length}
+              showingLabel={t['management.table.showing']}
+              ofLabel={t['management.table.of']}
+              resultsLabel={t['management.table.results']}
+              previousLabel={t['teacher.students.previousPage']}
+              nextLabel={t['teacher.students.nextPage']}
+            />
+          </div>
         </div>
       )}
 
