@@ -23,8 +23,10 @@ class UpdateQuestionPaperRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'school_class_id' => ['required', 'integer', Rule::exists('school_classes', 'id')],
             'subject_id' => ['required', 'integer', Rule::exists('subjects', 'id')],
-            'time_duration_minutes' => ['nullable', 'integer', 'min:1'],
-            'full_marks' => ['nullable', 'integer', 'min:1'],
+            // A digit string, not a parsed integer — see
+            // StoreQuestionPaperRequest's identical rule for why.
+            'time_duration_minutes' => ['nullable', 'string', 'max:10', 'regex:/^[0-9০-৯]+$/u'],
+            'full_marks' => ['nullable', 'string', 'max:10', 'regex:/^[0-9০-৯]+$/u'],
             'instructions' => ['nullable', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.type' => ['required', Rule::in(['question', 'heading', 'text'])],

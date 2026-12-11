@@ -3751,8 +3751,8 @@ export interface QuestionPaper {
   title: string
   school_class_id: number
   subject_id: number
-  time_duration_minutes: number | null
-  full_marks: number | null
+  time_duration_minutes: string | null
+  full_marks: string | null
   instructions: string | null
   created_at: string
   teacher?: { id: number; name: string } | null
@@ -3770,8 +3770,8 @@ export interface QuestionPaperPayload {
   title: string
   school_class_id: number
   subject_id: number
-  time_duration_minutes?: number | null
-  full_marks?: number | null
+  time_duration_minutes?: string | null
+  full_marks?: string | null
   instructions?: string | null
   items: QuestionPaperItemInput[]
 }

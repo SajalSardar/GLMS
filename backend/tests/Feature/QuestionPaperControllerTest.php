@@ -69,8 +69,8 @@ class QuestionPaperControllerTest extends TestCase
             'title' => 'Mid-term Bangla Paper',
             'school_class_id' => $this->schoolClass->id,
             'subject_id' => $this->subject->id,
-            'time_duration_minutes' => 150,
-            'full_marks' => 70,
+            'time_duration_minutes' => '150',
+            'full_marks' => '70',
             'instructions' => 'Answer all questions.',
             'items' => $itemOverrides,
         ];
@@ -98,6 +98,44 @@ class QuestionPaperControllerTest extends TestCase
             ->assertJsonPath('data.items.1.marks', 10);
 
         $this->assertDatabaseHas('question_papers', ['teacher_id' => $teacher->id, 'school_id' => $this->schoolA->id]);
+    }
+
+    /**
+     * time_duration_minutes/full_marks are plain digit strings, not
+     * parsed integers — a value typed in Bangla numerals round-trips
+     * exactly as entered instead of being normalized to Western digits.
+     */
+    public function test_time_duration_and_full_marks_accept_and_preserve_bangla_digits(): void
+    {
+        $teacher = $this->teacherActorWithPermissions(['question_papers.create'], $this->schoolA->id, $this->schoolA->district_id);
+
+        $response = $this->actingAs($teacher, 'sanctum')
+            ->postJson('/api/v1/question-papers', array_merge($this->paperPayload([$this->questionItem()]), [
+                'time_duration_minutes' => '১৫০',
+                'full_marks' => '৭০',
+            ]))
+            ->assertCreated();
+
+        $response->assertJsonPath('data.time_duration_minutes', '১৫০')
+            ->assertJsonPath('data.full_marks', '৭০');
+
+        $this->assertDatabaseHas('question_papers', [
+            'teacher_id' => $teacher->id,
+            'time_duration_minutes' => '১৫০',
+            'full_marks' => '৭০',
+        ]);
+    }
+
+    public function test_time_duration_and_full_marks_reject_non_digit_text(): void
+    {
+        $teacher = $this->teacherActorWithPermissions(['question_papers.create'], $this->schoolA->id, $this->schoolA->district_id);
+
+        $this->actingAs($teacher, 'sanctum')
+            ->postJson('/api/v1/question-papers', array_merge($this->paperPayload([$this->questionItem()]), [
+                'time_duration_minutes' => 'ninety',
+            ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('time_duration_minutes');
     }
 
     public function test_a_text_item_and_a_questions_serial_label_and_indent_level_round_trip(): void

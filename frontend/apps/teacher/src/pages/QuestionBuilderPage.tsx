@@ -86,6 +86,18 @@ function renderMathInHtml(html: string): string {
   })
 }
 
+// Time Duration/Full Marks accept either digit script — a native
+// <input type="number"> silently rejects Bangla digits outright (the
+// browser filters them out as invalid keystrokes), so both fields are
+// plain text inputs instead. question_papers.time_duration_minutes/
+// full_marks are themselves plain digit-string columns (not parsed
+// integers — see StoreQuestionPaperRequest's regex rule), so whatever
+// script the teacher typed is kept exactly as entered; this just keeps
+// the field digit-only.
+function sanitizeDigitInput(value: string): string {
+  return value.replace(/[^0-9০-৯]/g, '')
+}
+
 function BankQuestionCard({ question }: { question: AcademicQuestion }) {
   const { t } = useLocale()
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -568,8 +580,8 @@ export default function QuestionBuilderPage() {
       title,
       school_class_id: Number(schoolClassId),
       subject_id: Number(subjectId),
-      time_duration_minutes: timeDuration ? Number(timeDuration) : null,
-      full_marks: fullMarks ? Number(fullMarks) : computedFullMarks || null,
+      time_duration_minutes: timeDuration || null,
+      full_marks: fullMarks || (computedFullMarks ? String(computedFullMarks) : null),
       instructions: instructions || null,
       items: items.map((item) =>
         item.type === 'question'
@@ -666,20 +678,20 @@ export default function QuestionBuilderPage() {
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
-              type="number"
-              min={1}
+              type="text"
+              inputMode="numeric"
               placeholder={t['teacher.questionBuilder.timeDuration']}
               className={selectClass}
               value={timeDuration}
-              onChange={(event) => setTimeDuration(event.target.value)}
+              onChange={(event) => setTimeDuration(sanitizeDigitInput(event.target.value))}
             />
             <input
-              type="number"
-              min={1}
+              type="text"
+              inputMode="numeric"
               placeholder={t['teacher.questionBuilder.fullMarks']}
               className={selectClass}
               value={fullMarks}
-              onChange={(event) => setFullMarks(event.target.value)}
+              onChange={(event) => setFullMarks(sanitizeDigitInput(event.target.value))}
             />
           </div>
 
