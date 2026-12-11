@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ApiError, createLeaveApplication, listMyLeaveApplications, type StudentLeaveApplication, type StudentLeaveApplicationStatus } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { useActiveStudentProfile } from '../../lib/useActiveStudentProfile'
@@ -62,6 +62,7 @@ export default function LeaveApplicationPage() {
 
   const [loading, setLoading] = useState(true)
   const [applications, setApplications] = useState<StudentLeaveApplication[]>([])
+  const [statusFilter, setStatusFilter] = useState<StudentLeaveApplicationStatus | ''>('')
   const [page, setPage] = useState(1)
 
   function loadApplications() {
@@ -129,9 +130,13 @@ export default function LeaveApplicationPage() {
     rejected: t['teacher.leaveApplications.statusRejected'],
   }
 
-  const totalPages = Math.max(1, Math.ceil(applications.length / PAGE_SIZE))
+  const filteredApplications = useMemo(() => {
+    return statusFilter ? applications.filter((application) => application.status === statusFilter) : applications
+  }, [applications, statusFilter])
+
+  const totalPages = Math.max(1, Math.ceil(filteredApplications.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
-  const visibleApplications = applications.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const visibleApplications = filteredApplications.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return (
     <section className="px-4 py-6 lg:px-6">
@@ -208,6 +213,30 @@ export default function LeaveApplicationPage() {
 
       {!loading && applications.length > 0 && (
         <>
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
+            <select
+              className="h-11 min-w-[12rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              value={statusFilter}
+              onChange={(event) => {
+                setStatusFilter(event.target.value as StudentLeaveApplicationStatus | '')
+                setPage(1)
+              }}
+            >
+              <option value="">{t['teacher.leaveApplications.filterAllStatus']}</option>
+              <option value="pending">{t['teacher.leaveApplications.statusPending']}</option>
+              <option value="approved">{t['teacher.leaveApplications.statusApproved']}</option>
+              <option value="rejected">{t['teacher.leaveApplications.statusRejected']}</option>
+            </select>
+          </div>
+
+          {filteredApplications.length === 0 && (
+            <p className="mt-3 rounded-md bg-white p-5 text-sm text-gray-500 shadow-sm">
+              {t['teacher.leaveApplications.noMatches']}
+            </p>
+          )}
+
+          {filteredApplications.length > 0 && (
+          <>
           <div className="mt-3 overflow-x-auto rounded-md bg-white shadow-sm">
             <table className="w-full min-w-[40rem] text-sm">
               <thead className="bg-primary-50 text-xs font-medium tracking-wide text-gray-500 uppercase">
@@ -246,13 +275,15 @@ export default function LeaveApplicationPage() {
             totalPages={totalPages}
             onPageChange={(targetPage) => setPage(targetPage)}
             visibleCount={visibleApplications.length}
-            total={applications.length}
+            total={filteredApplications.length}
             showingLabel={t['management.table.showing']}
             ofLabel={t['management.table.of']}
             resultsLabel={t['management.table.results']}
             previousLabel={t['student.leaveApplication.previousPage']}
             nextLabel={t['student.leaveApplication.nextPage']}
           />
+          </>
+          )}
         </>
       )}
     </section>

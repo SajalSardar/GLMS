@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   ApiError,
@@ -175,6 +175,8 @@ export default function ExamsPage() {
   const [pastAttempts, setPastAttempts] = useState<ExamAttempt[]>([])
   const [pastAttemptsLoading, setPastAttemptsLoading] = useState(true)
   const [pastAttemptsPage, setPastAttemptsPage] = useState(1)
+  const [pastAttemptsSearch, setPastAttemptsSearch] = useState('')
+  const [pastAttemptsResultFilter, setPastAttemptsResultFilter] = useState<'' | 'passed' | 'failed' | 'not_graded'>('')
 
   useEffect(() => {
     if (!token || (isGuardian && !studentProfileId)) {
@@ -345,9 +347,26 @@ export default function ExamsPage() {
   const hint = questionHint()
   const ownClass = ownClassLocked && classId !== null ? classesById.get(classId) : undefined
 
-  const pastAttemptsTotalPages = Math.max(1, Math.ceil(pastAttempts.length / PAST_ATTEMPTS_PAGE_SIZE))
+  const filteredPastAttempts = useMemo(() => {
+    const query = pastAttemptsSearch.trim().toLowerCase()
+
+    return pastAttempts.filter((attempt) => {
+      if (pastAttemptsResultFilter === 'passed' && attempt.passed !== true) return false
+      if (pastAttemptsResultFilter === 'failed' && attempt.passed !== false) return false
+      if (pastAttemptsResultFilter === 'not_graded' && attempt.passed !== null) return false
+
+      if (query) {
+        const chapterName = attempt.exam ? pickLocalized(locale, attempt.exam.name, attempt.exam.bn_name) : ''
+        if (!chapterName.toLowerCase().includes(query)) return false
+      }
+
+      return true
+    })
+  }, [pastAttempts, pastAttemptsSearch, pastAttemptsResultFilter, locale])
+
+  const pastAttemptsTotalPages = Math.max(1, Math.ceil(filteredPastAttempts.length / PAST_ATTEMPTS_PAGE_SIZE))
   const pastAttemptsCurrentPage = Math.min(pastAttemptsPage, pastAttemptsTotalPages)
-  const pagedPastAttempts = pastAttempts.slice(
+  const pagedPastAttempts = filteredPastAttempts.slice(
     (pastAttemptsCurrentPage - 1) * PAST_ATTEMPTS_PAGE_SIZE,
     pastAttemptsCurrentPage * PAST_ATTEMPTS_PAGE_SIZE,
   )
@@ -468,6 +487,41 @@ export default function ExamsPage() {
         <>
           <h2 className="mt-10 text-lg font-semibold text-primary-800">{t['student.practiceExam.scoresTitle']}</h2>
 
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
+            <input
+              type="search"
+              placeholder={t['student.practiceExam.searchPlaceholder']}
+              className="h-11 min-w-[220px] flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              value={pastAttemptsSearch}
+              onChange={(event) => {
+                setPastAttemptsSearch(event.target.value)
+                setPastAttemptsPage(1)
+              }}
+            />
+
+            <select
+              className="h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              value={pastAttemptsResultFilter}
+              onChange={(event) => {
+                setPastAttemptsResultFilter(event.target.value as '' | 'passed' | 'failed' | 'not_graded')
+                setPastAttemptsPage(1)
+              }}
+            >
+              <option value="">{t['student.practiceExam.allResults']}</option>
+              <option value="passed">{t['student.practiceExam.resultPassed']}</option>
+              <option value="failed">{t['student.practiceExam.resultFailed']}</option>
+              <option value="not_graded">{t['student.practiceExam.resultNotGraded']}</option>
+            </select>
+          </div>
+
+          {filteredPastAttempts.length === 0 && (
+            <p className="mt-3 rounded-md bg-white p-5 text-sm text-gray-500 shadow-sm">
+              {t['student.practiceExam.noMatches']}
+            </p>
+          )}
+
+          {filteredPastAttempts.length > 0 && (
+          <>
           <div className="mt-3 overflow-x-auto rounded-md bg-white shadow-sm">
             <table className="w-full min-w-[32rem] text-sm">
               <thead className="bg-primary-50 text-xs font-medium tracking-wide text-gray-500 uppercase">
@@ -520,13 +574,15 @@ export default function ExamsPage() {
             totalPages={pastAttemptsTotalPages}
             onPageChange={(targetPage) => setPastAttemptsPage(targetPage)}
             visibleCount={pagedPastAttempts.length}
-            total={pastAttempts.length}
+            total={filteredPastAttempts.length}
             showingLabel={t['management.table.showing']}
             ofLabel={t['management.table.of']}
             resultsLabel={t['management.table.results']}
             previousLabel={t['student.practiceExam.previousPage']}
             nextLabel={t['student.practiceExam.nextPage']}
           />
+          </>
+          )}
         </>
       )}
     </section>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@nep/auth'
 import { pickLocalized } from '@nep/i18n'
@@ -22,6 +22,19 @@ interface TakenExamRow {
   bestScore: number | null
   totalPossibleMarks: number | null
   passed: boolean | null
+}
+
+function uniqueSubjectNames(rows: Array<{ subjectName: string }>): string[] {
+  const seen = new Set<string>()
+  const result: string[] = []
+
+  for (const row of rows) {
+    if (seen.has(row.subjectName)) continue
+    seen.add(row.subjectName)
+    result.push(row.subjectName)
+  }
+
+  return result
 }
 
 function InfoAlert({ message }: { message: string }) {
@@ -60,6 +73,12 @@ export default function ClassExamsPage() {
   const [takenExams, setTakenExams] = useState<TakenExamRow[]>([])
   const [untakenPage, setUntakenPage] = useState(1)
   const [takenPage, setTakenPage] = useState(1)
+
+  const [untakenSearch, setUntakenSearch] = useState('')
+  const [untakenSubjectFilter, setUntakenSubjectFilter] = useState('')
+  const [takenSearch, setTakenSearch] = useState('')
+  const [takenSubjectFilter, setTakenSubjectFilter] = useState('')
+  const [takenResultFilter, setTakenResultFilter] = useState<'' | 'passed' | 'failed' | 'not_graded'>('')
 
   useEffect(() => {
     if (!token || !studentProfileId) return
@@ -124,13 +143,39 @@ export default function ClassExamsPage() {
     }
   }, [token, studentProfileId, locale])
 
-  const untakenTotalPages = Math.max(1, Math.ceil(untakenExams.length / PAGE_SIZE))
-  const untakenCurrentPage = Math.min(untakenPage, untakenTotalPages)
-  const pagedUntakenExams = untakenExams.slice((untakenCurrentPage - 1) * PAGE_SIZE, untakenCurrentPage * PAGE_SIZE)
+  const untakenSubjectOptions = useMemo(() => uniqueSubjectNames(untakenExams), [untakenExams])
+  const takenSubjectOptions = useMemo(() => uniqueSubjectNames(takenExams), [takenExams])
 
-  const takenTotalPages = Math.max(1, Math.ceil(takenExams.length / PAGE_SIZE))
+  const filteredUntakenExams = useMemo(() => {
+    const query = untakenSearch.trim().toLowerCase()
+
+    return untakenExams.filter((exam) => {
+      if (untakenSubjectFilter && exam.subjectName !== untakenSubjectFilter) return false
+      if (query && !exam.examName.toLowerCase().includes(query)) return false
+      return true
+    })
+  }, [untakenExams, untakenSearch, untakenSubjectFilter])
+
+  const filteredTakenExams = useMemo(() => {
+    const query = takenSearch.trim().toLowerCase()
+
+    return takenExams.filter((exam) => {
+      if (takenSubjectFilter && exam.subjectName !== takenSubjectFilter) return false
+      if (takenResultFilter === 'passed' && exam.passed !== true) return false
+      if (takenResultFilter === 'failed' && exam.passed !== false) return false
+      if (takenResultFilter === 'not_graded' && exam.passed !== null) return false
+      if (query && !exam.examName.toLowerCase().includes(query)) return false
+      return true
+    })
+  }, [takenExams, takenSearch, takenSubjectFilter, takenResultFilter])
+
+  const untakenTotalPages = Math.max(1, Math.ceil(filteredUntakenExams.length / PAGE_SIZE))
+  const untakenCurrentPage = Math.min(untakenPage, untakenTotalPages)
+  const pagedUntakenExams = filteredUntakenExams.slice((untakenCurrentPage - 1) * PAGE_SIZE, untakenCurrentPage * PAGE_SIZE)
+
+  const takenTotalPages = Math.max(1, Math.ceil(filteredTakenExams.length / PAGE_SIZE))
   const takenCurrentPage = Math.min(takenPage, takenTotalPages)
-  const pagedTakenExams = takenExams.slice((takenCurrentPage - 1) * PAGE_SIZE, takenCurrentPage * PAGE_SIZE)
+  const pagedTakenExams = filteredTakenExams.slice((takenCurrentPage - 1) * PAGE_SIZE, takenCurrentPage * PAGE_SIZE)
 
   return (
     <section className="px-4 py-6 lg:px-6">
@@ -151,7 +196,42 @@ export default function ClassExamsPage() {
 
       {!loading && !noClass && !isGuardian && untakenExams.length > 0 && (
         <>
-          <div className="mt-6 overflow-x-auto rounded-md bg-white shadow-sm">
+          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
+            <input
+              type="search"
+              placeholder={t['student.classExams.searchPlaceholder']}
+              className="h-11 min-w-[220px] flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              value={untakenSearch}
+              onChange={(event) => {
+                setUntakenSearch(event.target.value)
+                setUntakenPage(1)
+              }}
+            />
+
+            <select
+              className="h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              value={untakenSubjectFilter}
+              onChange={(event) => {
+                setUntakenSubjectFilter(event.target.value)
+                setUntakenPage(1)
+              }}
+            >
+              <option value="">{t['student.classExams.allSubjects']}</option>
+              {untakenSubjectOptions.map((subjectName) => (
+                <option key={subjectName} value={subjectName}>
+                  {subjectName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {filteredUntakenExams.length === 0 && (
+            <p className="mt-3 rounded-md bg-white p-5 text-sm text-gray-500 shadow-sm">{t['student.classExams.noMatches']}</p>
+          )}
+
+          {filteredUntakenExams.length > 0 && (
+          <>
+          <div className="mt-3 overflow-x-auto rounded-md bg-white shadow-sm">
             <table className="w-full min-w-[32rem] text-sm">
               <thead className="bg-primary-50 text-xs font-medium tracking-wide text-gray-500 uppercase">
                 <tr>
@@ -191,13 +271,15 @@ export default function ClassExamsPage() {
             totalPages={untakenTotalPages}
             onPageChange={(targetPage) => setUntakenPage(targetPage)}
             visibleCount={pagedUntakenExams.length}
-            total={untakenExams.length}
+            total={filteredUntakenExams.length}
             showingLabel={t['management.table.showing']}
             ofLabel={t['management.table.of']}
             resultsLabel={t['management.table.results']}
             previousLabel={t['student.classExams.previousPage']}
             nextLabel={t['student.classExams.nextPage']}
           />
+          </>
+          )}
         </>
       )}
 
@@ -205,6 +287,55 @@ export default function ClassExamsPage() {
         <>
           <h2 className="mt-10 text-lg font-semibold text-primary-800">{t['student.classExams.takenTitle']}</h2>
 
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-white p-4 shadow-sm">
+            <input
+              type="search"
+              placeholder={t['student.classExams.searchPlaceholder']}
+              className="h-11 min-w-[220px] flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              value={takenSearch}
+              onChange={(event) => {
+                setTakenSearch(event.target.value)
+                setTakenPage(1)
+              }}
+            />
+
+            <select
+              className="h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              value={takenSubjectFilter}
+              onChange={(event) => {
+                setTakenSubjectFilter(event.target.value)
+                setTakenPage(1)
+              }}
+            >
+              <option value="">{t['student.classExams.allSubjects']}</option>
+              {takenSubjectOptions.map((subjectName) => (
+                <option key={subjectName} value={subjectName}>
+                  {subjectName}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className="h-11 min-w-[9rem] rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus:border-primary-500"
+              value={takenResultFilter}
+              onChange={(event) => {
+                setTakenResultFilter(event.target.value as '' | 'passed' | 'failed' | 'not_graded')
+                setTakenPage(1)
+              }}
+            >
+              <option value="">{t['student.practiceExam.allResults']}</option>
+              <option value="passed">{t['student.practiceExam.resultPassed']}</option>
+              <option value="failed">{t['student.practiceExam.resultFailed']}</option>
+              <option value="not_graded">{t['student.practiceExam.resultNotGraded']}</option>
+            </select>
+          </div>
+
+          {filteredTakenExams.length === 0 && (
+            <p className="mt-3 rounded-md bg-white p-5 text-sm text-gray-500 shadow-sm">{t['student.classExams.noMatches']}</p>
+          )}
+
+          {filteredTakenExams.length > 0 && (
+          <>
           <div className="mt-3 overflow-x-auto rounded-md bg-white shadow-sm">
             <table className="w-full min-w-[32rem] text-sm">
               <thead className="bg-primary-50 text-xs font-medium tracking-wide text-gray-500 uppercase">
@@ -253,13 +384,15 @@ export default function ClassExamsPage() {
             totalPages={takenTotalPages}
             onPageChange={(targetPage) => setTakenPage(targetPage)}
             visibleCount={pagedTakenExams.length}
-            total={takenExams.length}
+            total={filteredTakenExams.length}
             showingLabel={t['management.table.showing']}
             ofLabel={t['management.table.of']}
             resultsLabel={t['management.table.results']}
             previousLabel={t['student.classExams.previousPage']}
             nextLabel={t['student.classExams.nextPage']}
           />
+          </>
+          )}
         </>
       )}
     </section>
