@@ -8,10 +8,12 @@ import {
 } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { getCommonStrings } from '@nep/i18n'
+import DatePickerField from '../components/DatePickerField'
 import { buttonNeutral, buttonPrimary } from '../components/styles'
 import { useToast, ToastViewport } from '../components/Toast'
 
 const t = getCommonStrings('en')
+const CURRENT_YEAR = new Date().getFullYear()
 
 const STATUS_BADGE: Record<TeacherLeaveApplicationStatus, string> = {
   pending: 'bg-amber-50 text-amber-700',
@@ -152,6 +154,8 @@ export default function TeacherLeaveApplicationsPage() {
   const [loading, setLoading] = useState(true)
   const [applications, setApplications] = useState<TeacherLeaveApplication[]>([])
   const [statusFilter, setStatusFilter] = useState<TeacherLeaveApplicationStatus | ''>('')
+  const [fromDateFilter, setFromDateFilter] = useState('')
+  const [toDateFilter, setToDateFilter] = useState('')
   const [reviewing, setReviewing] = useState<TeacherLeaveApplication | null>(null)
 
   function load() {
@@ -159,7 +163,15 @@ export default function TeacherLeaveApplicationsPage() {
 
     setLoading(true)
 
-    listTeacherLeaveApplications({ status: statusFilter || undefined }, token)
+    const hasDateRange = fromDateFilter !== '' && toDateFilter !== ''
+
+    listTeacherLeaveApplications(
+      {
+        status: statusFilter || undefined,
+        ...(hasDateRange ? { fromDate: fromDateFilter, toDate: toDateFilter } : {}),
+      },
+      token,
+    )
       .then((result) => setApplications(result.data))
       .catch(() => setApplications([]))
       .finally(() => setLoading(false))
@@ -167,7 +179,7 @@ export default function TeacherLeaveApplicationsPage() {
 
   useEffect(() => {
     load()
-  }, [token, statusFilter])
+  }, [token, statusFilter, fromDateFilter, toDateFilter])
 
   function handleReviewed(updated: TeacherLeaveApplication) {
     setApplications((previous) => previous.map((application) => (application.id === updated.id ? updated : application)))
@@ -190,6 +202,31 @@ export default function TeacherLeaveApplicationsPage() {
           <option value="approved">{t['management.teacherLeaveApplications.statusApproved']}</option>
           <option value="rejected">{t['management.teacherLeaveApplications.statusRejected']}</option>
         </select>
+
+        <div className="w-full sm:w-44">
+          <DatePickerField
+            value={fromDateFilter}
+            onChange={setFromDateFilter}
+            minYear={CURRENT_YEAR - 10}
+            maxYear={CURRENT_YEAR + 10}
+            placeholder={t['management.teacherLeaveApplications.fromDateFilter']}
+            todayLabel={t['management.table.today']}
+            clearLabel={t['management.table.clear']}
+          />
+        </div>
+
+        <div className="w-full sm:w-44">
+          <DatePickerField
+            value={toDateFilter}
+            onChange={setToDateFilter}
+            minDate={fromDateFilter || undefined}
+            minYear={CURRENT_YEAR - 10}
+            maxYear={CURRENT_YEAR + 10}
+            placeholder={t['management.teacherLeaveApplications.toDateFilter']}
+            todayLabel={t['management.table.today']}
+            clearLabel={t['management.table.clear']}
+          />
+        </div>
       </div>
 
       {loading && <p className="text-sm text-gray-500">{t['management.teacherLeaveApplications.loading']}</p>}

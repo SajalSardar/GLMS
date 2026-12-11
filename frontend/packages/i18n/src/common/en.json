@@ -577,6 +577,8 @@
   "management.teacherLeaveApplications.submitting": "Submitting...",
   "management.teacherLeaveApplications.loading": "Loading...",
   "management.teacherLeaveApplications.empty": "No leave applications found.",
+  "management.teacherLeaveApplications.fromDateFilter": "From date",
+  "management.teacherLeaveApplications.toDateFilter": "To date",
   "management.teachersOnLeave.title": "Teachers on Leave",
   "management.teachersOnLeave.colSchool": "School",
   "management.teachersOnLeave.loading": "Loading...",

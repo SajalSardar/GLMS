@@ -577,6 +577,8 @@
   "management.teacherLeaveApplications.submitting": "জমা হচ্ছে...",
   "management.teacherLeaveApplications.loading": "লোড হচ্ছে...",
   "management.teacherLeaveApplications.empty": "কোনো ছুটির আবেদন পাওয়া যায়নি।",
+  "management.teacherLeaveApplications.fromDateFilter": "শুরুর তারিখ",
+  "management.teacherLeaveApplications.toDateFilter": "শেষ তারিখ",
   "management.teachersOnLeave.title": "ছুটিতে থাকা শিক্ষক",
   "management.teachersOnLeave.colSchool": "বিদ্যালয়",
   "management.teachersOnLeave.loading": "লোড হচ্ছে...",

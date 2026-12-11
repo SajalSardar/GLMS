@@ -353,11 +353,11 @@ class TeacherLeaveApplicationControllerTest extends TestCase
             ->assertJsonPath('data.0.id', $active->id);
     }
 
-    public function test_index_can_filter_by_a_date_range_overlapping_approved_leave(): void
+    public function test_index_can_filter_by_a_date_range_overlapping_leave_regardless_of_status(): void
     {
         $teacher = $this->teacherActorWithPermissions([], $this->schoolA->id, $this->schoolA->district_id);
 
-        $withinRange = TeacherLeaveApplication::create([
+        $withinRangeApproved = TeacherLeaveApplication::create([
             'teacher_id' => $teacher->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id,
             'from_date' => '2027-01-05', 'to_date' => '2027-01-07',
             'reason' => 'Within the queried range', 'status' => 'approved',
@@ -369,7 +369,7 @@ class TeacherLeaveApplicationControllerTest extends TestCase
             'reason' => 'Outside the queried range', 'status' => 'approved',
         ]);
 
-        TeacherLeaveApplication::create([
+        $withinRangePending = TeacherLeaveApplication::create([
             'teacher_id' => $teacher->id, 'school_id' => $this->schoolA->id, 'district_id' => $this->schoolA->district_id,
             'from_date' => '2027-01-06', 'to_date' => '2027-01-08',
             'reason' => 'Within range but still pending', 'status' => 'pending',
@@ -377,10 +377,22 @@ class TeacherLeaveApplicationControllerTest extends TestCase
 
         $nationalAdmin = $this->actorWithPermissions(['teacher_leave_applications.view']);
 
-        $this->actingAs($nationalAdmin, 'sanctum')
+        // Bare date range: status-agnostic, matches both in-range rows.
+        $bareRangeResponse = $this->actingAs($nationalAdmin, 'sanctum')
             ->getJson('/api/v1/teacher-leave-applications?from_date=2027-01-01&to_date=2027-01-10')
             ->assertOk()
+            ->assertJsonCount(2, 'data');
+        $this->assertEqualsCanonicalizing(
+            [$withinRangeApproved->id, $withinRangePending->id],
+            collect($bareRangeResponse->json('data'))->pluck('id')->all(),
+        );
+
+        // Combined with status: narrows to just the approved one, same as
+        // TeachersOnLeavePage's "who was on leave during this window" query.
+        $this->actingAs($nationalAdmin, 'sanctum')
+            ->getJson('/api/v1/teacher-leave-applications?from_date=2027-01-01&to_date=2027-01-10&status=approved')
+            ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $withinRange->id);
+            ->assertJsonPath('data.0.id', $withinRangeApproved->id);
     }
 }

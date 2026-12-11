@@ -51,7 +51,13 @@ export default function TeachersOnLeavePage() {
 
     const hasDateRange = fromDateFilter !== '' && toDateFilter !== ''
 
-    listTeacherLeaveApplications(hasDateRange ? { fromDate: fromDateFilter, toDate: toDateFilter } : { current: true }, token)
+    // The date-range filter is status-agnostic server-side (composable
+    // with any status), so 'approved' is passed explicitly here — this
+    // page only ever means "who WAS on leave", never pending/rejected.
+    listTeacherLeaveApplications(
+      hasDateRange ? { fromDate: fromDateFilter, toDate: toDateFilter, status: 'approved' } : { current: true },
+      token,
+    )
       .then((result) => setApplications(result.data))
       .catch(() => setApplications([]))
       .finally(() => setLoading(false))

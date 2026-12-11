@@ -22,12 +22,14 @@ class TeacherLeaveApplicationController extends Controller
      * teacher_leave_applications.view permission. `current=1` narrows to
      * applications in effect right now (approved, today within range) —
      * the "who is on leave right now" view national_admin uses by
-     * default. Passing `from_date`+`to_date` instead widens that to any
-     * approved leave whose own range overlaps the given one (same overlap
-     * test StoreTeacherLeaveApplicationRequest uses to reject a
-     * conflicting request) — lets that same view look at a past or future
-     * window instead of only "right now". Neither flag given, every
-     * status/date is returned.
+     * default. `from_date`+`to_date` instead narrows to any application
+     * whose own range overlaps the given one (same overlap test
+     * StoreTeacherLeaveApplicationRequest uses to reject a conflicting
+     * request), independent of status — composable with `status` (e.g.
+     * TeacherLeaveApplicationsPage combines both to ask "pending requests
+     * overlapping this window"), or passed alongside `status=approved`
+     * for TeachersOnLeavePage's "who was on leave during this window".
+     * None of these flags given, every status/date is returned.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -43,7 +45,6 @@ class TeacherLeaveApplicationController extends Controller
             ->when(
                 $request->filled('from_date') && $request->filled('to_date'),
                 fn ($query) => $query
-                    ->where('status', 'approved')
                     ->where('from_date', '<=', $request->string('to_date')->toString())
                     ->where('to_date', '>=', $request->string('from_date')->toString()),
             )
