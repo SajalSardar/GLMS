@@ -47,9 +47,11 @@ class DatabaseSeeder extends Seeder
             TimetableGenerationDemoSeeder::class,
             TeacherProfileSeeder::class,
             LmsContentDemoSeeder::class,
+            ChapterMaterialDemoSeeder::class,
             AcademicExamResultsDemoSeeder::class,
             AcademicQuestionDemoSeeder::class,
             AttendanceDemoSeeder::class,
+            StudentLeaveApplicationDemoSeeder::class,
             TeacherTrainingDemoSeeder::class,
         ]);
     }
