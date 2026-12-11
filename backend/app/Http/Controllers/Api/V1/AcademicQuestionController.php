@@ -53,7 +53,7 @@ class AcademicQuestionController extends Controller
             ->when($request->integer('version_id'), fn ($query, $id) => $query->where('version_id', $id))
             ->when($request->integer('chapter_id'), fn ($query, $id) => $query->where('chapter_id', $id))
             ->when($request->string('question_type')->toString(), fn ($query, $type) => $query->where('question_type', $type))
-            ->when($request->integer('marks'), fn ($query, $marks) => $query->where('marks', $marks))
+            ->when($request->filled('marks'), fn ($query) => $query->where('marks', $request->string('marks')->toString()))
             // Matches the management portal's own search box, which
             // previously matched client-side against either the chapter's
             // name or the question text (see AcademicQuestionsPage.tsx).

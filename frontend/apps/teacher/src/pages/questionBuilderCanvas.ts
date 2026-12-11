@@ -11,7 +11,7 @@ export interface CanvasQuestionSummary {
   question_type: AcademicQuestionType
   question_text: string
   options: string[] | null
-  marks: number
+  marks: string
 }
 
 export interface CanvasItem {
@@ -45,7 +45,7 @@ export function addQuestionToCanvas(items: CanvasItem[], question: CanvasQuestio
       questionType: question.question_type,
       questionText: question.question_text,
       options: question.options,
-      marks: String(question.marks),
+      marks: question.marks,
       indentLevel: 0,
     },
   ]

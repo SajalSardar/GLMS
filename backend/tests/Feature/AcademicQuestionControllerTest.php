@@ -71,7 +71,7 @@ class AcademicQuestionControllerTest extends TestCase
             'chapter_id' => $this->chapter->id,
             'question_type' => 'cq',
             'question_text' => 'Read the passage and answer the following...',
-            'marks' => 10,
+            'marks' => '10',
         ];
     }
 
@@ -88,7 +88,7 @@ class AcademicQuestionControllerTest extends TestCase
             'question_type' => 'mcq',
             'question_text' => 'Which of the following is correct?',
             'options' => ['Option A', 'Option B', 'Option C', 'Option D'],
-            'marks' => 1,
+            'marks' => '1',
         ];
     }
 
@@ -154,6 +154,38 @@ class AcademicQuestionControllerTest extends TestCase
             ->assertJsonValidationErrors('chapter_id');
     }
 
+    /**
+     * marks is a plain digit string, not a parsed integer — a value typed
+     * in Bangla numerals round-trips exactly as entered instead of being
+     * normalized to Western digits.
+     */
+    public function test_marks_accepts_and_preserves_bangla_digits(): void
+    {
+        $nationalAdmin = $this->actorWithPermissions(['academic_questions.create']);
+        $payload = $this->cqPayload();
+        $payload['marks'] = '১৫';
+
+        $response = $this->actingAs($nationalAdmin, 'sanctum')
+            ->postJson('/api/v1/academic-questions', $payload)
+            ->assertCreated();
+
+        $response->assertJsonPath('data.marks', '১৫');
+
+        $this->assertDatabaseHas('academic_questions', ['chapter_id' => $this->chapter->id, 'marks' => '১৫']);
+    }
+
+    public function test_marks_rejects_non_digit_text(): void
+    {
+        $nationalAdmin = $this->actorWithPermissions(['academic_questions.create']);
+        $payload = $this->cqPayload();
+        $payload['marks'] = 'ten';
+
+        $this->actingAs($nationalAdmin, 'sanctum')
+            ->postJson('/api/v1/academic-questions', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('marks');
+    }
+
     public function test_store_is_forbidden_without_the_create_permission(): void
     {
         $teacher = $this->teacherActorWithPermissions(['academic_questions.view']);
@@ -211,12 +243,12 @@ class AcademicQuestionControllerTest extends TestCase
         $id = $this->actingAs($nationalAdmin, 'sanctum')->postJson('/api/v1/academic-questions', $this->cqPayload())->json('data.id');
 
         $payload = $this->cqPayload();
-        $payload['marks'] = 15;
+        $payload['marks'] = '15';
 
         $this->actingAs($nationalAdmin, 'sanctum')
             ->putJson("/api/v1/academic-questions/{$id}", $payload)
             ->assertOk()
-            ->assertJsonPath('data.marks', 15);
+            ->assertJsonPath('data.marks', '15');
     }
 
     public function test_updating_a_deactivated_question_without_is_active_keeps_it_inactive(): void
@@ -227,17 +259,17 @@ class AcademicQuestionControllerTest extends TestCase
         $id = $this->actingAs($nationalAdmin, 'sanctum')->postJson('/api/v1/academic-questions', $payload)->json('data.id');
 
         $updatePayload = $this->cqPayload();
-        $updatePayload['marks'] = 15;
+        $updatePayload['marks'] = '15';
         // Deliberately omit `is_active` — a caller only changing `marks`
         // must not reactivate a previously deactivated question.
 
         $this->actingAs($nationalAdmin, 'sanctum')
             ->putJson("/api/v1/academic-questions/{$id}", $updatePayload)
             ->assertOk()
-            ->assertJsonPath('data.marks', 15)
+            ->assertJsonPath('data.marks', '15')
             ->assertJsonPath('data.is_active', false);
 
-        $this->assertDatabaseHas('academic_questions', ['id' => $id, 'marks' => 15, 'is_active' => false]);
+        $this->assertDatabaseHas('academic_questions', ['id' => $id, 'marks' => '15', 'is_active' => false]);
     }
 
     public function test_national_admin_can_delete_a_question(): void

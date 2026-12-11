@@ -533,7 +533,7 @@ export default function QuestionBuilderPage() {
         versionId: versionId ? Number(versionId) : undefined,
         subjectId: subjectId ? Number(subjectId) : undefined,
         questionType: (filterType || undefined) as AcademicQuestionType | undefined,
-        marks: filterMarks ? Number(toEnglishDigits(filterMarks)) : undefined,
+        marks: filterMarks || undefined,
         // Every matching question across every chapter of this subject at
         // once, not just a page of them — this builds the paper-builder's
         // own browsable bank list (see listAcademicQuestions' own comment

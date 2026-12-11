@@ -20,14 +20,14 @@ function makeQuestion(overrides: Partial<CanvasQuestionSummary> = {}): CanvasQue
     question_type: 'cq',
     question_text: 'Read the passage...',
     options: null,
-    marks: 10,
+    marks: '10',
     ...overrides,
   }
 }
 
 describe('addQuestionToCanvas', () => {
   it('appends a new question item, copying the question content in', () => {
-    const result = addQuestionToCanvas([], makeQuestion({ question_text: 'Explain photosynthesis.', marks: 7 }))
+    const result = addQuestionToCanvas([], makeQuestion({ question_text: 'Explain photosynthesis.', marks: '7' }))
 
     expect(result).toHaveLength(1)
     expect(result[0]).toMatchObject({

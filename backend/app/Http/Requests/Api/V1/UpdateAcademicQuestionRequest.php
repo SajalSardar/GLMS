@@ -33,7 +33,7 @@ class UpdateAcademicQuestionRequest extends FormRequest
             'question_text' => ['required', 'string', 'max:50000'],
             'options' => ['nullable', 'array', 'size:4'],
             'options.*' => ['required', 'string', 'max:500'],
-            'marks' => ['required', 'integer', 'min:1'],
+            'marks' => ['required', 'string', 'max:10', 'regex:/^[0-9০-৯]+$/u'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

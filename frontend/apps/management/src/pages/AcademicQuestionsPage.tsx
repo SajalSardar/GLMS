@@ -41,6 +41,15 @@ function questionPreview(html: string): string {
   return text.length > 120 ? `${text.slice(0, 120)}…` : text
 }
 
+// Marks accepts either digit script — academic_questions.marks is a plain
+// digit-string column (not a parsed integer — see
+// StoreAcademicQuestionRequest's regex rule), so a native
+// <input type="number"> (which silently rejects Bangla digits) is swapped
+// for a plain text input that just keeps the field digit-only.
+function sanitizeDigitInput(value: string): string {
+  return value.replace(/[^0-9০-৯]/g, '')
+}
+
 const initialValues = {
   school_class_id: '',
   subject_id: '',
@@ -298,11 +307,11 @@ export default function AcademicQuestionsPage() {
 
           <GeoField label={t['management.questionBank.marks']} required error={fieldErrors.marks}>
             <input
-              type="number"
-              min={1}
+              type="text"
+              inputMode="numeric"
               className={inputClass}
               value={values.marks}
-              onChange={(event) => onChange('marks', event.target.value)}
+              onChange={(event) => onChange('marks', sanitizeDigitInput(event.target.value))}
             />
           </GeoField>
 
@@ -333,7 +342,7 @@ export default function AcademicQuestionsPage() {
             question_type: values.question_type as AcademicQuestionType,
             question_text: values.question_text,
             options: optionsFromValues(values),
-            marks: Number(values.marks),
+            marks: values.marks,
             is_active: values.is_active === 'true',
           },
           token,
@@ -350,7 +359,7 @@ export default function AcademicQuestionsPage() {
             question_type: values.question_type as AcademicQuestionType,
             question_text: values.question_text,
             options: optionsFromValues(values),
-            marks: Number(values.marks),
+            marks: values.marks,
             is_active: values.is_active === 'true',
           },
           token,

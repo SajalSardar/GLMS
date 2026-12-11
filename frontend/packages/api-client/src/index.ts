@@ -3601,7 +3601,7 @@ export interface AcademicQuestion {
   question_type: AcademicQuestionType
   question_text: string
   options: string[] | null
-  marks: number
+  marks: string
   is_active: boolean
   created_at: string
   school_class?: { id: number; name: string; bn_name: string | null } | null
@@ -3618,7 +3618,7 @@ export interface AcademicQuestionPayload {
   question_type: AcademicQuestionType
   question_text: string
   options?: string[] | null
-  marks: number
+  marks: string
   is_active?: boolean
 }
 
@@ -3635,7 +3635,7 @@ export function listAcademicQuestions(
     versionId?: number
     chapterId?: number
     questionType?: AcademicQuestionType
-    marks?: number
+    marks?: string
     page?: number
     perPage?: number
     search?: string
