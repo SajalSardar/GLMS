@@ -7,6 +7,7 @@ use App\Models\TeacherTrainingAssignment;
 use App\Models\TeacherTrainingCourse;
 use App\Models\TeacherTrainingCourseLevel;
 use App\Models\TeacherTrainingExam;
+use App\Models\TeacherTrainingExamAttempt;
 use App\Models\TeacherTrainingMaterial;
 use App\Models\TeacherTrainingVideo;
 use App\Models\TeacherTrainingVideoProgress;
@@ -35,6 +36,42 @@ class TeacherTrainingMyCourseControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.title', 'Assigned');
+    }
+
+    public function test_index_includes_the_date_range_and_exam_status(): void
+    {
+        $level = TeacherTrainingCourseLevel::create(['code' => 'secondary', 'name' => 'Secondary']);
+        $role = Role::firstOrCreate(['name' => 'teacher'], ['label' => 'Teacher']);
+        $teacher = TeacherUser::factory()->create(['role_id' => $role->id]);
+
+        $courseWithoutExam = TeacherTrainingCourse::create([
+            'teacher_training_course_level_id' => $level->id, 'title' => 'No Exam', 'status' => 'published',
+            'from_date' => '2027-01-01', 'to_date' => '2027-01-31',
+        ]);
+        TeacherTrainingAssignment::create(['teacher_training_course_id' => $courseWithoutExam->id, 'teacher_user_id' => $teacher->id, 'assigned_at' => now()]);
+
+        $courseNotAttempted = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $level->id, 'title' => 'Not Attempted', 'status' => 'published']);
+        TeacherTrainingExam::create(['teacher_training_course_id' => $courseNotAttempted->id, 'status' => 'published']);
+        TeacherTrainingAssignment::create(['teacher_training_course_id' => $courseNotAttempted->id, 'teacher_user_id' => $teacher->id, 'assigned_at' => now()]);
+
+        $coursePassed = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $level->id, 'title' => 'Passed', 'status' => 'published']);
+        $passedExam = TeacherTrainingExam::create(['teacher_training_course_id' => $coursePassed->id, 'status' => 'published']);
+        TeacherTrainingExamAttempt::create([
+            'teacher_training_exam_id' => $passedExam->id, 'teacher_user_id' => $teacher->id, 'attempt_number' => 1,
+            'status' => 'submitted', 'started_at' => now(), 'submitted_at' => now(), 'score' => 90, 'total_possible_marks' => 100, 'passed' => true,
+        ]);
+        TeacherTrainingAssignment::create(['teacher_training_course_id' => $coursePassed->id, 'teacher_user_id' => $teacher->id, 'assigned_at' => now()]);
+
+        $response = $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/teacher-training/my-courses')
+            ->assertOk();
+
+        $byTitle = collect($response->json('data'))->keyBy('title');
+        $this->assertSame('2027-01-01', $byTitle['No Exam']['from_date']);
+        $this->assertSame('2027-01-31', $byTitle['No Exam']['to_date']);
+        $this->assertNull($byTitle['No Exam']['exam_status']);
+        $this->assertSame('not_attempted', $byTitle['Not Attempted']['exam_status']);
+        $this->assertSame('passed', $byTitle['Passed']['exam_status']);
     }
 
     public function test_index_is_forbidden_for_a_non_teacher_actor(): void

@@ -21,6 +21,8 @@ class StoreTeacherTrainingCourseRequest extends FormRequest
             'bn_title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'bn_description' => ['nullable', 'string'],
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date', 'after_or_equal:from_date'],
         ];
     }
 }

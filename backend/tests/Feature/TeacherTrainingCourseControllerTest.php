@@ -48,6 +48,51 @@ class TeacherTrainingCourseControllerTest extends TestCase
             ->assertJsonPath('data.title', 'Classroom Management');
     }
 
+    public function test_store_accepts_a_from_date_and_to_date(): void
+    {
+        $trainer = $this->actorWithPermissions(['teacher_training_courses.create']);
+
+        $this->actingAs($trainer, 'sanctum')
+            ->postJson('/api/v1/teacher-training-courses', [
+                'teacher_training_course_level_id' => $this->level->id,
+                'title' => 'Classroom Management',
+                'from_date' => '2027-01-01',
+                'to_date' => '2027-01-31',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.from_date', '2027-01-01')
+            ->assertJsonPath('data.to_date', '2027-01-31');
+    }
+
+    public function test_store_rejects_a_to_date_before_the_from_date(): void
+    {
+        $trainer = $this->actorWithPermissions(['teacher_training_courses.create']);
+
+        $this->actingAs($trainer, 'sanctum')
+            ->postJson('/api/v1/teacher-training-courses', [
+                'teacher_training_course_level_id' => $this->level->id,
+                'title' => 'Classroom Management',
+                'from_date' => '2027-01-31',
+                'to_date' => '2027-01-01',
+            ])
+            ->assertInvalid(['to_date']);
+    }
+
+    public function test_update_can_change_the_date_range(): void
+    {
+        $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course']);
+        $trainer = $this->actorWithPermissions(['teacher_training_courses.update']);
+
+        $this->actingAs($trainer, 'sanctum')
+            ->putJson("/api/v1/teacher-training-courses/{$course->id}", [
+                'from_date' => '2027-02-01',
+                'to_date' => '2027-02-28',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.from_date', '2027-02-01')
+            ->assertJsonPath('data.to_date', '2027-02-28');
+    }
+
     public function test_publish_requires_the_publish_permission_and_enrolls_matching_teachers(): void
     {
         $course = TeacherTrainingCourse::create(['teacher_training_course_level_id' => $this->level->id, 'title' => 'Course']);

@@ -20,6 +20,8 @@ class TeacherTrainingCourseResource extends JsonResource
             'bn_description' => $this->bn_description,
             'status' => $this->status,
             'published_at' => $this->published_at,
+            'from_date' => $this->from_date?->toDateString(),
+            'to_date' => $this->to_date?->toDateString(),
             'created_by_id' => $this->created_by_id,
             'created_by_type' => $this->created_by_type,
             'updated_by_id' => $this->updated_by_id,

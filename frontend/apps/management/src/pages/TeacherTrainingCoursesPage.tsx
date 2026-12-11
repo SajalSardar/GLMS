@@ -12,10 +12,12 @@ import {
 } from '@nep/api-client'
 import { useAuth } from '@nep/auth'
 import { getCommonStrings } from '@nep/i18n'
+import DatePickerField from '../components/DatePickerField'
 import GeoCrudTable, { GeoField, toSinglePage, type GeoColumn } from '../components/GeoCrudTable'
 import { inputClass } from '../components/styles'
 
 const t = getCommonStrings('en')
+const CURRENT_YEAR = new Date().getFullYear()
 
 const STATUS_OPTIONS: Array<{ id: number; value: TeacherTrainingCourse['status']; label: string }> = [
   { id: 1, value: 'draft', label: t['management.teacherTraining.statusDraft'] },
@@ -29,6 +31,8 @@ const initialValues = {
   bn_title: '',
   description: '',
   bn_description: '',
+  from_date: '',
+  to_date: '',
 }
 const requiredFields = ['teacher_training_course_level_id', 'title']
 
@@ -39,6 +43,8 @@ function toPayload(values: Record<string, string>): TeacherTrainingCoursePayload
     bn_title: values.bn_title || undefined,
     description: values.description || undefined,
     bn_description: values.bn_description || undefined,
+    from_date: values.from_date || null,
+    to_date: values.to_date || null,
   }
 }
 
@@ -58,6 +64,8 @@ export default function TeacherTrainingCoursesPage() {
     { key: 'title', label: t['management.teacherTraining.titleColumn'], render: (row) => row.title },
     { key: 'level', label: t['management.teacherTraining.levelColumn'], render: (row) => row.level?.name ?? '—' },
     { key: 'status', label: t['management.teacherTraining.statusColumn'], render: (row) => row.status },
+    { key: 'from_date', label: t['management.teacherTraining.colFrom'], render: (row) => row.from_date ?? '—' },
+    { key: 'to_date', label: t['management.teacherTraining.colTo'], render: (row) => row.to_date ?? '—' },
   ]
 
   return (
@@ -72,6 +80,8 @@ export default function TeacherTrainingCoursesPage() {
         bn_title: row.bn_title ?? '',
         description: row.description ?? '',
         bn_description: row.bn_description ?? '',
+        from_date: row.from_date ?? '',
+        to_date: row.to_date ?? '',
       })}
       renderFields={(values, onChange, fieldErrors) => (
         <>
@@ -125,6 +135,32 @@ export default function TeacherTrainingCoursesPage() {
               rows={3}
               value={values.bn_description}
               onChange={(event) => onChange('bn_description', event.target.value)}
+            />
+          </GeoField>
+
+          <GeoField label={t['management.teacherTraining.fromDate']} error={fieldErrors.from_date}>
+            <DatePickerField
+              value={values.from_date}
+              onChange={(next) => onChange('from_date', next)}
+              minYear={CURRENT_YEAR - 10}
+              maxYear={CURRENT_YEAR + 10}
+              placeholder={t['management.fields.selectDate']}
+              todayLabel={t['management.table.today']}
+              clearLabel={t['management.table.clear']}
+            />
+          </GeoField>
+
+          <GeoField label={t['management.teacherTraining.toDate']} error={fieldErrors.to_date}>
+            <DatePickerField
+              value={values.to_date}
+              onChange={(next) => onChange('to_date', next)}
+              // Matches StoreTeacherTrainingCourseRequest's 'after_or_equal:from_date' rule.
+              minDate={values.from_date || undefined}
+              minYear={CURRENT_YEAR - 10}
+              maxYear={CURRENT_YEAR + 10}
+              placeholder={t['management.fields.selectDate']}
+              todayLabel={t['management.table.today']}
+              clearLabel={t['management.table.clear']}
             />
           </GeoField>
         </>

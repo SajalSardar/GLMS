@@ -1493,6 +1493,10 @@
   "management.teacherTraining.statusArchived": "Archived",
   "management.teacherTraining.allLevels": "All levels",
   "management.teacherTraining.allStatus": "All status",
+  "management.teacherTraining.fromDate": "From date",
+  "management.teacherTraining.toDate": "To date",
+  "management.teacherTraining.colFrom": "From",
+  "management.teacherTraining.colTo": "To",
   "management.teacherTraining.dropzoneBrowse": "or click to browse",
   "management.teacherTraining.dropzoneVideoHint": "Drag and drop a video file here",
   "management.teacherTraining.dropzoneMaterialHint": "Drag and drop a PDF here",
@@ -1538,5 +1542,11 @@
   "teacher.training.colTitle": "Title",
   "teacher.training.colLevel": "Level",
   "teacher.training.colProgress": "Progress",
-  "teacher.training.viewCertificate": "View Certificate"
+  "teacher.training.viewCertificate": "View Certificate",
+  "teacher.training.colValidity": "Validity",
+  "teacher.training.expired": "Expired",
+  "teacher.training.colExamStatus": "Exam Status",
+  "teacher.training.examStatusPassed": "Passed",
+  "teacher.training.examStatusFailed": "Failed",
+  "teacher.training.examStatusNotAttempted": "Not Attempted"
 }

@@ -19,13 +19,15 @@ class TeacherTrainingCourse extends Model
 
     protected $fillable = [
         'teacher_training_course_level_id', 'title', 'bn_title', 'description',
-        'bn_description', 'status', 'published_at',
+        'bn_description', 'status', 'published_at', 'from_date', 'to_date',
     ];
 
     protected function casts(): array
     {
         return [
             'published_at' => 'datetime',
+            'from_date' => 'date',
+            'to_date' => 'date',
         ];
     }
 

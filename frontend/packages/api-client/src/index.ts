@@ -3990,6 +3990,8 @@ export interface TeacherTrainingCourse {
   bn_description: string | null
   status: 'draft' | 'published' | 'archived'
   published_at: string | null
+  from_date: string | null
+  to_date: string | null
 }
 
 export interface TeacherTrainingCourseProgressRow {
@@ -4005,8 +4007,11 @@ export interface TeacherTrainingMyCourse {
   title: string
   bn_title: string | null
   level: TeacherTrainingCourseLevel
+  from_date: string | null
+  to_date: string | null
   video_progress_percent: number
   completed: boolean
+  exam_status: 'not_attempted' | 'passed' | 'failed' | null
 }
 
 export interface TeacherTrainingMyCourseVideo {
@@ -4096,6 +4101,8 @@ export interface TeacherTrainingCoursePayload {
   bn_title?: string
   description?: string
   bn_description?: string
+  from_date?: string | null
+  to_date?: string | null
 }
 
 export function createTeacherTrainingCourse(payload: TeacherTrainingCoursePayload, token: string): Promise<{ data: TeacherTrainingCourse }> {

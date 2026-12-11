@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\TeacherTrainingMaterialResource;
 use App\Models\TeacherTrainingCourse;
 use App\Models\TeacherTrainingCourseCompletion;
+use App\Models\TeacherTrainingExamAttempt;
 use App\Models\TeacherTrainingMaterial;
 use App\Models\TeacherTrainingVideoProgress;
 use App\Models\TeacherUser;
@@ -22,7 +23,7 @@ class TeacherTrainingMyCourseController extends Controller
 
         $courses = TeacherTrainingCourse::query()
             ->whereHas('assignments', fn ($query) => $query->where('teacher_user_id', $teacher->id))
-            ->with('level')
+            ->with(['level', 'exam'])
             ->get()
             ->map(function (TeacherTrainingCourse $course) use ($teacher) {
                 $enabledVideoIds = $course->videos()->where('is_enabled', true)->pluck('id');
@@ -36,14 +37,45 @@ class TeacherTrainingMyCourseController extends Controller
                     'title' => $course->title,
                     'bn_title' => $course->bn_title,
                     'level' => $course->level,
+                    'from_date' => $course->from_date?->toDateString(),
+                    'to_date' => $course->to_date?->toDateString(),
                     'video_progress_percent' => $enabledVideoIds->isEmpty() ? 100 : (int) round($completedCount / $enabledVideoIds->count() * 100),
                     'completed' => TeacherTrainingCourseCompletion::where('teacher_training_course_id', $course->id)
                         ->where('teacher_user_id', $teacher->id)
                         ->exists(),
+                    'exam_status' => $this->resolveExamStatus($course, $teacher),
                 ];
             });
 
         return response()->json(['data' => $courses]);
+    }
+
+    /**
+     * This teacher's own latest exam outcome for $course — null when the
+     * course has no exam at all (so the frontend can hide the column
+     * rather than show a misleading "Not Attempted"), 'not_attempted'
+     * when an exam exists but this teacher has no submitted attempt yet,
+     * otherwise 'passed'/'failed' from their most recently submitted
+     * attempt (an in-progress attempt doesn't count — only one that's
+     * actually been graded via TeacherTrainingExamAttempt::finalize()).
+     */
+    private function resolveExamStatus(TeacherTrainingCourse $course, TeacherUser $teacher): ?string
+    {
+        if ($course->exam === null) {
+            return null;
+        }
+
+        $latestAttempt = TeacherTrainingExamAttempt::where('teacher_training_exam_id', $course->exam->id)
+            ->where('teacher_user_id', $teacher->id)
+            ->where('status', 'submitted')
+            ->latest('submitted_at')
+            ->first();
+
+        if ($latestAttempt === null) {
+            return 'not_attempted';
+        }
+
+        return $latestAttempt->passed ? 'passed' : 'failed';
     }
 
     public function show(Request $request, TeacherTrainingCourse $teacher_training_course): JsonResponse
