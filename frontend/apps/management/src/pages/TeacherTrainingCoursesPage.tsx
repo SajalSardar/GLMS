@@ -17,6 +17,12 @@ import { inputClass } from '../components/styles'
 
 const t = getCommonStrings('en')
 
+const STATUS_OPTIONS: Array<{ id: number; value: TeacherTrainingCourse['status']; label: string }> = [
+  { id: 1, value: 'draft', label: t['management.teacherTraining.statusDraft'] },
+  { id: 2, value: 'published', label: t['management.teacherTraining.statusPublished'] },
+  { id: 3, value: 'archived', label: t['management.teacherTraining.statusArchived'] },
+]
+
 const initialValues = {
   teacher_training_course_level_id: '',
   title: '',
@@ -123,19 +129,35 @@ export default function TeacherTrainingCoursesPage() {
           </GeoField>
         </>
       )}
+      parentFilter={{
+        label: t['management.teacherTraining.levelColumn'],
+        allLabel: t['management.teacherTraining.allLevels'],
+        options: levels.map((level) => ({ id: level.id, label: level.name })),
+      }}
+      secondaryFilter={{
+        label: t['management.teacherTraining.statusColumn'],
+        allLabel: t['management.teacherTraining.allStatus'],
+        options: STATUS_OPTIONS.map((option) => ({ id: option.id, label: option.label })),
+      }}
       fetchPage={(_page, filters) => {
         if (!token) return Promise.reject(new Error('Not authenticated'))
 
         const search = filters.search.trim().toLowerCase()
+        const status = STATUS_OPTIONS.find((option) => option.id === filters.secondaryParentId)?.value
 
         return listTeacherTrainingCourses(token).then((result) => {
-          const filtered = search
-            ? result.data.filter(
-                (course) =>
-                  course.title.toLowerCase().includes(search) ||
-                  (course.bn_title ?? '').toLowerCase().includes(search),
-              )
-            : result.data
+          const filtered = result.data.filter((course) => {
+            if (filters.parentId !== undefined && course.teacher_training_course_level_id !== filters.parentId) return false
+            if (status !== undefined && course.status !== status) return false
+            if (
+              search &&
+              !course.title.toLowerCase().includes(search) &&
+              !(course.bn_title ?? '').toLowerCase().includes(search)
+            ) {
+              return false
+            }
+            return true
+          })
 
           return toSinglePage(filtered)
         })

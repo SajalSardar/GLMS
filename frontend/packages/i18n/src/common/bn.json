@@ -1490,6 +1490,9 @@
   "management.teacherTraining.correctOptionRequired": "অন্তত একটি অপশন সঠিক হিসেবে চিহ্নিত করুন।",
   "management.teacherTraining.statusDraft": "খসড়া",
   "management.teacherTraining.statusPublished": "প্রকাশিত",
+  "management.teacherTraining.statusArchived": "আর্কাইভড",
+  "management.teacherTraining.allLevels": "সকল স্তর",
+  "management.teacherTraining.allStatus": "সকল অবস্থা",
   "management.teacherTraining.dropzoneBrowse": "অথবা ব্রাউজ করতে ক্লিক করুন",
   "management.teacherTraining.dropzoneVideoHint": "এখানে একটি ভিডিও ফাইল টেনে আনুন",
   "management.teacherTraining.dropzoneMaterialHint": "এখানে একটি পিডিএফ টেনে আনুন",
@@ -1525,5 +1528,15 @@
   "teacher.training.print": "প্রিন্ট করুন",
   "teacher.training.courseLoadError": "এই কোর্সটি লোড করা যায়নি। আবার চেষ্টা করুন।",
   "teacher.training.certificateLoadError": "এই সার্টিফিকেটটি লোড করা যায়নি। আবার চেষ্টা করুন।",
-  "teacher.training.materials": "শিক্ষা উপকরণ"
+  "teacher.training.materials": "শিক্ষা উপকরণ",
+  "teacher.training.searchPlaceholder": "কোর্সের শিরোনাম দিয়ে অনুসন্ধান করুন...",
+  "teacher.training.allLevels": "সকল স্তর",
+  "teacher.training.allStatus": "সকল অবস্থা",
+  "teacher.training.statusInProgress": "চলমান",
+  "teacher.training.statusNotStarted": "শুরু হয়নি",
+  "teacher.training.noMatches": "আপনার ফিল্টারের সাথে মিলে এমন কোনো কোর্স নেই।",
+  "teacher.training.colTitle": "শিরোনাম",
+  "teacher.training.colLevel": "স্তর",
+  "teacher.training.colProgress": "অগ্রগতি",
+  "teacher.training.viewCertificate": "সার্টিফিকেট দেখুন"
 }

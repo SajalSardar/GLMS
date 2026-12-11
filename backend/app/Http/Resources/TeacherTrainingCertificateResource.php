@@ -14,6 +14,7 @@ class TeacherTrainingCertificateResource extends JsonResource
             'certificate_number' => $this->certificate_number,
             'score_percent' => $this->score_percent,
             'issued_at' => $this->issued_at,
+            'teacher_training_course_id' => $this->teacher_training_course_id,
             'course_title' => $this->whenLoaded('course', fn () => $this->course->title),
             'teacher_name' => $this->whenLoaded('teacher', fn () => $this->teacher->name),
         ];

@@ -4073,6 +4073,7 @@ export interface TeacherTrainingCertificate {
   certificate_number: string
   score_percent: number
   issued_at: string
+  teacher_training_course_id: number
   course_title?: string
   teacher_name?: string
 }

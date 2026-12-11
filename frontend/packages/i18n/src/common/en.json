@@ -1490,6 +1490,9 @@
   "management.teacherTraining.correctOptionRequired": "Mark at least one option as correct.",
   "management.teacherTraining.statusDraft": "Draft",
   "management.teacherTraining.statusPublished": "Published",
+  "management.teacherTraining.statusArchived": "Archived",
+  "management.teacherTraining.allLevels": "All levels",
+  "management.teacherTraining.allStatus": "All status",
   "management.teacherTraining.dropzoneBrowse": "or click to browse",
   "management.teacherTraining.dropzoneVideoHint": "Drag and drop a video file here",
   "management.teacherTraining.dropzoneMaterialHint": "Drag and drop a PDF here",
@@ -1525,5 +1528,15 @@
   "teacher.training.print": "Print",
   "teacher.training.courseLoadError": "Could not load this course. Please try again.",
   "teacher.training.certificateLoadError": "Could not load this certificate. Please try again.",
-  "teacher.training.materials": "Materials"
+  "teacher.training.materials": "Materials",
+  "teacher.training.searchPlaceholder": "Search by course title...",
+  "teacher.training.allLevels": "All levels",
+  "teacher.training.allStatus": "All status",
+  "teacher.training.statusInProgress": "In Progress",
+  "teacher.training.statusNotStarted": "Not Started",
+  "teacher.training.noMatches": "No courses match your filters.",
+  "teacher.training.colTitle": "Title",
+  "teacher.training.colLevel": "Level",
+  "teacher.training.colProgress": "Progress",
+  "teacher.training.viewCertificate": "View Certificate"
 }
