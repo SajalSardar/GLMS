@@ -767,6 +767,8 @@
   "management.kioskDevices.copied": "Copied",
   "management.kioskDevices.done": "Done",
   "management.kioskDevices.nameRequired": "Device name is required.",
+  "management.kioskDevices.allSchools": "All schools",
+  "management.kioskDevices.allStatus": "All status",
 
   "management.nav.teacherReport": "Teacher Report",
   "management.teacherAttendance.title": "Teacher Attendance Report",

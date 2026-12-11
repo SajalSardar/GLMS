@@ -8,17 +8,29 @@ use App\Http\Requests\Api\V1\UpdateKioskDeviceRequest;
 use App\Http\Resources\Api\V1\KioskDeviceResource;
 use App\Models\KioskDevice;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 class KioskDeviceController extends Controller
 {
-    public function index(): AnonymousResourceCollection
+    /**
+     * `school_id` narrows within whatever TenantScope already restricted
+     * the actor to — a no-op filter for a school-scoped school_admin (it
+     * only ever matches their own school anyway), but how a national_admin
+     * picks one specific school out of every device nationwide.
+     */
+    public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', KioskDevice::class);
 
-        $devices = KioskDevice::query()->with('school')->orderBy('name')->paginate(15);
+        $devices = KioskDevice::query()
+            ->with('school')
+            ->when($request->filled('school_id'), fn ($query) => $query->where('school_id', $request->integer('school_id')))
+            ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->boolean('is_active')))
+            ->orderBy('name')
+            ->paginate(15);
 
         return KioskDeviceResource::collection($devices);
     }

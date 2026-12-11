@@ -767,6 +767,8 @@
   "management.kioskDevices.copied": "কপি হয়েছে",
   "management.kioskDevices.done": "সম্পন্ন",
   "management.kioskDevices.nameRequired": "ডিভাইসের নাম আবশ্যক।",
+  "management.kioskDevices.allSchools": "সকল স্কুল",
+  "management.kioskDevices.allStatus": "সকল অবস্থা",
 
   "management.nav.teacherReport": "শিক্ষক প্রতিবেদন",
   "management.teacherAttendance.title": "শিক্ষক উপস্থিতি প্রতিবেদন",

@@ -2706,10 +2706,19 @@ export interface KioskDevicePayload {
 }
 
 export function listKioskDevices(
-  params: { page?: number; perPage?: number } = {},
+  params: { page?: number; perPage?: number; schoolId?: number; isActive?: boolean } = {},
   token?: string,
 ): Promise<PaginatedResponse<KioskDevice>> {
-  return listGeo<KioskDevice>('kiosk-devices', params, token)
+  const query: Record<string, string | number | undefined> = {
+    page: params.page,
+    per_page: params.perPage,
+    school_id: params.schoolId,
+    is_active: params.isActive === undefined ? undefined : params.isActive ? 'true' : 'false',
+  }
+
+  return apiFetch<PaginatedResponse<KioskDevice>>(`/kiosk-devices${buildQuery(query)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  })
 }
 
 // Only the create response ever carries the plaintext token — shown to

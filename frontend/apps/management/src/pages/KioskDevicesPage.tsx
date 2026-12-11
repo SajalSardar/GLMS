@@ -181,7 +181,30 @@ export default function KioskDevicesPage() {
         key={refreshKey}
         title={t['management.kioskDevices.title']}
         columns={columns}
-        fetchPage={(page) => listKioskDevices({ page, perPage: 15 }, token ?? undefined)}
+        parentFilter={{
+          label: t['management.kioskDevices.school'],
+          allLabel: t['management.kioskDevices.allSchools'],
+          options: schools.map((school) => ({ id: school.id, label: schoolLabel(school) })),
+        }}
+        secondaryFilter={{
+          label: t['management.kioskDevices.status'],
+          allLabel: t['management.kioskDevices.allStatus'],
+          options: [
+            { id: 1, label: t['management.kioskDevices.active'] },
+            { id: 2, label: t['management.kioskDevices.inactive'] },
+          ],
+        }}
+        fetchPage={(page, filters) =>
+          listKioskDevices(
+            {
+              page,
+              perPage: 15,
+              schoolId: filters.parentId,
+              isActive: filters.secondaryParentId === undefined ? undefined : filters.secondaryParentId === 1,
+            },
+            token ?? undefined,
+          )
+        }
         deleteRow={(id, authToken) => deleteKioskDevice(id, authToken)}
         onAdd={() => setAdding(true)}
         createPermission="kiosk_devices.create"

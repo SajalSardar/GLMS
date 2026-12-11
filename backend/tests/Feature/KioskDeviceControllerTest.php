@@ -104,6 +104,40 @@ class KioskDeviceControllerTest extends TestCase
             ->assertJsonPath('data.0.name', 'A Gate');
     }
 
+    public function test_national_admin_can_filter_by_school(): void
+    {
+        KioskDevice::create(['school_id' => $this->schoolA->id, 'name' => 'A Gate', 'token' => hash('sha256', 'a'), 'is_active' => true]);
+        KioskDevice::create(['school_id' => $this->schoolB->id, 'name' => 'B Gate', 'token' => hash('sha256', 'b'), 'is_active' => true]);
+
+        $nationalAdmin = $this->actorWithPermissions(['kiosk_devices.view']);
+
+        $this->actingAs($nationalAdmin, 'sanctum')
+            ->getJson("/api/v1/kiosk-devices?school_id={$this->schoolA->id}")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'A Gate');
+    }
+
+    public function test_index_can_filter_by_active_status(): void
+    {
+        KioskDevice::create(['school_id' => $this->schoolA->id, 'name' => 'Active Gate', 'token' => hash('sha256', 'a'), 'is_active' => true]);
+        KioskDevice::create(['school_id' => $this->schoolA->id, 'name' => 'Inactive Gate', 'token' => hash('sha256', 'b'), 'is_active' => false]);
+
+        $schoolAdmin = $this->actorWithPermissions(['kiosk_devices.view'], $this->schoolA->id, $this->schoolA->district_id);
+
+        $this->actingAs($schoolAdmin, 'sanctum')
+            ->getJson('/api/v1/kiosk-devices?is_active=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Active Gate');
+
+        $this->actingAs($schoolAdmin, 'sanctum')
+            ->getJson('/api/v1/kiosk-devices?is_active=0')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Inactive Gate');
+    }
+
     public function test_national_admin_sees_every_schools_devices(): void
     {
         KioskDevice::create(['school_id' => $this->schoolA->id, 'name' => 'A Gate', 'token' => hash('sha256', 'a'), 'is_active' => true]);
